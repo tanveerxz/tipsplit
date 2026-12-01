@@ -18,14 +18,14 @@ await run(async () => {
       );
     return;
   }
-  if (action !== 'create')
-    throw new Error(
-      'invoice create REFERENCE AMOUNT EXPIRY_ISO [--execute] or invoice status REQUEST_ID',
-    );
+  const usage =
+    'Usage: invoice create REFERENCE AMOUNT EXPIRY [--execute] (EXPIRY like 2027-01-31T18:00:00Z) ' +
+    'or invoice status REQUEST_ID';
+  if (action !== 'create') throw new Error(usage);
   const input = {
-    reference: arg(a, 'Missing invoice reference'),
-    amount: demoAmount(b),
-    expiresAt: date(expiry),
+    reference: arg(a, usage),
+    amount: demoAmount(arg(b, usage)),
+    expiresAt: date(arg(expiry, usage)),
   };
   const wallet = await selectedWallet(c);
   print({ ...input, destination: wallet.address });

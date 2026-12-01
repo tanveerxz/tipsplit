@@ -6,11 +6,40 @@ export type Fetch = typeof fetch;
 export class ApiError extends Error {
   readonly status: number | null;
   readonly outcomeUnknown: boolean;
-  constructor(message: string, status: number | null, outcomeUnknown: boolean) {
+  readonly detail: ErrorDetail;
+  constructor(
+    message: string,
+    status: number | null,
+    outcomeUnknown: boolean,
+    detail: ErrorDetail = {},
+  ) {
     super(message);
     this.status = status;
     this.outcomeUnknown = outcomeUnknown;
+    this.detail = detail;
   }
+}
+export interface ErrorDetail {
+  code?: string;
+  action?: string;
+  reason?: string;
+}
+// Only identifier-shaped fields are kept; upstream error text may echo secrets.
+function errorDetail(value: unknown): ErrorDetail {
+  const detail: ErrorDetail = {};
+  try {
+    const error = record(value);
+    if (typeof error.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code))
+      detail.code = error.code;
+    const extra = record(error.details);
+    if (typeof extra.action === 'string' && /^[a-z_]{1,40}\.[a-z_]{1,40}$/.test(extra.action))
+      detail.action = extra.action;
+    if (typeof extra.reason === 'string' && /^[a-z_]{1,80}$/.test(extra.reason))
+      detail.reason = extra.reason;
+  } catch {
+    /* No further structured detail. */
+  }
+  return detail;
 }
 export async function readJson(response: Response, limit = 2_000_000): Promise<unknown> {
   const reader = response.body?.getReader();
@@ -81,14 +110,13 @@ export function createClient(apiKey: string, fetcher: Fetch = fetch): Client {
       throw new ApiError('Unreadable SDP response; inspect dashboard', response.status, movesState);
     }
     if (!response.ok) {
-      let code = 'API_ERROR';
-      try {
-        const candidate = record(envelope.error).code;
-        if (typeof candidate === 'string' && /^[A-Z0-9_]{1,80}$/.test(candidate)) code = candidate;
-      } catch {
-        /* No structured code. */
-      }
-      throw new ApiError(`${response.status} ${code}`, response.status, movesState);
+      const detail = errorDetail(envelope.error);
+      throw new ApiError(
+        `${response.status} ${detail.code ?? 'API_ERROR'}`,
+        response.status,
+        movesState,
+        detail,
+      );
     }
     if (!Object.hasOwn(envelope, 'data'))
       throw new ApiError('SDP response missing data', response.status, movesState);
