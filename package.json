@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18.0" },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "setup": "node --env-file-if-exists=.env examples/setup.ts",
     "quickstart": "node --env-file-if-exists=.env examples/quickstart.ts",
@@ -16,5 +18,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
-  "devDependencies": { "@types/node": "22.20.7", "prettier": "3.10.1", "typescript": "7.0.2" }
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2"
+  }
 }

@@ -4,7 +4,8 @@ export const DEMO_MAX = 100n * 1_000_000n;
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
 export function record(value: unknown): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('Expected object');
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    throw new Error('Expected object');
   return value as Record<string, unknown>;
 }
 export function list(value: unknown): unknown[] {
@@ -12,7 +13,8 @@ export function list(value: unknown): unknown[] {
   return value;
 }
 export function text(value: unknown): string {
-  if (typeof value !== 'string' || !value.length || value.length > 4096) throw new Error('Expected bounded string');
+  if (typeof value !== 'string' || !value.length || value.length > 4096)
+    throw new Error('Expected bounded string');
   return value;
 }
 export function id(value: unknown): string {
@@ -22,7 +24,8 @@ export function id(value: unknown): string {
 }
 export function base58(value: unknown, bytes: 32 | 64): string {
   const s = text(value);
-  if (s.length < bytes || s.length > Math.ceil(bytes * 1.38)) throw new Error('Invalid base58 length');
+  if (s.length < bytes || s.length > Math.ceil(bytes * 1.38))
+    throw new Error('Invalid base58 length');
   let n = 0n;
   for (const c of s) {
     const digit = BASE58.indexOf(c);
@@ -30,8 +33,14 @@ export function base58(value: unknown, bytes: 32 | 64): string {
     n = n * 58n + BigInt(digit);
   }
   let length = 0;
-  while (n > 0n) { length++; n >>= 8n; }
-  for (const c of s) { if (c !== '1') break; length++; }
+  while (n > 0n) {
+    length++;
+    n >>= 8n;
+  }
+  for (const c of s) {
+    if (c !== '1') break;
+    length++;
+  }
   if (length !== bytes) throw new Error('Invalid decoded base58 length');
   return s;
 }
@@ -44,7 +53,8 @@ export function rawUnits(v: unknown): bigint {
   return amount;
 }
 export function units(v: unknown): bigint {
-  if (typeof v !== 'string' || !/^(0|[1-9]\d{0,13})(\.\d{1,6})?$/.test(v)) throw new Error('Use a decimal USDC string with up to six decimals');
+  if (typeof v !== 'string' || !/^(0|[1-9]\d{0,13})(\.\d{1,6})?$/.test(v))
+    throw new Error('Use a decimal USDC string with up to six decimals');
   const [whole, fraction = ''] = v.split('.');
   const n = BigInt(whole!) * 1_000_000n + BigInt(fraction.padEnd(6, '0'));
   if (n > U64_MAX) throw new Error('Amount exceeds u64');
@@ -59,14 +69,23 @@ export function demoAmount(v: unknown): string {
   if (n === 0n || n > DEMO_MAX) throw new Error('Use 0 < amount <= 100 test USDC');
   return formatUnits(n);
 }
-export function nullableId(v: unknown): string | null { return v === null ? null : id(v); }
-export function nullableSignature(v: unknown): string | null { return v === null ? null : signature(v); }
+export function nullableId(v: unknown): string | null {
+  return v === null ? null : id(v);
+}
+export function nullableSignature(v: unknown): string | null {
+  return v === null ? null : signature(v);
+}
 export function date(v: unknown): string {
   const s = text(v);
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/.test(s) || !Number.isFinite(Date.parse(s))) throw new Error('Expected ISO timestamp');
+  if (
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/.test(s) ||
+    !Number.isFinite(Date.parse(s))
+  )
+    throw new Error('Expected ISO timestamp');
   return s;
 }
 export function state<const T extends string>(v: unknown, allowed: readonly T[]): T {
-  if (typeof v !== 'string' || !allowed.some(s => s === v)) throw new Error('Unrecognised status; inspect dashboard');
+  if (typeof v !== 'string' || !allowed.some((s) => s === v))
+    throw new Error('Unrecognised status; inspect dashboard');
   return v as T;
 }

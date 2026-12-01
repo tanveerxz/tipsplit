@@ -3,14 +3,30 @@ import { demoAmount, date } from '../payments/values.ts';
 import { inspectTransaction } from '../solana/transactions.ts';
 import { arg, client, execute, print, run, selectedWallet } from './common.ts';
 await run(async () => {
-  const [action, a, b, expiry, flag] = process.argv.slice(2); const c = client();
+  const [action, a, b, expiry, flag] = process.argv.slice(2);
+  const c = client();
   if (action === 'status') {
     const { invoice, transfer } = await invoiceStatus(c, arg(a, 'invoice status REQUEST_ID'));
     print({ invoice, transfer });
-    if (transfer?.signature) print(await inspectTransaction(transfer.signature, { destination: invoice.destination, amount: invoice.amount, reference: invoice.reference })); return;
+    if (transfer?.signature)
+      print(
+        await inspectTransaction(transfer.signature, {
+          destination: invoice.destination,
+          amount: invoice.amount,
+          reference: invoice.reference,
+        }),
+      );
+    return;
   }
-  if (action !== 'create') throw new Error('invoice create REFERENCE AMOUNT EXPIRY_ISO [--execute] or invoice status REQUEST_ID');
-  const input = { reference: arg(a, 'Missing invoice reference'), amount: demoAmount(b), expiresAt: date(expiry) };
+  if (action !== 'create')
+    throw new Error(
+      'invoice create REFERENCE AMOUNT EXPIRY_ISO [--execute] or invoice status REQUEST_ID',
+    );
+  const input = {
+    reference: arg(a, 'Missing invoice reference'),
+    amount: demoAmount(b),
+    expiresAt: date(expiry),
+  };
   const wallet = await selectedWallet(c);
   print({ ...input, destination: wallet.address });
   if (!execute(flag)) return;

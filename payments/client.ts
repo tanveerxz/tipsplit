@@ -7,26 +7,36 @@ export class ApiError extends Error {
   readonly status: number | null;
   readonly outcomeUnknown: boolean;
   constructor(message: string, status: number | null, outcomeUnknown: boolean) {
-    super(message); this.status = status; this.outcomeUnknown = outcomeUnknown;
+    super(message);
+    this.status = status;
+    this.outcomeUnknown = outcomeUnknown;
   }
 }
 export async function readJson(response: Response, limit = 2_000_000): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) throw new Error('Missing response body');
-  const chunks: Uint8Array[] = []; let size = 0;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > limit) { await reader.cancel(); throw new Error('Response too large'); }
+      if (size > limit) {
+        await reader.cancel();
+        throw new Error('Response too large');
+      }
       chunks.push(value);
     }
     return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
-  } finally { reader.releaseLock(); }
+  } finally {
+    reader.releaseLock();
+  }
 }
 export function operationKey(operation: string, scope: string, reference: string): string {
-  return createHash('sha256').update(JSON.stringify([id(operation), id(scope), id(reference)])).digest('hex');
+  return createHash('sha256')
+    .update(JSON.stringify([id(operation), id(scope), id(reference)]))
+    .digest('hex');
 }
 export interface Client {
   get(path: string): Promise<unknown>;
@@ -34,26 +44,58 @@ export interface Client {
 }
 export function createClient(apiKey: string, fetcher: Fetch = fetch): Client {
   if (!apiKey.trim() || /[\r\n]/.test(apiKey)) throw new Error('Set SDP_API_KEY');
-  async function request(method: 'GET' | 'POST', path: string, body?: unknown, key?: string): Promise<unknown> {
+  async function request(
+    method: 'GET' | 'POST',
+    path: string,
+    body?: unknown,
+    key?: string,
+  ): Promise<unknown> {
     if (!/^\/v1\/[A-Za-z0-9/_-]+$/.test(path)) throw new Error('Invalid API path');
-    const headers: Record<string, string> = { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' };
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${apiKey}`,
+      Accept: 'application/json',
+    };
     if (method === 'POST') headers['Content-Type'] = 'application/json';
     if (key !== undefined) headers['Idempotency-Key'] = id(key);
     const movesState = method === 'POST' && !path.endsWith('/estimate');
     let response: Response;
     try {
-      response = await fetcher(`${ORIGIN}${path}`, { method, headers, redirect: 'error', signal: AbortSignal.timeout(30_000), ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-    } catch { throw new ApiError('SDP request failed; inspect original operation before retrying', null, movesState); }
+      response = await fetcher(`${ORIGIN}${path}`, {
+        method,
+        headers,
+        redirect: 'error',
+        signal: AbortSignal.timeout(30_000),
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    } catch {
+      throw new ApiError(
+        'SDP request failed; inspect original operation before retrying',
+        null,
+        movesState,
+      );
+    }
     let envelope: Record<string, unknown>;
-    try { envelope = record(await readJson(response)); }
-    catch { throw new ApiError('Unreadable SDP response; inspect dashboard', response.status, movesState); }
+    try {
+      envelope = record(await readJson(response));
+    } catch {
+      throw new ApiError('Unreadable SDP response; inspect dashboard', response.status, movesState);
+    }
     if (!response.ok) {
       let code = 'API_ERROR';
-      try { const candidate = record(envelope.error).code; if (typeof candidate === 'string' && /^[A-Z0-9_]{1,80}$/.test(candidate)) code = candidate; } catch { /* No structured code. */ }
+      try {
+        const candidate = record(envelope.error).code;
+        if (typeof candidate === 'string' && /^[A-Z0-9_]{1,80}$/.test(candidate)) code = candidate;
+      } catch {
+        /* No structured code. */
+      }
       throw new ApiError(`${response.status} ${code}`, response.status, movesState);
     }
-    if (!Object.hasOwn(envelope, 'data')) throw new ApiError('SDP response missing data', response.status, movesState);
+    if (!Object.hasOwn(envelope, 'data'))
+      throw new ApiError('SDP response missing data', response.status, movesState);
     return envelope.data;
   }
-  return { get: path => request('GET', path), post: (path, body, key) => request('POST', path, body, key) };
+  return {
+    get: (path) => request('GET', path),
+    post: (path, body, key) => request('POST', path, body, key),
+  };
 }
