@@ -46,12 +46,14 @@ test('operation keys survive process restart and separate actions', () => {
 });
 test('client uses fixed devnet origin and stable idempotency header', async () => {
   const c = createClient('secret-test', async (url, init) => {
-    assert.equal(url, 'https://api-devnet.solana.com/v1/payments/transfers');
+    assert.equal(url, 'https://api-devnet.solana.com/v1/payments/transfers/execute');
     assert.equal(new Headers(init?.headers).get('Idempotency-Key'), 'key1');
     assert.equal(init?.redirect, 'error');
     return response({ transfer: 'test' });
   });
-  assert.deepEqual(await c.post('/v1/payments/transfers', {}, 'key1'), { transfer: 'test' });
+  assert.deepEqual(await c.post('/v1/payments/transfers/execute', {}, 'key1'), {
+    transfer: 'test',
+  });
   await assert.rejects(c.get('//evil.example'), /Invalid API path/);
 });
 test('ambiguous writes are never retried or leak upstream response', async () => {
@@ -61,7 +63,7 @@ test('ambiguous writes are never retried or leak upstream response', async () =>
     return new Response('{"error":{"code":"FAILED","message":"secret-test"}}', { status: 503 });
   });
   await assert.rejects(
-    c.post('/v1/payments/transfers', {}, 'key1'),
+    c.post('/v1/payments/transfers/execute', {}, 'key1'),
     (e) => e instanceof ApiError && e.outcomeUnknown && !e.message.includes('secret-test'),
   );
   assert.equal(calls, 1);

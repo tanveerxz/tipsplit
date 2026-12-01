@@ -40,7 +40,7 @@ export async function sendPayment(
   const t = record(
     record(
       await client.post(
-        '/v1/payments/transfers',
+        '/v1/payments/transfers/execute',
         body,
         operationKey('transfer', wallet.custodyId, input.reference),
       ),

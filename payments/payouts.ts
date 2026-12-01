@@ -122,7 +122,11 @@ export async function executePayout(client: Client, plan: PayoutPlan) {
   const estimate = await estimatePayout(client, plan);
   if (estimate.warningCount) throw new Error('Estimate contains warnings; do not execute');
   const batch = decodeBatch(
-    await client.post(PATH, plan.body, operationKey('payout', plan.wallet.custodyId, plan.run)),
+    await client.post(
+      `${PATH}/execute`,
+      plan.body,
+      operationKey('payout', plan.wallet.custodyId, plan.run),
+    ),
   );
   if (
     batch.run !== plan.run ||
