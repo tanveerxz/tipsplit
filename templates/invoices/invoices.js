@@ -1,5 +1,5 @@
 import { copyButton, el, money, statusBadge } from '../shared/kit.js';
-import { workflow } from '../shared/workflow.js';
+import { explorerReferences, workflow } from '../shared/workflow.js';
 
 export function mount(root, { say, slip, live, ready }) {
   const field = (name, label, props = {}) =>
@@ -17,8 +17,8 @@ export function mount(root, { say, slip, live, ready }) {
     field('amount', 'Amount (test USDC)', { value: '0.10', inputmode: 'decimal' }),
     field('periodHours', 'Period in hours', { value: '24', inputmode: 'numeric' }),
     el('button', { type: 'submit', class: 'primary' }, 'Review schedule'));
-  const payer = el('section', { class: 'card invoice-paper', 'aria-live': 'polite' }, el('h2', {}, 'Payer view'), el('p', {}, 'Prepare an invoice to see its terms.'));
-  const timeline = el('section', { class: 'card', 'aria-live': 'polite' }, el('h2', {}, 'Schedule timeline'), el('p', {}, 'No schedule created.'));
+  const payer = el('section', { class: 'invoice-paper', 'aria-live': 'polite' }, el('h2', {}, 'Payer view'), el('p', {}, 'Prepare an invoice to see its terms.'));
+  const timeline = el('section', { class: 'timeline-panel', 'aria-live': 'polite' }, el('h2', {}, 'Schedule timeline'), el('p', {}, 'No schedule created.'));
   const invoiceRef = el('input', { autocomplete: 'off' });
   const scheduleRef = el('input', { autocomplete: 'off' });
   let invoiceLink = null;
@@ -31,11 +31,16 @@ export function mount(root, { say, slip, live, ready }) {
     if (view.kind === 'invoice') {
       invoiceRef.value = view.reference;
       clearLink();
-      payer.replaceChildren(el('h2', {}, 'Payer view'), el('p', { class: 'mono' }, view.reference),
+      payer.replaceChildren(el('p', { class: 'eyebrow' }, 'Payer view'), el('h2', {}, 'Invoice ' + view.reference),
         el('p', { class: 'invoice-amount' }, d.amount ? money(d.amount) + ' USDC' : 'Amount unavailable'),
         el('p', {}, 'Expires: ' + (d.expiresAt || 'Unknown')),
         el('p', {}, 'Provider: ', statusBadge('intent', view.status), ' ', d.invoiceStatus ? statusBadge('invoice', d.invoiceStatus) : ''),
-        el('p', { class: 'aside' }, 'On-chain success: not independently verified. Payment attribution: not established.'));
+        el('p', { class: 'mono' }, 'Provider ID: ' + (view.providerId || 'Not assigned')),
+        el('p', { class: 'aside' }, 'On-chain success: not independently verified.'),
+        el('p', { class: 'aside' }, 'Payment attribution: not established.'),
+        ...(view.transferStatus ? [el('p', {}, 'Provider transfer: ' + view.transferStatus)] : []),
+        ...(d.paidLate ? [el('p', { class: 'build-note' }, 'Provider reports payment after expiry.')] : []),
+        explorerReferences(view));
       if (direct && !view.repeated && view.paymentUrl) {
         const link = view.paymentUrl;
         invoiceLink = el('div', { class: 'private-link' }, el('p', {}, 'Private payer link. Shown only now, not saved.'),
@@ -46,16 +51,18 @@ export function mount(root, { say, slip, live, ready }) {
       return;
     }
     scheduleRef.value = view.reference;
-    timeline.replaceChildren(el('h2', {}, 'Schedule timeline'), el('p', { class: 'mono' }, view.reference),
+    timeline.replaceChildren(el('h2', {}, 'Schedule ' + view.reference),
+      el('p', { class: 'mono' }, 'Provider ID: ' + (view.providerId || 'Not assigned')),
       el('p', {}, 'Provider: ', statusBadge('intent', view.status), ' ', d.scheduleStatus ? statusBadge('schedule', d.scheduleStatus) : ''),
       el('ol', { class: 'timeline' },
         el('li', {}, el('strong', {}, 'Terms'), (d.amount ? money(d.amount) + ' USDC' : 'Unknown amount') + ' every ' + (d.periodHours || 'unknown') + ' hours',
           el('p', { class: 'mono' }, d.destination || 'Recipient unavailable')),
         el('li', {}, el('strong', {}, 'Activation and token approval'), d.tokenApproval || 'Not established'),
         el('li', {}, el('strong', {}, 'Next collection'), d.nextDueAt || 'Not scheduled'),
-        el('li', {}, el('strong', {}, 'Last provider action'), d.lastAction || 'None', d.transfer ? el('p', {}, 'Transfer status: ' + d.transfer.status) : ''),
+        el('li', {}, el('strong', {}, 'Last provider action'), d.lastAction || 'None', d.transfer ? el('p', {}, 'Provider transfer: ' + d.transfer.status) : '', d.transfer?.signature ? el('p', { class: 'mono' }, d.transfer.signature) : ''),
         el('li', {}, el('strong', {}, 'Cancellation'), d.scheduleStatus === 'canceled' ? 'Cancelled · approval: ' + (d.tokenApproval || 'Unknown') : 'Not cancelled')),
-      el('p', { class: 'aside' }, 'On-chain success: not independently verified. Payment attribution: not established.'));
+      el('p', { class: 'aside' }, 'On-chain success: not independently verified.'),
+      el('p', { class: 'aside' }, 'Payment attribution: not established.'));
     if (view.providerId) timeline.append(el('div', { class: 'actions' }, ...['activate', 'collect', 'cancel'].map((action) =>
       el('button', { type: 'button', 'data-action': action, onclick: () => reviewAction(view.reference, action) },
         action[0].toUpperCase() + action.slice(1)))));
@@ -92,8 +99,11 @@ export function mount(root, { say, slip, live, ready }) {
   const tracker = (kind, ref) => el('div', { class: 'card stack' },
     el('label', {}, 'Original ' + kind + ' reference', ref),
     el('button', { type: 'button', onclick: () => { clearLink(); flow.check(kind, ref.value.trim()); } }, 'Check status'));
-  root.replaceChildren(flow.recovery, el('div', { class: 'workspace' },
-    el('div', {}, invoice, payer, tracker('invoice', invoiceRef)),
-    el('div', {}, schedule, timeline, tracker('subscription', scheduleRef))));
+  root.replaceChildren(
+    flow.recovery,
+    el('section', { class: 'invoice-layout' }, el('div', {}, invoice, tracker('invoice', invoiceRef)), payer),
+    slip,
+    el('section', { class: 'schedule-layout' }, el('div', {}, schedule, tracker('subscription', scheduleRef)), timeline),
+  );
   flow.refresh();
 }

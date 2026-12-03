@@ -7,4 +7,10 @@ if (!live) installDemo();
 $('mode').textContent = live ? 'Live · devnet test USDC' : 'Demo · no funds move';
 const say = (kind, message, details) => sayIn($('notice'), kind, message, details);
 const readiness = await applyReadiness($('readiness'));
-mount($('track'), { say, slip: $('slip'), live, ready: readiness?.state === 'ready' });
+mount($('track'), {
+  say,
+  slip: $('slip'),
+  live,
+  ready: readiness?.state === 'ready',
+  wallet: readiness?.wallet,
+});
