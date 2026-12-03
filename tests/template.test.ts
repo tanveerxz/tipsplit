@@ -202,7 +202,7 @@ const keys = (value: unknown) => Object.keys(value as object).sort();
 
 test('the demo server answers with the same shapes as the real routes', async () => {
   const demo = demoApi();
-  await withRealApi(async (real) => {
+  await withRealApi(async (real, sdp) => {
     const body = { reference: 'run1', recipients: rows };
     const [dp, rp] = [
       await demo.post('/api/payouts/preview', body),
@@ -210,11 +210,14 @@ test('the demo server answers with the same shapes as the real routes', async ()
     ];
     assert.deepEqual(keys(dp.body), keys(rp.body));
     assert.deepEqual(keys(dp.body.preview), keys(rp.body.preview));
+    assert.equal(sdp.posts.length, 0, 'payout preview is read-only');
     const [de, re] = [
       await demo.post('/api/ops/execute', { token: dp.body.token }),
       await real.post('/api/ops/execute', { token: rp.body.token }),
     ];
     assert.deepEqual(keys(de.body), keys(re.body));
+    assert.equal(sdp.executes().length, 1, 'approved payout uses the kit batch endpoint');
+    assert.equal(sdp.executes()[0]?.body.recipients.length, rows.length);
     assert.deepEqual(keys(de.body.detail), keys(re.body.detail));
     assert.deepEqual(keys(de.body.detail.recipients[0]), keys(re.body.detail.recipients[0]));
     const [ds, rs] = [await demo.get('/api/payouts/run1'), await real.get('/api/payouts/run1')];
@@ -227,11 +230,13 @@ test('the demo server answers with the same shapes as the real routes', async ()
       await real.post('/api/invoices/preview', inv),
     ];
     assert.deepEqual(keys(di.body.preview), keys(ri.body.preview));
+    assert.equal(sdp.posts.filter((p) => p.path === '/v1/payments/requests').length, 0);
     const [dm, rm_] = [
       await demo.post('/api/ops/execute', { token: di.body.token }),
       await real.post('/api/ops/execute', { token: ri.body.token }),
     ];
     assert.deepEqual(keys(dm.body), keys(rm_.body));
+    assert.equal(sdp.posts.filter((p) => p.path === '/v1/payments/requests').length, 1);
     assert.deepEqual(keys(dm.body.detail), keys(rm_.body.detail));
     const [dv, rv] = [await demo.get('/api/invoices/inv-a'), await real.get('/api/invoices/inv-a')];
     assert.deepEqual(keys(dv.body), keys(rv.body));
@@ -243,11 +248,13 @@ test('the demo server answers with the same shapes as the real routes', async ()
       await real.post('/api/subscriptions/preview', sub),
     ];
     assert.deepEqual(keys(dsp.body.preview), keys(rsp.body.preview));
+    assert.equal(sdp.posts.filter((p) => p.path === '/v1/payments/recurring-payments').length, 0);
     const [dse, rse] = [
       await demo.post('/api/ops/execute', { token: dsp.body.token }),
       await real.post('/api/ops/execute', { token: rsp.body.token }),
     ];
     assert.deepEqual(keys(dse.body), keys(rse.body));
+    assert.equal(sdp.posts.filter((p) => p.path === '/v1/payments/recurring-payments').length, 1);
     assert.deepEqual(keys(dse.body.detail), keys(rse.body.detail));
     const act = { reference: 'sub-a', action: 'activate' };
     const [dap, rap] = [
@@ -260,6 +267,7 @@ test('the demo server answers with the same shapes as the real routes', async ()
       await real.post('/api/ops/execute', { token: rap.body.token }),
     ];
     assert.deepEqual(keys(dax.body.detail), keys(rax.body.detail));
+    assert.equal(sdp.posts.filter((p) => p.path.endsWith('/activate')).length, 1);
     const [dss, rss] = [
       await demo.get('/api/subscriptions/sub-a'),
       await real.get('/api/subscriptions/sub-a'),
@@ -267,12 +275,14 @@ test('the demo server answers with the same shapes as the real routes', async ()
     assert.deepEqual(keys(dss.body.detail), keys(rss.body.detail));
 
     const ev = { description: 'x', amount: '0.01', observedAt: '2026-12-03T10:00:00.000Z' };
+    const beforeEvidence = sdp.posts.length;
     const [dev, rev] = [
       await demo.post('/api/evidence/import', ev),
       await real.post('/api/evidence/import', ev),
     ];
     assert.deepEqual(keys(dev.body.imported), keys(rev.body.imported));
     assert.deepEqual(dev.body.imported, rev.body.imported);
+    assert.equal(sdp.posts.length, beforeEvidence, 'evidence import does not call SDP');
     assert.deepEqual(
       keys((await demo.get('/api/readiness')).body),
       keys((await real.get('/api/readiness')).body),
@@ -298,19 +308,22 @@ test('every route the template calls exists on the real server', async () => {
       /['`](\/api\/[^'`$]*)/g,
     ))
       paths.add(path ?? '');
-  assert.deepEqual([...paths].sort(), [
-    '/api/evidence/import',
-    '/api/imported-evidence',
-    '/api/invoices/',
-    '/api/invoices/preview',
-    '/api/ops/execute',
-    '/api/payouts/',
-    '/api/payouts/preview',
-    '/api/readiness',
-    '/api/subscription-actions/preview',
-    '/api/subscriptions/',
-    '/api/subscriptions/preview',
-  ].sort());
+  assert.deepEqual(
+    [...paths].sort(),
+    [
+      '/api/evidence/import',
+      '/api/imported-evidence',
+      '/api/invoices/',
+      '/api/invoices/preview',
+      '/api/ops/execute',
+      '/api/payouts/',
+      '/api/payouts/preview',
+      '/api/readiness',
+      '/api/subscription-actions/preview',
+      '/api/subscriptions/',
+      '/api/subscriptions/preview',
+    ].sort(),
+  );
   await withRealApi(async (real) => {
     for (const path of paths) {
       const reply = path.endsWith('/')

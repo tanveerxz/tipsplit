@@ -6,27 +6,43 @@ export function mount(root, { say, slip }) {
   const field = (name, label, props = {}) =>
     el('label', {}, label, el('input', { name, autocomplete: 'off', ...props }));
   const feed = el('ol', { class: 'feed', 'aria-live': 'polite' });
-  const proposed = el('form', { class: 'stack', novalidate: '' },
+  const proposed = el(
+    'form',
+    { class: 'stack', novalidate: '' },
     field('description', 'Proposed action', { value: 'Request a weather forecast' }),
     field('amount', 'Proposed sandbox USDC charge', { value: '0.01', inputmode: 'decimal' }),
-    el('button', { class: 'primary', type: 'submit' }, 'Add proposed action'));
+    el('button', { class: 'primary', type: 'submit' }, 'Add proposed action'),
+  );
   const recorded = el('div', { class: 'result', 'aria-live': 'polite' });
-  const form = el('form', { class: 'stack', novalidate: '' },
-    field('description', 'What did the agent buy?'),
+  const form = el(
+    'form',
+    { class: 'stack', novalidate: '' },
+    field('description', 'What did the agent buy?', { maxlength: '200' }),
     field('amount', 'Sandbox USDC spent', { value: '0.01', inputmode: 'decimal' }),
     field('signature', 'Signature (optional)'),
-    el('button', { class: 'primary', type: 'submit' }, 'Review evidence'));
+    el('button', { class: 'primary', type: 'submit' }, 'Review evidence'),
+  );
   let generation = 0;
   let importing = false;
-  const invalidate = () => { generation++; hideSlip(slip); };
+  let importUnknown = false;
+  function invalidate() {
+    generation++;
+    hideSlip(slip);
+  }
   const val = (f, name) => f.elements.namedItem(name).value.trim();
-  const validAmount = (value) => { const n = decimalUnits(value); return n !== null && n > 0n; };
+  const validAmount = (value) => {
+    const n = decimalUnits(value);
+    return n !== null && n > 0n;
+  };
   proposed.addEventListener('submit', (event) => {
     event.preventDefault();
     invalidate();
     const description = val(proposed, 'description');
     const amount = val(proposed, 'amount');
-    if (!description || !validAmount(amount)) return say('error', 'Enter an action and a positive decimal amount.');
+    if (!description || !validAmount(amount)) {
+      say('error', 'Enter an action and a positive decimal amount.');
+      return;
+    }
     const state = el('span', { class: 'status' }, 'Awaiting explicit approval');
     const item = el('li', {}, state, el('h3', {}, description), el('p', { class: 'charge' }, amount + ' sandbox USDC'));
     const controls = el('div', { class: 'actions' });
@@ -54,26 +70,46 @@ export function mount(root, { say, slip }) {
   for (const f of [proposed, form]) f.addEventListener('input', invalidate);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (importing) return;
+    if (importing || importUnknown) return;
     invalidate();
-    const body = { description: val(form, 'description'), amount: val(form, 'amount'), signature: val(form, 'signature'), observedAt: new Date().toISOString() };
-    if (!body.description || !validAmount(body.amount)) return say('error', 'Enter a description and a positive decimal amount.');
+    const body = {
+      description: val(form, 'description'),
+      amount: val(form, 'amount'),
+      signature: val(form, 'signature'),
+      observedAt: new Date().toISOString(),
+    };
+    if (!body.description || !validAmount(body.amount)) {
+      say('error', 'Enter a description and a positive decimal amount.');
+      return;
+    }
     const ticket = generation;
     const approve = el('button', { class: 'primary', type: 'button' }, 'Approve evidence import');
-    showSlip(slip, { title: 'Review unverified evidence', rows: [['Description', body.description], ['Amount', body.amount + ' sandbox USDC'], ['Signature', body.signature || 'None'], ['Observed at', body.observedAt]], notes: ['This is not payment approval or verification.'] });
+    showSlip(slip, {
+      title: 'Review unverified evidence',
+      rows: [
+        ['Description', body.description],
+        ['Amount', body.amount + ' sandbox USDC'],
+        ['Signature', body.signature || 'None'],
+        ['Observed at', body.observedAt],
+      ],
+      notes: ['This is not payment approval or verification.'],
+    });
     slip.append(approve);
     approve.addEventListener('click', async () => {
-      if (ticket !== generation || importing) return;
+      if (ticket !== generation || importing || importUnknown) return;
       invalidate();
       importing = true;
       try {
         await api('/api/evidence/import', body);
         say('ok', 'Recorded as unverified sandbox evidence.');
+        form.elements.namedItem('description').value = '';
         await list();
-      } catch (e) {
+      } catch {
+        importUnknown = true;
         say('error', 'Import outcome may be unknown. Check the existing evidence list before importing again.');
-        await list().catch(() => {});
-      } finally { importing = false; }
+      } finally {
+        importing = false;
+      }
     });
   });
   const command = 'npm run agentic';
@@ -101,7 +137,22 @@ export function mount(root, { say, slip }) {
         el('h2', {}, 'Evidence import'),
         form,
         slip,
-        el('button', { type: 'button', onclick: () => list().catch((e) => say('error', e.message, e)) }, 'Refresh evidence'),
+        el(
+          'button',
+          {
+            type: 'button',
+            onclick: async () => {
+              try {
+                await list();
+                importUnknown = false;
+                say('ok', 'Evidence list refreshed. Check existing entries before importing again.');
+              } catch (e) {
+                say('error', e.message, e);
+              }
+            },
+          },
+          'Refresh evidence',
+        ),
         recorded,
       ),
     ),

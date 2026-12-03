@@ -4,11 +4,11 @@ Three independently runnable frontends, sharing the original browser client and 
 
 Run `npm run web` from the kit root, then open one of:
 
-| Track | Local page | Kit implementation |
-| --- | --- | --- |
-| Payouts | /template/payouts/ | `src/payments/payouts.ts`, `recipients.ts` |
-| Programmable payments | /template/invoices/ | `src/payments/invoices.ts`, `subscriptions.ts` |
-| Agentic payments | /template/agentic/ | `integrations/pay-sh/agentic.ts`, example `evidence.ts` |
+| Track                 | Local page          | Kit implementation                                  |
+| --------------------- | ------------------- | --------------------------------------------------- |
+| Payouts               | /template/payouts/  | `src/payments/payouts.ts`, `recipients.ts`            |
+| Programmable payments | /template/invoices/ | `src/payments/invoices.ts`, `subscriptions.ts`       |
+| Agentic payments      | /template/agentic/  | `integrations/pay-sh/agentic.ts`, example `evidence.ts` |
 
 **Copy the selected app and all of `shared/` together, as siblings.** The selected folder alone is not portable. For live mode, keep the rest of the kit or implement the same server contracts.
 

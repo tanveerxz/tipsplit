@@ -262,7 +262,11 @@ export function explorerReferences(view) {
       'ul',
       {},
       ...links.map((href, index) =>
-        el('li', {}, el('a', { href, rel: 'noreferrer', target: '_blank' }, 'Inspect transaction ' + (index + 1))),
+        el(
+          'li',
+          {},
+          el('a', { href, rel: 'noreferrer', target: '_blank' }, 'Inspect transaction ' + (index + 1)),
+        ),
       ),
     ),
     el('p', { class: 'aside' }, 'Inspect separately. These links do not establish attribution.'),

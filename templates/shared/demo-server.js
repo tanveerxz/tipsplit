@@ -356,17 +356,24 @@ export function createDemoServer({ now = Date.now, newToken = () => crypto.rando
     [
       /^\/api\/evidence\/import$/,
       (_, body) => {
-        if (typeof body.description !== 'string' || !body.description.trim())
-          refuse('Describe what the agent bought');
+        const description =
+          typeof body.description === 'string'
+            ? body.description.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').trim()
+            : '';
+        if (!description) refuse('Describe what the agent bought');
         if (typeof body.amount !== 'string' || !/^\d{1,10}(\.\d{1,6})?$/.test(body.amount))
           refuse('Amount: use a decimal string');
-        if (typeof body.observedAt !== 'string' || !Number.isFinite(Date.parse(body.observedAt)))
+        if (
+          typeof body.observedAt !== 'string' ||
+          !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/.test(body.observedAt) ||
+          !Number.isFinite(Date.parse(body.observedAt))
+        )
           refuse('Expected ISO timestamp');
         const entry = {
-          description: body.description.trim().slice(0, 200),
+          description: description.slice(0, 200),
           amount: body.amount,
           signature: body.signature || null,
-          observedAt: new Date(body.observedAt).toISOString(),
+          observedAt: body.observedAt,
           verified: false,
           provenance:
             'pay.sh sandbox (hosted Surfpool, separate from SDP devnet); pasted by the operator, not checked',

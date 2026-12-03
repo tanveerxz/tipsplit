@@ -20,7 +20,10 @@ body {
 [hidden] {
   display: none !important;
 }
-h1, h2, h3, p {
+h1,
+h2,
+h3,
+p {
   margin: 0 0 0.7rem;
 }
 h1 {
@@ -32,16 +35,20 @@ h2 {
 h3 {
   font-size: 1rem;
 }
-.lede, .aside, .build-note {
+.lede,
+.aside,
+.build-note {
   color: var(--muted);
 }
-.badge, .status {
+.badge,
+.status {
   display: inline-block;
   border: 1px solid var(--line);
   padding: 0.18rem 0.5rem;
   font-size: 0.8rem;
 }
-.status[data-progress='unknown'], .status[data-progress='failed'] {
+.status[data-progress='unknown'],
+.status[data-progress='failed'] {
   border-color: var(--accent);
   font-weight: 650;
 }
@@ -50,11 +57,14 @@ label {
   gap: 0.3rem;
   font-size: 0.9rem;
 }
-input, select, button {
+input,
+select,
+button {
   font: inherit;
   font-variant-numeric: tabular-nums;
 }
-input, select {
+input,
+select {
   width: 100%;
   min-width: 0;
   border: 1px solid var(--line);
@@ -93,13 +103,20 @@ button:disabled {
   gap: 0.8rem;
   align-content: start;
 }
-.card, .slip, .notice, .readiness, .recovery, .result {
+.card,
+.slip,
+.notice,
+.readiness,
+.recovery,
+.result {
   padding: 1.2rem;
   background: var(--white);
   border: 1px solid var(--line);
   margin-block: 1rem;
 }
-.recovery, .notice[data-kind='error'], .build-note {
+.recovery,
+.notice[data-kind='error'],
+.build-note {
   border-left: 4px solid var(--accent);
   padding-left: 1rem;
 }
@@ -122,7 +139,8 @@ button:disabled {
   gap: 0.5rem;
   align-items: center;
 }
-.mono, code {
+.mono,
+code {
   font-family: ui-monospace, monospace;
   overflow-wrap: anywhere;
 }
@@ -137,7 +155,6 @@ ul {
 a {
   color: var(--accent);
 }
-
 footer {
   color: var(--muted);
   font-size: 0.85rem;
