@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { ApiError, operationKey, type Client } from '../src/payments/client.ts';
 import { USDC_MINT } from '../src/payments/values.ts';
 import { createHandler, type WebDeps } from '../examples/stablecoin-ops-desk/handler.ts';
-import { createJournal } from '../examples/stablecoin-ops-desk/journal.ts';
+import { createEvidenceStore } from '../examples/stablecoin-ops-desk/evidence.ts';
+import { createIntentStore, hashInput } from '../examples/stablecoin-ops-desk/intents.ts';
 
 const owner = 'So11111111111111111111111111111111111111112';
 const payee = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU';
@@ -28,6 +29,17 @@ function fakeSdp(usdc = '5000000') {
   const client: Client = {
     async get(path) {
       calls.push({ route: `GET ${path}`, body: undefined, key: undefined });
+      if (path === '/v1/wallets')
+        return {
+          wallets: [
+            {
+              id: 'cwlt_1',
+              walletId: 'privy_1',
+              publicKey: owner,
+              isRuntimeExecutionAllowed: true,
+            },
+          ],
+        };
       if (path === '/v1/payments/wallets/privy_1/balances')
         return {
           walletBalances: {
@@ -77,10 +89,12 @@ async function harness(
   const dir = await mkdtemp(join(tmpdir(), 'alfrd-web-'));
   const sdp = fakeSdp(usdc);
   let tokens = 0;
+  const intents = createIntentStore(dir);
   const handler = createHandler({
     client: sdp.client,
     wallet,
-    journal: createJournal(dir),
+    intents,
+    evidence: createEvidenceStore(dir),
     publicDir: new URL('../examples/stablecoin-ops-desk/public/', import.meta.url),
     newToken: () => `token-${++tokens}`,
     fetcher: async () => new Response(JSON.stringify({ id: 1, result: null })),
@@ -135,7 +149,7 @@ async function harness(
     call,
     post,
     port,
-    journal: createJournal(dir),
+    intents,
     close: async () => {
       server.closeAllConnections();
       await new Promise((resolve) => server.close(resolve));
@@ -148,7 +162,7 @@ const send = { reference: 'demo-001', destination: payee, amount: '0.10' };
 test('only the allowlisted application assets are served, under a strict policy', async () => {
   const web = await harness();
   try {
-    for (const path of ['/', '/app.js', '/styles.css', '/assets/approval-gates.png']) {
+    for (const path of ['/', '/app.js', '/styles.css', '/assets/approval-gates.jpg']) {
       const reply = await web.call('GET', path);
       assert.equal(reply.status, 200, path);
       assert.match(String(reply.headers['content-security-policy']), /default-src 'none'/);
@@ -210,10 +224,28 @@ test('guide navigation resolves, marks the current page and uses no inline code'
       '/',
       '/guide/',
       '/guide/quickstart/',
+      '/guide/evidence/',
+      '/guide/solana-basics/',
       '/sdp/',
       '/examples/approval-workspace/',
+      '/examples/payouts/',
+      '/examples/programmable-payments/',
+      '/examples/agentic-payments/',
     ]);
     assert.ok(guide.text.includes('aria-controls="guide-panel"'));
+    for (const href of hrefs) {
+      const page = await web.call('GET', href);
+      const pageNav = page.text.slice(page.text.indexOf('<nav'), page.text.indexOf('</nav>'));
+      assert.deepEqual(
+        [...pageNav.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]),
+        hrefs,
+      );
+      assert.doesNotMatch(page.text, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
+      if (href !== '/')
+        assert.match(page.text, new RegExp(`href="${href}"[^>]*aria-current="page"`));
+      for (const [, asset] of page.text.matchAll(/(?:src|href)="(\/[^"]*\.(?:js|css|png|jpg))"/g))
+        assert.equal((await web.call('GET', asset ?? '')).status, 200, asset);
+    }
     for (const href of hrefs) assert.equal((await web.call('GET', href)).status, 200);
     for (const src of ['/styles.css', '/nav.js'])
       assert.equal((await web.call('GET', src)).status, 200);
@@ -254,12 +286,12 @@ test('the QuickStart page and its editor bundle are allowlisted and read-only', 
     assert.equal(page.status, 200);
     assert.match(page.text, /href="\/guide\/quickstart\/"[^>]*aria-current="page"/);
     assert.doesNotMatch(page.text, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
-    const script = await web.call('GET', '/guide/quickstart/editor.js');
+    const script = await web.call('GET', '/code-view.js');
     assert.equal(script.status, 200);
     assert.match(String(script.headers['content-type']), /^text\/javascript/);
     assert.match(String(script.headers['content-security-policy']), /script-src 'self'/);
     assert.match((await web.call('GET', '/guide/')).text, /href="\/guide\/quickstart\/"/);
-    for (const old of ['/quickstart/', '/quickstart/editor.js', '/guide/quickstart'])
+    for (const old of ['/quickstart/', '/guide/quickstart/editor.js', '/guide/quickstart'])
       assert.equal((await web.call('GET', old)).status, 404);
     assert.equal((await web.call('GET', '/guide/quickstart/index.html')).status, 404);
     assert.equal((await web.call('GET', '/editor-src/quickstart-editor.js')).status, 404);
@@ -273,9 +305,9 @@ test('without SDP configuration the pages load and every payment API is unavaila
     for (const page of ['/', '/guide/', '/examples/approval-workspace/'])
       assert.equal((await web.call('GET', page)).status, 200);
     assert.equal((await web.call('GET', '/api/state')).status, 503);
-    assert.equal((await web.call('GET', '/api/operations/demo-001')).status, 503);
-    assert.equal((await web.post('/api/send/preview', send)).status, 503);
-    assert.equal((await web.post('/api/send/execute', { token: 'made-up' })).status, 503);
+    assert.equal((await web.call('GET', '/api/transfers/demo-001')).status, 503);
+    assert.equal((await web.post('/api/transfers/preview', send)).status, 503);
+    assert.equal((await web.post('/api/ops/execute', { token: 'made-up' })).status, 503);
     assert.equal(
       (await web.call('GET', '/api/state', { headers: { Host: 'evil.example' } })).status,
       403,
@@ -289,7 +321,7 @@ test('other hosts, origins and content types are refused', async () => {
   try {
     const rebound = await web.call('GET', '/api/state', { headers: { Host: 'evil.example' } });
     assert.equal(rebound.status, 403);
-    const endpoint = '/api/send/preview';
+    const endpoint = '/api/transfers/preview';
     const noOrigin = await web.call('POST', endpoint, {
       body: send,
       headers: { 'Content-Type': 'application/json' },
@@ -325,10 +357,11 @@ test('state shows the wallet and never the key', async () => {
 test('a preview sends nothing and issues one approval', async () => {
   const web = await harness();
   try {
-    const reply = await web.post('/api/send/preview', send);
+    const reply = await web.post('/api/transfers/preview', send);
     assert.equal(reply.status, 200);
     assert.equal(reply.json().token, 'token-1');
     assert.deepEqual(reply.json().preview, {
+      kind: 'transfer',
       reference: 'demo-001',
       destination: payee,
       amount: '0.100000',
@@ -336,19 +369,19 @@ test('a preview sends nothing and issues one approval', async () => {
       available: '5.000000',
       ok: true,
       notes: [],
-      repeat: false,
+      repeat: null,
     });
     assert.equal(web.sdp.sends().length, 0);
     assert.deepEqual(await readdir(web.dir), []);
-    const bad = await web.post('/api/send/preview', { ...send, destination: 'nope' });
+    const bad = await web.post('/api/transfers/preview', { ...send, destination: 'nope' });
     assert.equal(bad.status, 400);
     assert.match(bad.json().error, /^Recipient:/);
     assert.match(
-      (await web.post('/api/send/preview', { ...send, amount: '1e3' })).json().error,
+      (await web.post('/api/transfers/preview', { ...send, amount: '1e3' })).json().error,
       /^Amount:/,
     );
     assert.match(
-      (await web.post('/api/send/preview', { ...send, reference: '../x' })).json().error,
+      (await web.post('/api/transfers/preview', { ...send, reference: '../x' })).json().error,
       /^Reference:/,
     );
   } finally {
@@ -359,15 +392,15 @@ test('a preview sends nothing and issues one approval', async () => {
 test('approval sends the previewed payment once and records it first', async () => {
   const web = await harness();
   try {
-    const { token } = (await web.post('/api/send/preview', send)).json();
-    const reply = await web.post('/api/send/execute', {
+    const { token } = (await web.post('/api/transfers/preview', send)).json();
+    const reply = await web.post('/api/ops/execute', {
       token,
       destination: other,
       amount: '99',
       reference: 'swapped',
     });
     assert.equal(reply.status, 200);
-    assert.equal(reply.json().operation.reference, 'demo-001');
+    assert.equal(reply.json().reference, 'demo-001');
     assert.equal(web.sdp.sends().length, 1);
     assert.deepEqual(web.sdp.sends()[0], {
       route: 'POST /v1/payments/transfers/execute',
@@ -380,14 +413,14 @@ test('approval sends the previewed payment once and records it first', async () 
       },
       key: operationKey('transfer', 'cwlt_1', 'demo-001'),
     });
-    const record = await web.journal.read('demo-001');
+    const record = await web.intents.read('transfer', 'demo-001');
     assert.equal(record?.status, 'accepted');
-    assert.equal(record?.transfer?.signature, sig);
-    const again = await web.post('/api/send/execute', { token });
+    assert.equal(record?.result?.signature, sig);
+    const again = await web.post('/api/ops/execute', { token });
     assert.equal(again.status, 400);
     assert.match(again.json().error, /expired or was already used/);
     assert.equal(web.sdp.sends().length, 1);
-    assert.equal((await web.post('/api/send/execute', { token: 'made-up' })).status, 400);
+    assert.equal((await web.post('/api/ops/execute', { token: 'made-up' })).status, 400);
   } finally {
     await web.close();
   }
@@ -397,9 +430,9 @@ test('an approval expires', async () => {
   let clock = 1_000_000;
   const web = await harness({ now: () => clock });
   try {
-    const { token } = (await web.post('/api/send/preview', send)).json();
+    const { token } = (await web.post('/api/transfers/preview', send)).json();
     clock += 6 * 60_000;
-    assert.equal((await web.post('/api/send/execute', { token })).status, 400);
+    assert.equal((await web.post('/api/ops/execute', { token })).status, 400);
     assert.equal(web.sdp.sends().length, 0);
   } finally {
     await web.close();
@@ -409,13 +442,13 @@ test('an approval expires', async () => {
 test('a reference cannot be reused for a different payment', async () => {
   const web = await harness();
   try {
-    const { token } = (await web.post('/api/send/preview', send)).json();
-    await web.post('/api/send/execute', { token });
-    const clash = await web.post('/api/send/preview', { ...send, amount: '0.20' });
+    const { token } = (await web.post('/api/transfers/preview', send)).json();
+    await web.post('/api/ops/execute', { token });
+    const clash = await web.post('/api/transfers/preview', { ...send, amount: '0.20' });
     assert.equal(clash.status, 409);
-    assert.match(clash.json().error, /different payment/);
-    const repeat = await web.post('/api/send/preview', send);
-    assert.equal(repeat.json().preview.repeat, true);
+    assert.match(clash.json().error, /different terms/);
+    const repeat = await web.post('/api/transfers/preview', send);
+    assert.equal(repeat.json().preview.repeat, 'accepted');
   } finally {
     await web.close();
   }
@@ -425,19 +458,24 @@ test('a retry after a crash repeats the original operation key', async () => {
   const web = await harness();
   try {
     const at = '2026-12-01T10:00:00.000Z';
-    await web.journal.write({
+    const input = { reference: 'demo-001', destination: payee, amount: '0.100000' };
+    await web.intents.write({
+      schema: 1,
+      kind: 'transfer',
       reference: 'demo-001',
-      input: { destination: payee, amount: '0.100000' },
+      inputHash: hashInput(input),
+      input,
       status: 'submitted',
-      transfer: null,
+      providerId: null,
+      result: null,
       failure: null,
       createdAt: at,
       updatedAt: at,
     });
-    const { token } = (await web.post('/api/send/preview', send)).json();
-    assert.equal((await web.post('/api/send/execute', { token })).status, 200);
+    const { token } = (await web.post('/api/transfers/preview', send)).json();
+    assert.equal((await web.post('/api/ops/execute', { token })).status, 200);
     assert.equal(web.sdp.sends()[0]?.key, operationKey('transfer', 'cwlt_1', 'demo-001'));
-    assert.equal((await web.journal.read('demo-001'))?.createdAt, at);
+    assert.equal((await web.intents.read('transfer', 'demo-001'))?.createdAt, at);
   } finally {
     await web.close();
   }
@@ -452,21 +490,21 @@ test('a failed send keeps the reference and says the outcome is unknown', async 
         action: 'transfers.execute',
       }),
     );
-    const { token } = (await web.post('/api/send/preview', send)).json();
-    const reply = await web.post('/api/send/execute', { token });
+    const { token } = (await web.post('/api/transfers/preview', send)).json();
+    const reply = await web.post('/api/ops/execute', { token });
     assert.equal(reply.status, 502);
     assert.equal(reply.json().outcomeUnknown, true);
     assert.match(reply.json().advice, /"execute" for "transfers"/);
-    const record = await web.journal.read('demo-001');
-    assert.equal(record?.status, 'error');
-    assert.match(record?.failure?.message ?? '', /INSUFFICIENT_PERMISSIONS/);
+    const record = await web.intents.read('transfer', 'demo-001');
+    assert.equal(record?.status, 'unknown');
+    assert.match(record?.failure ?? '', /INSUFFICIENT_PERMISSIONS/);
     const state = (await web.call('GET', '/api/state')).json();
     assert.equal(state.operations[0].progress, 'unknown');
     assert.ok(!JSON.stringify(state).includes(SECRET));
 
     web.sdp.failNextSend(new Error('Transfer response differs from request'));
-    const second = (await web.post('/api/send/preview', send)).json();
-    const mismatch = await web.post('/api/send/execute', { token: second.token });
+    const second = (await web.post('/api/transfers/preview', send)).json();
+    const mismatch = await web.post('/api/ops/execute', { token: second.token });
     assert.equal(mismatch.status, 502);
     assert.equal(mismatch.json().outcomeUnknown, true);
   } finally {
@@ -477,12 +515,12 @@ test('a failed send keeps the reference and says the outcome is unknown', async 
 test('the policy can refuse a payment before any approval exists', async () => {
   const web = await harness({}, '50000');
   try {
-    const reply = await web.post('/api/send/preview', send);
+    const reply = await web.post('/api/transfers/preview', send);
     assert.equal(reply.status, 200);
     assert.equal(reply.json().token, undefined);
     assert.equal(reply.json().preview.ok, false);
     assert.match(reply.json().preview.notes[0], /enough test USDC/);
-    const self = await web.post('/api/send/preview', { ...send, destination: owner });
+    const self = await web.post('/api/transfers/preview', { ...send, destination: owner });
     assert.match(self.json().preview.notes.join(' '), /this wallet/);
   } finally {
     await web.close();
@@ -492,51 +530,162 @@ test('the policy can refuse a payment before any approval exists', async () => {
 test('checking a payment updates its record and reports chain evidence', async () => {
   const web = await harness();
   try {
-    const { token } = (await web.post('/api/send/preview', send)).json();
-    await web.post('/api/send/execute', { token });
+    const { token } = (await web.post('/api/transfers/preview', send)).json();
+    await web.post('/api/ops/execute', { token });
     web.sdp.settle();
-    const reply = await web.call('GET', '/api/operations/demo-001');
+    const reply = await web.call('GET', '/api/transfers/demo-001');
     assert.equal(reply.status, 200);
-    assert.equal(reply.json().operation.progress, 'done');
-    assert.match(reply.json().operation.explorer, /explorer\.solana\.com\/tx\//);
+    assert.equal(reply.json().progress, 'done');
+    assert.match(reply.json().explorer, /explorer\.solana\.com\/tx\//);
     assert.equal(reply.json().evidence.status, 'not-finalized-or-unavailable');
-    assert.equal((await web.journal.read('demo-001'))?.transfer?.status, 'confirmed');
-    assert.equal((await web.call('GET', '/api/operations/missing')).status, 404);
+    assert.equal(
+      (await web.intents.read('transfer', 'demo-001'))?.result?.transferStatus,
+      'confirmed',
+    );
+    assert.equal((await web.call('GET', '/api/transfers/missing')).status, 404);
   } finally {
     await web.close();
   }
 });
 
-test('the journal round-trips and refuses unsafe or damaged entries', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'alfrd-journal-'));
+test('the intent store round-trips and refuses unsafe or damaged entries', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'alfrd-intents-'));
   try {
-    const journal = createJournal(dir);
+    const store = createIntentStore(dir);
     const at = '2026-12-01T10:00:00.000Z';
     const entry = {
+      schema: 1 as const,
+      kind: 'transfer' as const,
       reference: 'Demo_1',
+      inputHash: 'abc',
       input: { destination: payee, amount: '1.000000' },
       status: 'submitted' as const,
-      transfer: null,
+      providerId: null,
+      result: null,
       failure: null,
       createdAt: at,
       updatedAt: at,
     };
-    await journal.write(entry);
-    await journal.write({ ...entry, reference: 'later', updatedAt: '2026-12-01T11:00:00.000Z' });
-    assert.deepEqual(await journal.read('demo_1'), entry);
+    await store.write(entry);
+    await store.write({ ...entry, reference: 'later', updatedAt: '2026-12-01T11:00:00.000Z' });
+    assert.deepEqual(await store.read('transfer', 'demo_1'), entry);
     assert.deepEqual(
-      (await journal.list(10)).map((o) => o.reference),
+      (await store.list(10)).map((o) => o.reference),
       ['later', 'Demo_1'],
     );
-    assert.deepEqual((await journal.list(1)).length, 1);
-    assert.equal(await journal.read('absent'), null);
-    await assert.rejects(journal.read('../escape'), /Invalid resource/);
-    await assert.rejects(journal.write({ ...entry, reference: 'a/b' }), /Invalid resource/);
-    await writeFile(join(dir, 'transfer-broken.json'), '{ not json');
-    await assert.rejects(journal.read('broken'));
-    assert.equal((await journal.list(10)).length, 2);
+    assert.deepEqual((await store.list(1)).length, 1);
+    assert.equal(await store.read('transfer', 'absent'), null);
+    await assert.rejects(store.read('transfer', '../escape'), /Invalid resource/);
+    await assert.rejects(store.write({ ...entry, reference: 'a/b' }), /Invalid resource/);
+    await writeFile(join(dir, 'intent-transfer-broken.json'), '{ not json');
+    await assert.rejects(store.read('transfer', 'broken'));
+    assert.equal((await store.list(10)).length, 2);
     assert.ok((await readdir(dir)).every((name) => !name.endsWith('.tmp')));
   } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('readiness is served without payments configured and other API routes stay closed', async () => {
+  const h = await harness({ client: undefined, wallet: undefined });
+  try {
+    const ready = await h.call('GET', '/api/readiness');
+    assert.equal(ready.status, 200);
+    assert.equal(ready.json().state, 'configuration_missing');
+    assert.equal((await h.call('GET', '/api/state')).status, 503);
+  } finally {
+    await h.close();
+  }
+});
+
+test('readiness never sends and keeps the key out of the response', async () => {
+  const h = await harness();
+  try {
+    const ready = await h.call('GET', '/api/readiness');
+    assert.equal(ready.json().state, 'ready');
+    assert.equal(h.sdp.sends().length, 0);
+    assert.ok(!ready.text.includes(SECRET));
+    assert.equal((await h.call('POST', '/api/readiness')).status, 403);
+  } finally {
+    await h.close();
+  }
+});
+
+test('the new example pages and their scripts are served, and their API closes without SDP', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'alfrd-ex-'));
+  const web = await harness({
+    client: undefined,
+    wallet: undefined,
+    intents: createIntentStore(dir),
+    evidence: createEvidenceStore(dir),
+  });
+  try {
+    for (const path of [
+      '/examples/payouts/',
+      '/examples/payouts/page.js',
+      '/examples/programmable-payments/',
+      '/examples/programmable-payments/page.js',
+      '/examples/agentic-payments/',
+      '/examples/agentic-payments/page.js',
+      '/lib.js',
+      '/code-view.js',
+      '/code/excerpts.json',
+    ])
+      assert.equal((await web.call('GET', path)).status, 200, path);
+    assert.equal((await web.post('/api/payouts/preview', {})).status, 503);
+    assert.equal((await web.post('/api/ops/execute', { token: 'x' })).status, 503);
+    assert.equal((await web.call('GET', '/api/intents')).status, 503);
+    assert.equal((await web.call('GET', '/api/evidence')).status, 503);
+    const bad = await web.post('/api/evidence/import', { description: 'x', amount: 'lots' });
+    assert.equal(bad.status, 400);
+    const good = await web.post('/api/evidence/import', {
+      description: 'Search call',
+      amount: '0.01',
+      observedAt: '2026-12-03T10:00:00.000Z',
+    });
+    assert.equal(good.status, 200);
+    assert.equal(good.json().imported.verified, false);
+    const listed = await web.call('GET', '/api/imported-evidence');
+    assert.equal(listed.json().imported.length, 1);
+    const forged = await web.call('POST', '/api/evidence/import', {
+      body: {},
+      headers: { Origin: 'http://evil.example', 'Content-Type': 'application/json' },
+    });
+    assert.equal(forged.status, 403);
+  } finally {
+    await web.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('the evidence export lists intent records without secrets', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'alfrd-ev-'));
+  const store = createIntentStore(dir);
+  const web = await harness({ intents: store, evidence: createEvidenceStore(dir) });
+  try {
+    await store.write({
+      schema: 1,
+      kind: 'invoice',
+      reference: 'inv-1',
+      inputHash: 'abc',
+      input: {},
+      status: 'accepted',
+      providerId: 'inv_1',
+      result: { invoiceStatus: 'awaiting_payment' },
+      failure: null,
+      createdAt: '2026-12-03T10:00:00.000Z',
+      updatedAt: '2026-12-03T10:00:00.000Z',
+    });
+    const out = await web.call('GET', '/api/evidence');
+    assert.equal(out.status, 200);
+    assert.equal(out.json().wallet, owner);
+    assert.equal(out.json().operations[0].verification, 'provider-reported');
+    assert.ok(!out.text.includes(SECRET));
+    assert.doesNotMatch(out.text, /Bearer|publicToken/);
+    const intents = await web.call('GET', '/api/intents');
+    assert.equal(intents.json().intents[0].reference, 'inv-1');
+  } finally {
+    await web.close();
     await rm(dir, { recursive: true, force: true });
   }
 });

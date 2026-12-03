@@ -33,6 +33,14 @@
               ><strong>QuickStart</strong
               ><small>Preview, send and verify your first payment.</small></a
             >
+            <a href="/guide/evidence/"
+              ><strong>What to show judges</strong
+              ><small>Evidence for each judging criterion.</small></a
+            >
+            <a href="/guide/solana-basics/"
+              ><strong>Solana basics</strong
+              ><small>Accounts, tokens, devnet and confirmation.</small></a
+            >
           </div>
         </div>
         <a class="nav-link" href="/sdp/">SDP</a>
@@ -48,7 +56,18 @@
           <div class="examples-panel" id="examples-panel" hidden>
             <a class="workspace-link" href="/examples/approval-workspace/" aria-current="page"
               ><strong>Approval workspace</strong
-              ><small>Configure, review and explicitly approve a payment.</small></a
+              ><small>Preview, approve and track one payment.</small></a
+            >
+            <a class="workspace-link" href="/examples/payouts/"
+              ><strong>Payouts</strong><small>Pay several contractors in one batch.</small></a
+            >
+            <a class="workspace-link" href="/examples/programmable-payments/"
+              ><strong>Programmable payments</strong
+              ><small>Invoices and recurring payments.</small></a
+            >
+            <a class="workspace-link" href="/examples/agentic-payments/"
+              ><strong>Agentic payments</strong
+              ><small>An agent buys inside a funded sandbox.</small></a
             >
           </div>
         </div>
@@ -62,6 +81,8 @@
           </div>
         </div>
 
+        <section id="readiness" class="readiness" aria-live="polite" hidden></section>
+
         <div class="desk-grid">
           <aside class="wallet-panel" aria-labelledby="wallet-heading">
             <p class="panel-kicker" id="wallet-heading">Source wallet</p>
@@ -74,6 +95,10 @@
               <div>
                 <dt>Asset</dt>
                 <dd>Test USDC</dd>
+              </div>
+              <div>
+                <dt>Readiness</dt>
+                <dd id="ready-state">Checking…</dd>
               </div>
               <div>
                 <dt>Address</dt>
@@ -143,14 +168,27 @@
             </thead>
             <tbody id="ops">
               <tr>
-                <td class="empty" colspan="5">Loading the local journal…</td>
+                <td class="empty" colspan="5">Loading saved payments…</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
+      <section class="operations" aria-labelledby="impl-heading">
+        <div class="operations-head">
+          <h2 id="impl-heading">Implementation</h2>
+        </div>
+        <p>
+          Preview issues an approval token bound to the exact reference, recipient and amount. It
+          expires after five minutes and works once. Execute revalidates the policy, saves the
+          intent, then sends.
+        </p>
+        <div class="code-editor" data-code-view="approval"></div>
+      </section>
     </main>
 
+    <script type="module" src="/nav.js"></script>
+    <script type="module" src="/code-view.js"></script>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

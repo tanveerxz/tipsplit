@@ -34,6 +34,14 @@
               ><strong>QuickStart</strong
               ><small>Preview, send and verify your first payment.</small></a
             >
+            <a href="/guide/evidence/"
+              ><strong>What to show judges</strong
+              ><small>Evidence for each judging criterion.</small></a
+            >
+            <a href="/guide/solana-basics/"
+              ><strong>Solana basics</strong
+              ><small>Accounts, tokens, devnet and confirmation.</small></a
+            >
           </div>
         </div>
         <a class="nav-link" href="/sdp/">SDP</a>
@@ -49,7 +57,18 @@
           <div class="examples-panel" id="examples-panel" hidden>
             <a class="workspace-link" href="/examples/approval-workspace/"
               ><strong>Approval workspace</strong
-              ><small>Configure, review and explicitly approve a payment.</small></a
+              ><small>Preview, approve and track one payment.</small></a
+            >
+            <a class="workspace-link" href="/examples/payouts/"
+              ><strong>Payouts</strong><small>Pay several contractors in one batch.</small></a
+            >
+            <a class="workspace-link" href="/examples/programmable-payments/"
+              ><strong>Programmable payments</strong
+              ><small>Invoices and recurring payments.</small></a
+            >
+            <a class="workspace-link" href="/examples/agentic-payments/"
+              ><strong>Agentic payments</strong
+              ><small>An agent buys inside a funded sandbox.</small></a
             >
           </div>
         </div>
@@ -183,8 +202,8 @@ npm run invoice -- status REQUEST_ID</code></pre>
             </p>
             <p>
               <strong>Create → Review → Activate → Collect → Cancel</strong>, as set out in the
-              <a href="https://github.com/trilltino/alfrd-solana-kit#readme"
-                >README subscription steps</a
+              <a href="https://github.com/trilltino/alfrd-solana-kit#subscriptions"
+                >subscription commands</a
               >. Payment references can associate a payment with a record. Token-2022 Memo Transfer
               and the Solana Memo Program are different mechanisms; an SDP off-chain memo is
               separate from an on-chain memo.

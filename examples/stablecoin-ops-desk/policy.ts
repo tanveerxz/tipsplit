@@ -1,13 +1,13 @@
 import { units } from '../../src/payments/values.ts';
 
-export interface SendRequest {
+interface SendRequest {
   reference: string;
   destination: string;
   amount: string;
   from: string;
   available: string;
 }
-export interface Verdict {
+interface Verdict {
   ok: boolean;
   notes: string[];
 }

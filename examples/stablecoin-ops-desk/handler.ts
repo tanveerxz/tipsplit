@@ -2,43 +2,74 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { type IncomingMessage, type ServerResponse } from 'node:http';
 import { ApiError, type Client, type Fetch } from '../../src/payments/client.ts';
-import { getTransfer, sendPayment } from '../../src/payments/transfers.ts';
-import { address, demoAmount, formatUnits, id, note, record } from '../../src/payments/values.ts';
+import { formatUnits, record } from '../../src/payments/values.ts';
 import { balance, type Wallet } from '../../src/payments/wallets.ts';
-import { explorer } from '../../src/solana/transactions.ts';
-import { chainEvidence } from '../../tools/cli/common.ts';
 import { hint } from '../../tools/cli/hints.ts';
-import { type Journal, type Operation } from './journal.ts';
-import { review } from './policy.ts';
+import { buildEvidence, createEvidenceStore, type EvidenceStore } from './evidence.ts';
+import { createIntentStore, type IntentStore } from './intents.ts';
+import { createOperations, OperationError } from './operations.ts';
+import { checkReadiness, type Setup } from './readiness.ts';
 
 export interface WebDeps {
   client?: Client;
   wallet?: Wallet;
-  journal: Journal;
+  setup?: Setup;
+  projectId?: string | undefined;
+  intents?: IntentStore;
+  evidence?: EvidenceStore;
   publicDir: URL;
   fetcher?: Fetch;
   now?: () => number;
   newToken?: () => string;
 }
-interface SendInput {
-  reference: string;
-  destination: string;
-  amount: string;
-}
-interface Approval {
-  input: SendInput;
-  expires: number;
-}
-
 const APPROVAL_MS = 5 * 60_000;
-const MAX_PENDING = 50;
-const MAX_BODY = 4096;
+const MAX_BODY = 8192;
+// The copyable template is served here so its live mode is same-origin with the API.
+const TEMPLATE_DIR = '../../../templates/stablecoin-frontend/';
+const TEMPLATE_FILES = [
+  'index.html',
+  'app.js',
+  'kit.js',
+  'demo-server.js',
+  'styles.css',
+  'tracks/payouts.js',
+  'tracks/invoices.js',
+  'tracks/agentic.js',
+];
 const PAGE_FILES = new Map<string, [file: string, type: string]>([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/guide/', ['guide/index.html', 'text/html; charset=utf-8']],
   ['/sdp/', ['sdp/index.html', 'text/html; charset=utf-8']],
   ['/guide/quickstart/', ['guide/quickstart/index.html', 'text/html; charset=utf-8']],
-  ['/guide/quickstart/editor.js', ['guide/quickstart/editor.js', 'text/javascript; charset=utf-8']],
+  ['/guide/evidence/', ['guide/evidence/index.html', 'text/html; charset=utf-8']],
+  ['/guide/solana-basics/', ['guide/solana-basics/index.html', 'text/html; charset=utf-8']],
+  ['/lib.js', ['lib.js', 'text/javascript; charset=utf-8']],
+  ['/code-view.js', ['code-view.js', 'text/javascript; charset=utf-8']],
+  ['/code/excerpts.json', ['code/excerpts.json', 'application/json; charset=utf-8']],
+  ...['payouts', 'programmable-payments', 'agentic-payments'].flatMap((slug) => [
+    [`/examples/${slug}/`, [`examples/${slug}/index.html`, 'text/html; charset=utf-8']] as [
+      string,
+      [string, string],
+    ],
+    [
+      `/examples/${slug}/page.js`,
+      [`examples/${slug}/page.js`, 'text/javascript; charset=utf-8'],
+    ] as [string, [string, string]],
+  ]),
+  ...TEMPLATE_FILES.map(
+    (file) =>
+      [
+        file === 'index.html' ? '/template/' : `/template/${file}`,
+        [
+          `${TEMPLATE_DIR}${file}`,
+          file.endsWith('.html')
+            ? 'text/html; charset=utf-8'
+            : file.endsWith('.css')
+              ? 'text/css; charset=utf-8'
+              : 'text/javascript; charset=utf-8',
+        ],
+      ] as [string, [string, string]],
+  ),
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/nav.js', ['nav.js', 'text/javascript; charset=utf-8']],
   [
@@ -46,7 +77,7 @@ const PAGE_FILES = new Map<string, [file: string, type: string]>([
     ['examples/approval-workspace/index.html', 'text/html; charset=utf-8'],
   ],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
-  ['/assets/approval-gates.png', ['assets/approval-gates.png', 'image/png']],
+  ['/assets/approval-gates.jpg', ['assets/approval-gates.jpg', 'image/jpeg']],
 ]);
 const SECURITY_HEADERS = {
   'Content-Security-Policy':
@@ -63,29 +94,6 @@ class HttpError extends Error {
     this.status = status;
   }
 }
-
-function field<T>(label: string, parse: () => T): T {
-  try {
-    return parse();
-  } catch (e) {
-    throw new HttpError(400, `${label}: ${e instanceof Error ? e.message : 'invalid'}`);
-  }
-}
-function parseSend(body: Record<string, unknown>): SendInput {
-  return {
-    reference: field('Reference', () => {
-      if (typeof body.reference !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(body.reference))
-        throw new Error('use 1-128 letters, numbers, - or _');
-      return body.reference;
-    }),
-    destination: field('Recipient', () => address(body.destination)),
-    amount: field('Amount', () => demoAmount(body.amount)),
-  };
-}
-const sameInput = (operation: Operation, input: SendInput) =>
-  operation.reference === input.reference &&
-  operation.input.destination === input.destination &&
-  operation.input.amount === input.amount;
 
 // A browser can reach this server from any page the operator opens, so every request must
 // prove it came from this server's own page.
@@ -127,7 +135,8 @@ function json(res: ServerResponse, status: number, body: unknown): void {
   res.end(bytes);
 }
 function fail(res: ServerResponse, e: unknown): void {
-  if (e instanceof HttpError) return json(res, e.status, { error: e.message });
+  if (e instanceof HttpError || e instanceof OperationError)
+    return json(res, e.status, { error: e.message });
   if (e instanceof ApiError)
     return json(res, 502, {
       error: e.message,
@@ -138,7 +147,6 @@ function fail(res: ServerResponse, e: unknown): void {
 }
 
 export function createHandler(deps: WebDeps) {
-  const { journal } = deps;
   const sdp = () => {
     if (!deps.client || !deps.wallet)
       throw new HttpError(503, 'Payments are not configured. Run "npm run setup -- check".');
@@ -146,141 +154,31 @@ export function createHandler(deps: WebDeps) {
   };
   const now = deps.now ?? Date.now;
   const newToken = deps.newToken ?? (() => randomBytes(24).toString('hex'));
-  const approvals = new Map<string, Approval>();
+  const store = deps.intents ?? createIntentStore('runs');
+  const evidenceStore = deps.evidence ?? createEvidenceStore('runs');
   const stamp = () => new Date(now()).toISOString();
 
-  function view(operation: Operation) {
-    const transfer = operation.transfer;
-    const label =
-      operation.status === 'accepted' && transfer
-        ? transfer.status
-        : operation.status === 'error'
-          ? 'not confirmed'
-          : 'no answer recorded';
-    const progress =
-      transfer?.status === 'confirmed'
-        ? 'done'
-        : transfer?.status === 'failed'
-          ? 'failed'
-          : operation.status === 'accepted'
-            ? 'pending'
-            : 'unknown';
-    return {
-      reference: operation.reference,
-      destination: operation.input.destination,
-      amount: operation.input.amount,
-      progress,
-      label,
-      signature: transfer?.signature ?? null,
-      explorer: transfer?.signature ? explorer(transfer.signature) : null,
-      note: transfer?.error ?? operation.failure?.message ?? null,
-      advice: operation.failure?.advice ?? null,
-      updatedAt: operation.updatedAt,
-    };
-  }
-  async function clash(input: SendInput): Promise<Operation | null> {
-    const existing = await journal.read(input.reference);
-    if (existing && !sameInput(existing, input))
-      throw new HttpError(
-        409,
-        'That reference already belongs to a different payment. Choose a new reference.',
-      );
-    return existing;
-  }
-  async function reviewed(input: SendInput) {
-    const { client, wallet } = sdp();
-    const available = formatUnits(await balance(client, wallet));
-    const verdict = await review({ ...input, from: wallet.address, available });
-    return { available, verdict };
-  }
+  const operations = createOperations({
+    sdp,
+    projectId: deps.projectId,
+    store,
+    now,
+    newToken,
+    approvalMs: APPROVAL_MS,
+    fetcher: deps.fetcher,
+  });
 
   async function state() {
     const { client, wallet } = sdp();
-    const [available, operations] = await Promise.all([balance(client, wallet), journal.list(15)]);
+    const [available, transfers] = await Promise.all([
+      balance(client, wallet),
+      operations.transfers(15),
+    ]);
     return {
       network: 'devnet',
       wallet: { address: wallet.address, usdc: formatUnits(available) },
-      operations: operations.map(view),
+      operations: transfers,
     };
-  }
-  async function preview(body: Record<string, unknown>) {
-    const input = parseSend(body);
-    const existing = await clash(input);
-    const { available, verdict } = await reviewed(input);
-    const summary = {
-      ...input,
-      from: sdp().wallet.address,
-      available,
-      ok: verdict.ok,
-      notes: verdict.notes,
-      repeat: existing !== null,
-    };
-    if (!verdict.ok) return { preview: summary };
-    for (const [token, approval] of approvals)
-      if (approval.expires < now() || approvals.size >= MAX_PENDING) approvals.delete(token);
-    const token = newToken();
-    approvals.set(token, { input, expires: now() + APPROVAL_MS });
-    return { preview: summary, token };
-  }
-  async function execute(body: Record<string, unknown>) {
-    const token = typeof body.token === 'string' ? body.token : '';
-    const approval = approvals.get(token);
-    approvals.delete(token);
-    if (!approval || approval.expires < now())
-      throw new HttpError(400, 'This approval has expired or was already used. Preview again.');
-    const { input } = approval;
-    const existing = await clash(input);
-    const { verdict } = await reviewed(input);
-    if (!verdict.ok) throw new HttpError(409, verdict.notes.join(' '));
-    const base: Operation = {
-      reference: input.reference,
-      input: { destination: input.destination, amount: input.amount },
-      status: 'submitted',
-      transfer: null,
-      failure: null,
-      createdAt: existing?.createdAt ?? stamp(),
-      updatedAt: stamp(),
-    };
-    await journal.write(base);
-    try {
-      const { client, wallet } = sdp();
-      const transfer = await sendPayment(client, wallet, input);
-      const accepted = await journal.write({
-        ...base,
-        status: 'accepted',
-        transfer,
-        updatedAt: stamp(),
-      });
-      return { operation: view(accepted) };
-    } catch (e) {
-      const failure =
-        e instanceof ApiError
-          ? e
-          : new ApiError(e instanceof Error ? e.message : 'Unexpected error', null, true);
-      await journal.write({
-        ...base,
-        status: 'error',
-        failure: { message: note(failure.message) ?? 'Failed', advice: hint(failure) },
-        updatedAt: stamp(),
-      });
-      throw failure;
-    }
-  }
-  async function refresh(reference: string) {
-    const operation = await journal.read(id(reference));
-    if (!operation) throw new HttpError(404, 'No such payment');
-    if (operation.status !== 'accepted' || !operation.transfer)
-      return { operation: view(operation), evidence: null };
-    const transfer = await getTransfer(sdp().client, operation.transfer.id);
-    const updated = await journal.write({ ...operation, transfer, updatedAt: stamp() });
-    const evidence = transfer.signature
-      ? await chainEvidence(
-          transfer.signature,
-          { destination: operation.input.destination, amount: operation.input.amount },
-          deps.fetcher,
-        )
-      : null;
-    return { operation: view(updated), evidence };
   }
 
   async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -297,15 +195,77 @@ export function createHandler(deps: WebDeps) {
       res.end(bytes);
       return;
     }
+    if (req.method === 'GET' && path === '/api/readiness')
+      return json(
+        res,
+        200,
+        await checkReadiness(
+          deps.client,
+          deps.setup ?? {
+            hasApiKey: deps.client !== undefined,
+            hasProjectId: false,
+            walletId: deps.wallet?.custodyId ?? null,
+          },
+        ),
+      );
+    if (req.method === 'POST' && path === '/api/evidence/import') {
+      const entry = await evidenceStore.add(await readBody(req)).catch((e: unknown) => {
+        throw new HttpError(400, e instanceof Error ? e.message : 'Invalid evidence');
+      });
+      return json(res, 200, { imported: entry });
+    }
+    if (req.method === 'GET' && path === '/api/imported-evidence')
+      return json(res, 200, { imported: await evidenceStore.list() });
     if (path.startsWith('/api/')) sdp();
     if (req.method === 'GET' && path === '/api/state') return json(res, 200, await state());
-    const operationPath = /^\/api\/operations\/([A-Za-z0-9_-]{1,128})$/.exec(path);
-    if (req.method === 'GET' && operationPath)
-      return json(res, 200, await refresh(operationPath[1] ?? ''));
-    if (req.method === 'POST' && path === '/api/send/preview')
-      return json(res, 200, await preview(await readBody(req)));
-    if (req.method === 'POST' && path === '/api/send/execute')
-      return json(res, 200, await execute(await readBody(req)));
+    const opsGet =
+      /^\/api\/(transfers|payouts|invoices|subscriptions)\/([A-Za-z0-9_-]{1,100})$/.exec(path);
+    if (req.method === 'GET' && opsGet) {
+      const kind = {
+        transfers: 'transfer',
+        payouts: 'payout',
+        invoices: 'invoice',
+        subscriptions: 'subscription',
+      } as const;
+      return json(
+        res,
+        200,
+        await operations.status(kind[opsGet[1] as keyof typeof kind], opsGet[2] ?? ''),
+      );
+    }
+    const opsPreview =
+      /^\/api\/(transfers|payouts|invoices|subscriptions|subscription-actions)\/preview$/.exec(
+        path,
+      );
+    if (req.method === 'POST' && opsPreview) {
+      const kind = {
+        transfers: 'transfer',
+        payouts: 'payout',
+        invoices: 'invoice',
+        subscriptions: 'subscription',
+        'subscription-actions': 'action',
+      } as const;
+      return json(
+        res,
+        200,
+        await operations.preview(kind[opsPreview[1] as keyof typeof kind], await readBody(req)),
+      );
+    }
+    if (req.method === 'POST' && path === '/api/ops/execute')
+      return json(res, 200, await operations.execute(await readBody(req)));
+    if (req.method === 'GET' && path === '/api/intents')
+      return json(res, 200, { intents: await operations.intents() });
+    if (req.method === 'GET' && path === '/api/evidence')
+      return json(
+        res,
+        200,
+        buildEvidence({
+          walletAddress: sdp().wallet.address,
+          intents: await store.list(100),
+          imported: await evidenceStore.list(),
+          generatedAt: stamp(),
+        }),
+      );
     throw new HttpError(404, 'Not found');
   }
 

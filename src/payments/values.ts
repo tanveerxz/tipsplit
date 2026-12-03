@@ -1,5 +1,5 @@
 export const USDC_MINT = '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU';
-export const U64_MAX = (1n << 64n) - 1n;
+const U64_MAX = (1n << 64n) - 1n;
 export const DEMO_MAX = 100n * 1_000_000n;
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
@@ -22,7 +22,7 @@ export function id(value: unknown): string {
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(s)) throw new Error('Invalid resource or operation ID');
   return s;
 }
-export function base58(value: unknown, bytes: 32 | 64): string {
+function base58(value: unknown, bytes: 32 | 64): string {
   const s = text(value);
   if (s.length < bytes || s.length > Math.ceil(bytes * 1.38))
     throw new Error('Invalid base58 length');

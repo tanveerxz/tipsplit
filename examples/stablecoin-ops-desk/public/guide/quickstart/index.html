@@ -34,6 +34,14 @@
               ><strong>QuickStart</strong
               ><small>Preview, send and verify your first payment.</small></a
             >
+            <a href="/guide/evidence/"
+              ><strong>What to show judges</strong
+              ><small>Evidence for each judging criterion.</small></a
+            >
+            <a href="/guide/solana-basics/"
+              ><strong>Solana basics</strong
+              ><small>Accounts, tokens, devnet and confirmation.</small></a
+            >
           </div>
         </div>
         <a class="nav-link" href="/sdp/">SDP</a>
@@ -49,7 +57,18 @@
           <div class="examples-panel" id="examples-panel" hidden>
             <a class="workspace-link" href="/examples/approval-workspace/"
               ><strong>Approval workspace</strong
-              ><small>Configure, review and explicitly approve a payment.</small></a
+              ><small>Preview, approve and track one payment.</small></a
+            >
+            <a class="workspace-link" href="/examples/payouts/"
+              ><strong>Payouts</strong><small>Pay several contractors in one batch.</small></a
+            >
+            <a class="workspace-link" href="/examples/programmable-payments/"
+              ><strong>Programmable payments</strong
+              ><small>Invoices and recurring payments.</small></a
+            >
+            <a class="workspace-link" href="/examples/agentic-payments/"
+              ><strong>Agentic payments</strong
+              ><small>An agent buys inside a funded sandbox.</small></a
             >
           </div>
         </div>
@@ -156,33 +175,41 @@ npm run inspect -- SIGNATURE ADDRESS 0.10</code></pre>
         </div>
       </section>
 
+      <section class="event-section" id="rules">
+        <header>
+          <h2>Three rules that keep money safe.</h2>
+        </header>
+        <div class="event-copy">
+          <ul class="done-list">
+            <li>
+              <strong>Preview, then execute.</strong> Without <code>--execute</code> a command
+              changes nothing. With it, the command sends test USDC. The approval workspace works
+              the same way: review first, approve second.
+            </li>
+            <li>
+              <strong>One reference per payment.</strong> The reference becomes the idempotency key.
+              Reusing it resumes the same payment. A new reference is a new payment, so keep the
+              original when you retry.
+            </li>
+            <li>
+              <strong>Unknown is not failed.</strong> If the answer never arrives, the payment may
+              have gone through. Check the dashboard and the signature before doing anything else.
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <section class="event-section" id="code">
         <header>
           <h2>It is a few lines.</h2>
         </header>
         <div class="event-copy">
           <p>
-            This is the core of <code>tools/cli/quickstart.ts</code>, trimmed to the payment steps.
-            Your product can call the same reusable functions from <code>src/payments/</code>.
+            These views are cut from the real source. The command-line script and the web examples
+            both call <code>sendPayment</code> from <code>src/payments/</code>, so a payment behaves
+            the same wherever it starts.
           </p>
-          <div class="code-editor" data-code-editor></div>
-          <pre data-code-source><code>// Excerpt from tools/cli/quickstart.ts
-const c = client();
-const wallet = await selectedWallet(c);
-const available = await balance(c, wallet);
-
-// Preview: print the payment details.
-print({ from: wallet.address, destination, amount, available: formatUnits(available) });
-if (!approved(execute)) return;
-
-if (available &lt; units(amount)) throw new Error('Insufficient test USDC');
-
-// Send. The same reference never pays twice.
-const result = await sendPayment(c, wallet, { reference, destination, amount });
-print(result);
-
-// Check the signature on the chain.
-if (result.signature) print(await chainEvidence(result.signature, { destination, amount }));</code></pre>
+          <div class="code-editor" data-code-view="quickstart"></div>
         </div>
       </section>
 
@@ -208,6 +235,6 @@ if (result.signature) print(await chainEvidence(result.signature, { destination,
       </section>
     </main>
     <script type="module" src="/nav.js"></script>
-    <script type="module" src="/guide/quickstart/editor.js"></script>
+    <script type="module" src="/code-view.js"></script>
   </body>
 </html>

@@ -8,97 +8,33 @@
   </head>
   <body>
     <header>
-      <a href="#" class="brand">Your product</a>
-      <div class="badge"><i></i>Devnet · test USDC</div>
+      <span class="brand">Your product</span>
+      <span class="badge" id="mode"></span>
     </header>
     <main>
-      <section class="intro">
-        <p class="eyebrow">Stablecoin frontend starter</p>
-        <h1>Choose a money<br /><em>movement.</em></h1>
-        <p>
-          Use these interface patterns as a starting point. Wire browser actions to your own
-          server—never put keys or signing authority in frontend code.
-        </p>
-      </section>
-      <section class="actions" aria-labelledby="actions-heading">
-        <div class="section-head">
-          <p class="eyebrow">Product directions / 01</p>
-          <h2 id="actions-heading">Start with an action</h2>
-        </div>
-        <div class="action-list">
-          <button data-action="payout">
-            <span>01</span><strong>Run payouts</strong><small>Distribute test USDC</small><b>→</b>
-          </button>
-          <button data-action="invoice">
-            <span>02</span><strong>Create an invoice</strong
-            ><small>Request a programmed payment</small><b>→</b>
-          </button>
-          <button data-action="agentic">
-            <span>03</span><strong>Agentic payment</strong><small>Explore a sandboxed flow</small
-            ><b>→</b>
-          </button>
-        </div>
-      </section>
-      <section class="review" aria-labelledby="review-heading">
-        <div>
-          <p class="eyebrow">Approval pattern / 02</p>
-          <h2 id="review-heading">Make the boundary visible.</h2>
-          <p>
-            Every state-changing flow should separate configuration from explicit operator approval.
-          </p>
-        </div>
-        <div class="panel">
-          <ol>
-            <li class="current">Configure</li>
-            <li>Review</li>
-            <li>Approve</li>
-            <li>Track</li>
-          </ol>
-          <div id="demo">
-            <p class="label">Local UI demonstration</p>
-            <h3>Select an action above</h3>
-            <p>No request will be made. This starter changes local interface state only.</p>
-          </div>
-          <div class="controls">
-            <button id="next">Advance demo state</button
-            ><button id="reset" class="quiet">Reset</button>
-          </div>
-        </div>
-      </section>
-      <section class="states" aria-labelledby="states-heading">
-        <p class="eyebrow">Operational states / 03</p>
-        <h2 id="states-heading">Design beyond success.</h2>
-        <div class="state-row">
-          <article data-state="loading">
-            <i></i>
-            <h3>Loading</h3>
-            <p>Waiting for server evidence.</p>
-          </article>
-          <article data-state="success">
-            <i></i>
-            <h3>Submitted</h3>
-            <p>Provider accepted submission; settlement remains separate.</p>
-          </article>
-          <article data-state="failure">
-            <i></i>
-            <h3>Failed</h3>
-            <p>Show the reason and next step.</p>
-          </article>
-          <article data-state="unknown">
-            <i></i>
-            <h3>Unknown</h3>
-            <p>Keep the reference. Never replace blindly.</p>
-          </article>
-        </div>
-      </section>
+      <h1>Pick a track.</h1>
+      <p class="lede">
+        Each track follows one flow: review the exact values, approve once, then track the original
+        operation. Copy this folder and change the rules and the look.
+      </p>
+      <nav class="tabs" aria-label="Track">
+        <button type="button" data-track="payouts" aria-pressed="true">Payouts</button>
+        <button type="button" data-track="invoices" aria-pressed="false">
+          Programmable payments
+        </button>
+        <button type="button" data-track="agentic" aria-pressed="false">Agentic payments</button>
+      </nav>
+      <section id="readiness" class="readiness" aria-live="polite" hidden></section>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="slip" class="slip" aria-live="polite" hidden></div>
+      <section id="track"></section>
     </main>
     <footer>
-      <strong>Server-side keys only</strong>
+      <strong>Server-side keys only.</strong>
       <p>
-        This is a no-network starter. Replace local demo handlers with calls to authenticated server
-        endpoints and keep explicit approval before every mutation.
+        Never put keys or signing in this page. See README.md for the routes your own server needs.
       </p>
     </footer>
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

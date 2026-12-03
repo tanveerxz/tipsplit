@@ -1,0 +1,347 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createHandler } from '../examples/stablecoin-ops-desk/handler.ts';
+import { createEvidenceStore } from '../examples/stablecoin-ops-desk/evidence.ts';
+import { createIntentStore } from '../examples/stablecoin-ops-desk/intents.ts';
+// @ts-expect-error The template is plain browser JavaScript.
+import { createDemoServer } from '../templates/stablecoin-frontend/demo-server.js';
+import { a, fake, owner } from './fake-sdp.ts';
+
+const b = '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin';
+const c = '4Nd1mBQtrMJVYVfKGEzzwr3sCNrXkWgGBxELDCbZNGWR';
+const dir = new URL('../templates/stablecoin-frontend/', import.meta.url);
+const wallet = { custodyId: 'cwlt_1', providerId: 'privy_1', address: owner, canExecute: true };
+const rows = [
+  { reference: 'ana', destination: a, amount: '0.50' },
+  { reference: 'ben', destination: b, amount: '0.30' },
+  { reference: 'cy', destination: c, amount: '0.20' },
+];
+
+type Out = { status: number; body: any };
+interface Api {
+  get(path: string): Promise<Out>;
+  post(path: string, body: unknown): Promise<Out>;
+}
+const demoApi = (): Api => {
+  let n = 0;
+  const server = createDemoServer({ newToken: () => `tok-${++n}` });
+  return {
+    get: async (path) => server.handle('GET', path),
+    post: async (path, body) => server.handle('POST', path, body),
+  };
+};
+async function withRealApi<T>(work: (api: Api, sdp: ReturnType<typeof fake>) => Promise<T>) {
+  const temp = await mkdtemp(join(tmpdir(), 'alfrd-template-'));
+  const sdp = fake();
+  let n = 0;
+  const handler = createHandler({
+    client: sdp.client,
+    wallet,
+    projectId: 'proj_1',
+    setup: { hasApiKey: true, hasProjectId: true, walletId: 'cwlt_1' },
+    intents: createIntentStore(temp),
+    evidence: createEvidenceStore(temp),
+    newToken: () => `tok-${++n}`,
+    publicDir: new URL('../examples/stablecoin-ops-desk/public/', import.meta.url),
+  });
+  const server = createServer((req, res) => void handler(req, res));
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const send = async (path: string, init?: RequestInit): Promise<Out> => {
+    const r = await fetch(base + path, init);
+    return { status: r.status, body: await r.json().catch(() => null) };
+  };
+  try {
+    return await work(
+      {
+        get: (path) => send(path),
+        post: (path, body) =>
+          send(path, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Origin: base },
+            body: JSON.stringify(body),
+          }),
+      },
+      sdp,
+    );
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    await rm(temp, { recursive: true, force: true });
+  }
+}
+
+test('the template helper file is a verbatim copy of the example helpers', () => {
+  assert.equal(
+    readFileSync(new URL('kit.js', dir), 'utf8'),
+    readFileSync(new URL('../examples/stablecoin-ops-desk/public/lib.js', import.meta.url), 'utf8'),
+    'run "npm run build:web"',
+  );
+});
+
+test('demo mode: a payout previews without sending, approves once and repeats safely', async () => {
+  const api = demoApi();
+  const preview = await api.post('/api/payouts/preview', { reference: 'run1', recipients: rows });
+  assert.equal(preview.body.preview.total, '1.000000');
+  assert.deepEqual((await api.get('/api/intents')).body.intents, []);
+  const first = await api.post('/api/ops/execute', { token: preview.body.token });
+  assert.equal(first.body.status, 'accepted');
+  const reuse = await api.post('/api/ops/execute', { token: preview.body.token });
+  assert.equal(reuse.status, 400);
+  const again = await api.post('/api/payouts/preview', { reference: 'run1', recipients: rows });
+  assert.equal(again.body.preview.repeat, 'accepted');
+  assert.equal(
+    (await api.post('/api/ops/execute', { token: again.body.token })).body.repeated,
+    true,
+  );
+  const changed = await api.post('/api/payouts/preview', {
+    reference: 'run1',
+    recipients: [{ ...rows[0], amount: '0.60' }],
+  });
+  assert.equal(changed.status, 409);
+  const done = await api.get('/api/payouts/run1');
+  assert.equal(done.body.detail.batchStatus, 'confirmed');
+  const bad = await api.post('/api/payouts/preview', {
+    reference: 'run2',
+    recipients: [{ ...rows[0], destination: 'nope' }],
+  });
+  assert.equal(bad.status, 400);
+  const float = await api.post('/api/payouts/preview', {
+    reference: 'run2',
+    recipients: [{ ...rows[0], amount: 0.5 }],
+  });
+  assert.equal(float.status, 400);
+});
+
+test('demo mode: a recipient named "fail" shows a partial failure', async () => {
+  const api = demoApi();
+  const p = await api.post('/api/payouts/preview', {
+    reference: 'run1',
+    recipients: [rows[0], { ...rows[1], reference: 'fail-ben' }],
+  });
+  await api.post('/api/ops/execute', { token: p.body.token });
+  const status = (await api.get('/api/payouts/run1')).body;
+  assert.equal(status.detail.batchStatus, 'partially_failed');
+  assert.deepEqual(
+    status.detail.recipients.map((r: any) => r.status),
+    ['confirmed', 'failed'],
+  );
+});
+
+test('demo mode: the invoice link is returned once, schedules honour the reviewed version', async () => {
+  const api = demoApi();
+  const inv = await api.post('/api/invoices/preview', {
+    reference: 'inv-a',
+    amount: '0.75',
+    minutes: 60,
+  });
+  const made = await api.post('/api/ops/execute', { token: inv.body.token });
+  assert.match(made.body.paymentUrl, /^https:\/\/demo\.invalid\/pay\//);
+  const link = made.body.paymentUrl;
+  const seen = JSON.stringify([
+    (await api.get('/api/invoices/inv-a')).body,
+    (await api.get('/api/intents')).body,
+  ]);
+  assert.equal(seen.includes(link), false);
+
+  const sub = await api.post('/api/subscriptions/preview', {
+    reference: 'sub-a',
+    destination: a,
+    amount: '0.10',
+    periodHours: 24,
+  });
+  await api.post('/api/ops/execute', { token: sub.body.token });
+  const stale = await api.post('/api/subscription-actions/preview', {
+    reference: 'sub-a',
+    action: 'activate',
+  });
+  const fresh = await api.post('/api/subscription-actions/preview', {
+    reference: 'sub-a',
+    action: 'activate',
+  });
+  const activated = await api.post('/api/ops/execute', { token: fresh.body.token });
+  assert.equal(activated.body.detail.scheduleStatus, 'active');
+  assert.equal((await api.post('/api/ops/execute', { token: stale.body.token })).status, 409);
+  const collect = await api.post('/api/subscription-actions/preview', {
+    reference: 'sub-a',
+    action: 'collect',
+  });
+  assert.equal(collect.body.preview.ok, true);
+  const cancel = await api.post('/api/subscription-actions/preview', {
+    reference: 'sub-a',
+    action: 'cancel',
+  });
+  const cancelled = await api.post('/api/ops/execute', { token: cancel.body.token });
+  assert.equal(cancelled.body.detail.tokenApproval, 'revoked');
+});
+
+test('demo mode: sandbox evidence is always unverified', async () => {
+  const api = demoApi();
+  await api.post('/api/evidence/import', {
+    description: 'Weather call',
+    amount: '0.01',
+    verified: true,
+  });
+  const { imported } = (await api.get('/api/imported-evidence')).body;
+  assert.equal(imported[0].verified, false);
+  assert.equal(
+    (await api.post('/api/evidence/import', { description: '', amount: '1' })).status,
+    400,
+  );
+});
+
+const keys = (value: unknown) => Object.keys(value as object).sort();
+
+test('the demo server answers with the same shapes as the real routes', async () => {
+  const demo = demoApi();
+  await withRealApi(async (real) => {
+    const body = { reference: 'run1', recipients: rows };
+    const [dp, rp] = [
+      await demo.post('/api/payouts/preview', body),
+      await real.post('/api/payouts/preview', body),
+    ];
+    assert.deepEqual(keys(dp.body), keys(rp.body));
+    assert.deepEqual(keys(dp.body.preview), keys(rp.body.preview));
+    const [de, re] = [
+      await demo.post('/api/ops/execute', { token: dp.body.token }),
+      await real.post('/api/ops/execute', { token: rp.body.token }),
+    ];
+    assert.deepEqual(keys(de.body), keys(re.body));
+    assert.deepEqual(keys(de.body.detail), keys(re.body.detail));
+    assert.deepEqual(keys(de.body.detail.recipients[0]), keys(re.body.detail.recipients[0]));
+    const [ds, rs] = [await demo.get('/api/payouts/run1'), await real.get('/api/payouts/run1')];
+    assert.deepEqual(keys(ds.body), keys(rs.body));
+    assert.deepEqual(keys(ds.body.detail), keys(rs.body.detail));
+
+    const inv = { reference: 'inv-a', amount: '0.75', minutes: 60 };
+    const [di, ri] = [
+      await demo.post('/api/invoices/preview', inv),
+      await real.post('/api/invoices/preview', inv),
+    ];
+    assert.deepEqual(keys(di.body.preview), keys(ri.body.preview));
+    const [dm, rm_] = [
+      await demo.post('/api/ops/execute', { token: di.body.token }),
+      await real.post('/api/ops/execute', { token: ri.body.token }),
+    ];
+    assert.deepEqual(keys(dm.body), keys(rm_.body));
+    assert.deepEqual(keys(dm.body.detail), keys(rm_.body.detail));
+    const [dv, rv] = [await demo.get('/api/invoices/inv-a'), await real.get('/api/invoices/inv-a')];
+    assert.deepEqual(keys(dv.body), keys(rv.body));
+    assert.deepEqual(keys(dv.body.detail), keys(rv.body.detail));
+
+    const sub = { reference: 'sub-a', destination: a, amount: '0.10', periodHours: 24 };
+    const [dsp, rsp] = [
+      await demo.post('/api/subscriptions/preview', sub),
+      await real.post('/api/subscriptions/preview', sub),
+    ];
+    assert.deepEqual(keys(dsp.body.preview), keys(rsp.body.preview));
+    const [dse, rse] = [
+      await demo.post('/api/ops/execute', { token: dsp.body.token }),
+      await real.post('/api/ops/execute', { token: rsp.body.token }),
+    ];
+    assert.deepEqual(keys(dse.body), keys(rse.body));
+    assert.deepEqual(keys(dse.body.detail), keys(rse.body.detail));
+    const act = { reference: 'sub-a', action: 'activate' };
+    const [dap, rap] = [
+      await demo.post('/api/subscription-actions/preview', act),
+      await real.post('/api/subscription-actions/preview', act),
+    ];
+    assert.deepEqual(keys(dap.body.preview), keys(rap.body.preview));
+    const [dax, rax] = [
+      await demo.post('/api/ops/execute', { token: dap.body.token }),
+      await real.post('/api/ops/execute', { token: rap.body.token }),
+    ];
+    assert.deepEqual(keys(dax.body.detail), keys(rax.body.detail));
+    const [dss, rss] = [
+      await demo.get('/api/subscriptions/sub-a'),
+      await real.get('/api/subscriptions/sub-a'),
+    ];
+    assert.deepEqual(keys(dss.body.detail), keys(rss.body.detail));
+
+    const ev = { description: 'x', amount: '0.01', observedAt: '2026-12-03T10:00:00.000Z' };
+    const [dev, rev] = [
+      await demo.post('/api/evidence/import', ev),
+      await real.post('/api/evidence/import', ev),
+    ];
+    assert.deepEqual(keys(dev.body.imported), keys(rev.body.imported));
+    const listed = keys((await demo.get('/api/intents')).body.intents[0]);
+    const real_ = keys((await real.get('/api/intents')).body.intents[0]);
+    assert.ok(
+      listed.every((k) => real_.includes(k)),
+      listed.join(),
+    );
+  });
+});
+
+const trackFiles = ['app.js', ...readdirSync(new URL('tracks/', dir)).map((f) => `tracks/${f}`)];
+
+test('every route the template calls exists on the real server', async () => {
+  const paths = new Set<string>();
+  for (const file of trackFiles)
+    for (const [, path] of readFileSync(new URL(file, dir), 'utf8').matchAll(
+      /['`](\/api\/[^'`$]*)/g,
+    ))
+      paths.add(path ?? '');
+  assert.ok(paths.size >= 8, [...paths].join());
+  await withRealApi(async (real) => {
+    for (const path of paths) {
+      const reply = path.endsWith('/')
+        ? await real.get(`${path}x`)
+        : /(preview|execute|import)$/.test(path)
+          ? await real.post(path, {})
+          : await real.get(path);
+      assert.notEqual(reply.body?.error, 'Not found', path);
+    }
+  });
+});
+
+test('the template holds no secrets, inline code or off-site imports', () => {
+  for (const file of [...trackFiles, 'index.html', 'demo-server.js', 'kit.js']) {
+    const text = readFileSync(new URL(file, dir), 'utf8');
+    assert.doesNotMatch(text, /sf_[A-Za-z0-9]{12,}|SDP_API_KEY|Bearer /, file);
+    for (const [, from] of text.matchAll(/(?:from|import\()\s*['"]([^'"]+)['"]/g))
+      assert.match(from ?? '', /^\.{1,2}\/|^\.\//, `${file} imports ${from}`);
+  }
+  const html = readFileSync(new URL('index.html', dir), 'utf8');
+  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
+});
+
+test('the example server serves the template at /template/', async () => {
+  await withRealApi(async () => undefined);
+  const temp = await mkdtemp(join(tmpdir(), 'alfrd-template-'));
+  const handler = createHandler({
+    intents: createIntentStore(temp),
+    evidence: createEvidenceStore(temp),
+    publicDir: new URL('../examples/stablecoin-ops-desk/public/', import.meta.url),
+  });
+  const server = createServer((req, res) => void handler(req, res));
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  try {
+    for (const path of [
+      '/template/',
+      ...[
+        'app.js',
+        'kit.js',
+        'demo-server.js',
+        'styles.css',
+        ...trackFiles.filter((f) => f.startsWith('tracks/')),
+      ].map((f) => `/template/${f}`),
+    ]) {
+      const r = await fetch(base + path);
+      assert.equal(r.status, 200, path);
+      assert.match(r.headers.get('content-security-policy') ?? '', /script-src 'self'/);
+    }
+    assert.equal((await fetch(`${base}/template/README.md`)).status, 404);
+    assert.equal((await fetch(`${base}/template`)).status, 404);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    await rm(temp, { recursive: true, force: true });
+  }
+});

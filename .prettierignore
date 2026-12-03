@@ -3,4 +3,6 @@ package-lock.json
 *.local.json
 runs
 
-examples/stablecoin-ops-desk/public/guide/quickstart/editor.js
+
+examples/stablecoin-ops-desk/public/code-view.js
+examples/stablecoin-ops-desk/public/code/excerpts.json

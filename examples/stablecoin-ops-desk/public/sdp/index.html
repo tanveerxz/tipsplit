@@ -33,6 +33,14 @@
               ><strong>QuickStart</strong
               ><small>Preview, send and verify your first payment.</small></a
             >
+            <a href="/guide/evidence/"
+              ><strong>What to show judges</strong
+              ><small>Evidence for each judging criterion.</small></a
+            >
+            <a href="/guide/solana-basics/"
+              ><strong>Solana basics</strong
+              ><small>Accounts, tokens, devnet and confirmation.</small></a
+            >
           </div>
         </div>
         <a class="nav-link" href="/sdp/" aria-current="page">SDP</a>
@@ -48,7 +56,18 @@
           <div class="examples-panel" id="examples-panel" hidden>
             <a class="workspace-link" href="/examples/approval-workspace/"
               ><strong>Approval workspace</strong
-              ><small>Configure, review and explicitly approve a payment.</small></a
+              ><small>Preview, approve and track one payment.</small></a
+            >
+            <a class="workspace-link" href="/examples/payouts/"
+              ><strong>Payouts</strong><small>Pay several contractors in one batch.</small></a
+            >
+            <a class="workspace-link" href="/examples/programmable-payments/"
+              ><strong>Programmable payments</strong
+              ><small>Invoices and recurring payments.</small></a
+            >
+            <a class="workspace-link" href="/examples/agentic-payments/"
+              ><strong>Agentic payments</strong
+              ><small>An agent buys inside a funded sandbox.</small></a
             >
           </div>
         </div>
@@ -85,26 +104,196 @@
         </dl>
       </section>
 
+      <section class="event-section" id="concepts">
+        <header>
+          <h2>How SDP works.</h2>
+        </header>
+        <div class="event-copy">
+          <dl class="concepts">
+            <div>
+              <dt>Solana Developer Platform</dt>
+              <dd>
+                A hosted API for stablecoin payments. You call it from your server and it holds
+                wallets, signs transfers and tracks their status.
+              </dd>
+            </div>
+            <div>
+              <dt>Managed wallet</dt>
+              <dd>
+                A wallet SDP creates and operates for you. Your code never holds a private key.
+              </dd>
+            </div>
+            <div>
+              <dt>Custody provider</dt>
+              <dd>
+                The service that holds the keys behind a managed wallet. In this hackathon use SDP’s
+                Privy account, which needs no setup.
+              </dd>
+            </div>
+            <div>
+              <dt>API credential</dt>
+              <dd>
+                A key that begins <code>sf_</code>. It acts for your project, so it stays on the
+                server.
+              </dd>
+            </div>
+            <div>
+              <dt>Wallet scoping</dt>
+              <dd>
+                A key can be limited to selected wallets and to named permissions. Create one key
+                per project and scope it to the wallet it needs.
+              </dd>
+            </div>
+            <div>
+              <dt>Fee sponsorship</dt>
+              <dd>SDP pays the Solana network fee, so a wallet needs test USDC only.</dd>
+            </div>
+            <div>
+              <dt>Settlement verification</dt>
+              <dd>
+                SDP reports a status, the chain records the transfer, and your product decides who
+                paid for what. These are three separate guarantees, so check each one you rely on.
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="event-section" id="architecture">
+        <header>
+          <h2>Where each part runs.</h2>
+        </header>
+        <div class="event-copy">
+          <ol class="flow">
+            <li>
+              <strong>Frontend</strong
+              ><small>Shows previews and asks for approval. Holds no key.</small>
+            </li>
+            <li>
+              <strong>Application server</strong
+              ><small>Holds <code>.env</code> and checks every request.</small>
+            </li>
+            <li>
+              <strong>Alfrd payment modules</strong
+              ><small><code>src/payments/</code> builds and validates each call.</small>
+            </li>
+            <li><strong>SDP REST API</strong><small>Devnet only, at a fixed origin.</small></li>
+            <li><strong>Custody provider</strong><small>Signs with the wallet’s key.</small></li>
+            <li><strong>Solana devnet</strong><small>Records the transfer.</small></li>
+          </ol>
+          <p>
+            Everything left of the SDP REST API runs on your machine. The browser never sees the API
+            key.
+          </p>
+        </div>
+      </section>
+
+      <section class="event-section" id="names">
+        <header>
+          <h2>Six names that look alike.</h2>
+        </header>
+        <div class="event-copy">
+          <table class="permission-table">
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">What it is</th>
+                <th scope="col">Where you get it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>SDP_PROJECT_ID</code></td>
+                <td>Identifies your sandbox project. Recipient registration uses it.</td>
+                <td>The dashboard address after <code>/dashboard/</code></td>
+              </tr>
+              <tr>
+                <td><code>SDP_API_KEY</code></td>
+                <td>The secret credential, starting <code>sf_</code>.</td>
+                <td>Shown once when you create the key</td>
+              </tr>
+              <tr>
+                <td><code>SDP_WALLET_ID</code></td>
+                <td>Selects the sending wallet. Its value is the custody ID.</td>
+                <td><code>npm run setup -- check</code></td>
+              </tr>
+              <tr>
+                <td>Custody ID</td>
+                <td>SDP’s ID for the wallet, for example <code>cwlt_…</code>. Use this one.</td>
+                <td>Setup check or the dashboard</td>
+              </tr>
+              <tr>
+                <td>Provider ID</td>
+                <td>
+                  The custody provider’s ID. Balance lookups use it. Never put it in
+                  <code>SDP_WALLET_ID</code>.
+                </td>
+                <td>Setup check output</td>
+              </tr>
+              <tr>
+                <td>Public address</td>
+                <td>The wallet’s Solana address. Share it freely; it receives funds.</td>
+                <td>The dashboard wallet page</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="event-section" id="before">
         <header>
-          <h2>Which challenge needs this?</h2>
+          <h2>Which challenge needs which permissions?</h2>
         </header>
         <div class="event-copy">
           <p>
-            Payouts and programmable invoices and subscriptions use SDP. Agentic payments use the
-            separate pay.sh sandbox wallet and need none of this. See challenge 03 in the
-            <a href="/guide/#challenges">guide</a>.
+            One person per team creates the workspace and shares the key privately. Tick only what
+            your challenge needs.
           </p>
+          <table class="permission-table">
+            <thead>
+              <tr>
+                <th scope="col">Challenge</th>
+                <th scope="col">Tick on the key</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>QuickStart and approval workspace</td>
+                <td>Wallets: Read. Transfers: Execute.</td>
+              </tr>
+              <tr>
+                <td>Payouts</td>
+                <td>
+                  Wallets: Read. Transfer batches: Execute. Counterparties: Manage and Execute.
+                </td>
+              </tr>
+              <tr>
+                <td>Programmable invoices</td>
+                <td>Wallets: Read. Payment requests: Manage.</td>
+              </tr>
+              <tr>
+                <td>Recurring payments</td>
+                <td>
+                  Wallets: Read. Counterparties: Manage and Execute. Recurring payments: Manage and
+                  Execute.
+                </td>
+              </tr>
+              <tr>
+                <td>Agentic payments</td>
+                <td>None. It uses the separate pay.sh sandbox.</td>
+              </tr>
+            </tbody>
+          </table>
           <p>
-            One person per team creates the workspace and shares the key privately with the team. By
-            the end you will have an SDP devnet account, a wallet, a scoped API key and test USDC.
+            SDP reports a missing permission only when the action runs, so the approval workspace
+            lists these as confirmed on first use.
           </p>
         </div>
       </section>
 
       <section class="event-section" id="steps">
         <header>
-          <h2>Seven steps to a working wallet.</h2>
+          <h2>Twelve steps to a verified wallet.</h2>
         </header>
         <div class="event-copy setup-steps">
           <article>
@@ -116,91 +305,61 @@ npm test
 cp .env.example .env</code></pre>
             <p>
               Run the <code>cp</code> once; it replaces any existing <code>.env</code>. In Windows
-              <code>cmd</code>, use <code>copy</code>. The file is ignored by Git. Leave it empty
-              for now.
+              <code>cmd</code>, use <code>copy</code>. Leave the file empty for now.
             </p>
           </article>
           <article>
-            <h3>Create your SDP workspace</h3>
+            <h3>Create your SDP account</h3>
             <p>
               Open the <a href="https://platform-devnet.solana.com">devnet dashboard</a> and click
-              <strong>Create account</strong> with an email and password. Name your organisation
-              when asked. You get a <strong>Default Sandbox Project</strong> on devnet; use that
-              one.
+              <strong>Create account</strong>. Name your organisation when asked.
+            </p>
+          </article>
+          <article>
+            <h3>Open the sandbox project</h3>
+            <p>
+              Use the <strong>Default Sandbox Project</strong> on devnet. Copy the project ID from
+              the address after <code>/dashboard/</code>. It is <code>SDP_PROJECT_ID</code>.
             </p>
           </article>
           <article>
             <h3>Create a wallet</h3>
             <p>
               Open <strong>Wallets</strong> and click <strong>Create wallet</strong>. Choose
-              <strong>Privy</strong>, then <strong>SDP’s Privy account</strong>, which needs no
-              setup of your own. Give it a label such as <code>team-wallet</code>, create it and
-              copy the address.
+              <strong>Privy</strong>, then <strong>SDP’s Privy account</strong>. Label it
+              <code>team-wallet</code> and create it.
             </p>
-            <p>SDP pays the network fee, so the wallet holds test USDC only.</p>
           </article>
           <article>
-            <h3>Fund it with test USDC</h3>
+            <h3>Create a second wallet</h3>
+            <p>
+              Repeat step 4 for a recipient, and for as many contractors as your example needs. They
+              need no funds. Copy each public address.
+            </p>
+          </article>
+          <article>
+            <h3>Fund the sending wallet</h3>
             <p>
               At the <a href="https://faucet.circle.com/">Circle faucet</a>, choose
-              <strong>USDC</strong> on <strong>Solana Devnet</strong>, paste the wallet address and
-              request tokens. The faucet limits each address, so ask for a few USDC and spend
-              carefully. Ask the organisers if it refuses you.
+              <strong>USDC</strong> on <strong>Solana Devnet</strong>, paste the sending wallet’s
+              address and request tokens. The faucet limits each address, so spend carefully.
             </p>
           </article>
           <article>
             <h3>Create a scoped API key</h3>
             <p>
-              Do this after step 3, because the key has to name your wallet. Open
-              <strong>API keys</strong> and click <strong>Create new API key</strong>. Name it,
-              leave <strong>Allowed IP addresses</strong> empty and tick:
+              Open <strong>API keys</strong> and click <strong>Create new API key</strong>. Leave
+              <strong>Allowed IP addresses</strong> empty and tick the permissions for your
+              challenge from the table above. Under <strong>Access</strong>, choose
+              <strong>Selected wallets</strong> and select the sending wallet.
             </p>
-            <table class="permission-table">
-              <thead>
-                <tr>
-                  <th scope="col">Permission</th>
-                  <th scope="col">Tick</th>
-                  <th scope="col">Needed for</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Wallets</td>
-                  <td>Read</td>
-                  <td>Wallet list and balances</td>
-                </tr>
-                <tr>
-                  <td>Transfers</td>
-                  <td>Execute</td>
-                  <td>First payment</td>
-                </tr>
-                <tr>
-                  <td>Transfer batches</td>
-                  <td>Execute</td>
-                  <td>Payouts</td>
-                </tr>
-                <tr>
-                  <td>Counterparties</td>
-                  <td>Manage and Execute</td>
-                  <td>Registering recipients</td>
-                </tr>
-                <tr>
-                  <td>Payment requests</td>
-                  <td>Manage</td>
-                  <td>Invoices</td>
-                </tr>
-                <tr>
-                  <td>Recurring payments</td>
-                  <td>Manage and Execute</td>
-                  <td>Subscriptions (outgoing)</td>
-                </tr>
-              </tbody>
-            </table>
+          </article>
+          <article>
+            <h3>Copy the key once</h3>
             <p>
-              Under <strong>Access</strong>, choose <strong>Selected wallets</strong> and select
-              your wallet. Click <strong>Create key</strong> and copy it straight away. It starts
-              with <code>sf_</code> and appears once, so copy it straight away. To replace a lost
-              key, delete it and create another.
+              Click <strong>Create key</strong> and copy it straight away. It starts with
+              <code>sf_</code> and appears once. To replace a lost key, delete it and create
+              another.
             </p>
           </article>
           <article>
@@ -209,17 +368,32 @@ cp .env.example .env</code></pre>
 SDP_PROJECT_ID=your_project_id
 SDP_WALLET_ID=cwlt_your_wallet_id</code></pre>
             <p>
-              The project ID is the part of the dashboard address after <code>/dashboard/</code>.
-              The wallet ID is the wallet’s <code>custodyId</code>, not its <code>providerId</code>.
-              Run the check below to see it.
+              Edit this file in your editor only. No page in this kit accepts a key. The wallet ID
+              is the wallet’s custody ID, not its provider ID.
             </p>
           </article>
           <article>
             <h3>Check it works</h3>
             <pre><code>npm run setup -- check</code></pre>
             <p>
-              It lists your wallets and test USDC balances, then names the next thing to fix. You
-              are ready when the last line starts with <code>Next: Ready</code>.
+              It lists your wallets and balances, then names the next thing to fix. You are ready
+              when the last line starts with <code>Next: Ready</code>.
+            </p>
+          </article>
+          <article>
+            <h3>Open the approval workspace</h3>
+            <pre><code>npm run web</code></pre>
+            <p>
+              Open <a href="/examples/approval-workspace/">the workspace</a>. Its readiness panel
+              runs the same checks without sending anything. Editing <code>.env</code> needs a
+              restart of <code>npm run web</code>.
+            </p>
+          </article>
+          <article>
+            <h3>Preview your first payment</h3>
+            <p>
+              Follow the <a href="/guide/quickstart/">QuickStart</a>: preview first, then add
+              <code>--execute</code> to send.
             </p>
           </article>
         </div>

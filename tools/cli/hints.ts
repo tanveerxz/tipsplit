@@ -25,7 +25,7 @@ export function hint(error: ApiError): string | null {
     const [area, verb] = action?.split('.') ?? [];
     return area && verb
       ? `Edit the API key in the dashboard and tick "${verb}" for "${area.replaceAll('_', ' ')}".`
-      : 'Edit the API key in the dashboard and compare its permissions with the table in README.md.';
+      : 'Edit the API key in the dashboard and compare its permissions with the list on the SDP page (/sdp/).';
   }
   if (reason === 'wallet_out_of_scope')
     return 'Edit the API key in the dashboard and select this wallet under Access.';

@@ -66,7 +66,7 @@ export function preparePayout(wallet: Wallet, input: unknown) {
     },
   };
 }
-export type PayoutPlan = ReturnType<typeof preparePayout>;
+type PayoutPlan = ReturnType<typeof preparePayout>;
 export async function estimatePayout(client: Client, plan: PayoutPlan) {
   const e = record(record(await client.post(`${PATH}/estimate`, plan.body)).estimate);
   const fees = record(e.estimatedFees);

@@ -18,13 +18,18 @@
     "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:code": "node tools/build-code-views.ts",
+    "build:editor": "esbuild examples/stablecoin-ops-desk/editor-src/code-view.js --bundle --minify --format=esm --target=es2022 --outfile=examples/stablecoin-ops-desk/public/code-view.js",
+    "build:web": "npm run build:code && npm run build:editor"
   },
   "devDependencies": {
     "@codemirror/lang-javascript": "6.2.5",
     "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
     "@types/node": "22.20.7",
     "codemirror": "6.0.2",
+    "esbuild": "0.25.0",
     "prettier": "3.10.1",
     "typescript": "7.0.2"
   },

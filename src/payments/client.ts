@@ -19,7 +19,7 @@ export class ApiError extends Error {
     this.detail = detail;
   }
 }
-export interface ErrorDetail {
+interface ErrorDetail {
   code?: string;
   action?: string;
   reason?: string;

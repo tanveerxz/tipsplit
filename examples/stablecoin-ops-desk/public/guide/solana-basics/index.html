@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="The Solana ideas behind a stablecoin payment." />
+    <title>Solana basics · Alfrd</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Home</a>
+        <div class="examples-menu guide-menu">
+          <button
+            class="examples-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="guide-panel"
+            aria-current="page"
+          >
+            <span>Guide</span><span class="menu-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="examples-panel" id="guide-panel" hidden>
+            <a href="/guide/"
+              ><strong>Hackathon guide</strong
+              ><small>The event, challenges, schedule and judging.</small></a
+            >
+            <a href="/guide/quickstart/"
+              ><strong>QuickStart</strong
+              ><small>Preview, send and verify your first payment.</small></a
+            >
+            <a href="/guide/evidence/"
+              ><strong>What to show judges</strong
+              ><small>Evidence for each judging criterion.</small></a
+            >
+            <a href="/guide/solana-basics/" aria-current="page"
+              ><strong>Solana basics</strong
+              ><small>Accounts, tokens, devnet and confirmation.</small></a
+            >
+          </div>
+        </div>
+        <a class="nav-link" href="/sdp/">SDP</a>
+        <div class="examples-menu">
+          <button
+            class="examples-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="examples-panel"
+          >
+            <span>Examples</span><span class="menu-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="examples-panel" id="examples-panel" hidden>
+            <a class="workspace-link" href="/examples/approval-workspace/"
+              ><strong>Approval workspace</strong
+              ><small>Preview, approve and track one payment.</small></a
+            >
+            <a class="workspace-link" href="/examples/payouts/"
+              ><strong>Payouts</strong><small>Pay several contractors in one batch.</small></a
+            >
+            <a class="workspace-link" href="/examples/programmable-payments/"
+              ><strong>Programmable payments</strong
+              ><small>Invoices and recurring payments.</small></a
+            >
+            <a class="workspace-link" href="/examples/agentic-payments/"
+              ><strong>Agentic payments</strong
+              ><small>An agent buys inside a funded sandbox.</small></a
+            >
+          </div>
+        </div>
+      </nav>
+    </header>
+    <main class="event-guide" id="top">
+      <section class="event-hero" aria-labelledby="event-title">
+        <div>
+          <h1 id="event-title">Solana basics for <em>payments.</em></h1>
+          <p class="event-lede">
+            You can build with the kit without this page. Knowing these ideas helps you explain what
+            your product does and spot what can go wrong.
+          </p>
+        </div>
+      </section>
+      <section class="event-section" id="accounts">
+        <header>
+          <h2>Wallets and token accounts</h2>
+        </header>
+        <div class="event-copy">
+          <dl class="judging-list">
+            <div>
+              <dt>Wallet address</dt>
+              <dd>A public key. It identifies a wallet and holds SOL for fees.</dd>
+            </div>
+            <div>
+              <dt>Token account</dt>
+              <dd>
+                USDC is not held by the wallet address itself. Each wallet has a token account for
+                each token, and that account holds the balance.
+              </dd>
+            </div>
+            <div>
+              <dt>Mint</dt>
+              <dd>
+                The address that defines a token. Devnet USDC in this kit uses one fixed mint, so a
+                look-alike token cannot be passed off as USDC.
+              </dd>
+            </div>
+            <div>
+              <dt>Decimals</dt>
+              <dd>USDC has six decimals. 1 USDC is 1,000,000 base units. Use integers in code.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section class="event-section" id="networks">
+        <header>
+          <h2>Devnet and mainnet</h2>
+        </header>
+        <div class="event-copy">
+          <ul class="done-list">
+            <li>
+              Devnet is for testing. Its tokens have no value, and the network can reset or slow
+              down.
+            </li>
+            <li>Mainnet moves real funds. This kit never sends to it.</li>
+            <li>
+              The same address format works on both, so check the network before you trust a balance
+              or a link.
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section class="event-section" id="confirmation">
+        <header>
+          <h2>Signed, submitted, confirmed</h2>
+        </header>
+        <div class="event-copy">
+          <dl class="judging-list">
+            <div>
+              <dt>Signature</dt>
+              <dd>The ID of a transaction. Anyone can look it up on an explorer.</dd>
+            </div>
+            <div>
+              <dt>Submitted</dt>
+              <dd>The transaction was sent. It may still fail or be dropped.</dd>
+            </div>
+            <div>
+              <dt>Confirmed</dt>
+              <dd>The network accepted it. Finalised means it is very unlikely to be undone.</dd>
+            </div>
+            <div>
+              <dt>Not the same as paid</dt>
+              <dd>
+                A confirmed transaction shows tokens moved. Whether it settled the right invoice is
+                attribution, which you have to establish yourself.
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section class="event-section" id="sdp">
+        <header>
+          <h2>Where the kit fits</h2>
+        </header>
+        <div class="event-copy">
+          <p>
+            SDP sends and tracks the transfers. The read-only functions in
+            <code>src/solana/</code> let you inspect a transaction directly, so you can compare what
+            SDP reports with what the chain shows.
+          </p>
+        </div>
+      </section>
+      <section class="event-section" id="next">
+        <header>
+          <h2>Where to look next</h2>
+        </header>
+        <div class="event-copy">
+          <ul class="done-list">
+            <li>
+              Open a signature from your first payment on an explorer and find the sender, recipient
+              and amount.
+            </li>
+            <li>Run <code>npm run inspect</code> on the same signature and compare.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/nav.js"></script>
+  </body>
+</html>
