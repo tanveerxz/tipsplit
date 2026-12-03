@@ -14,9 +14,11 @@ npm run web
 
 That one command starts everything. Open http://localhost:8787 and follow the page:
 
-1. **Landing page:** what the hackathon is and the three tracks. It links to the guide.
-2. **`/sdp/`:** setup in about ten minutes. A free devnet account, a wallet, an API key and test USDC. Fill in `.env` yourself and never paste your key into an AI assistant.
-3. **Standalone starters:** [`/template/payouts/`](http://localhost:8787/template/payouts/), [`/template/invoices/`](http://localhost:8787/template/invoices/) and [`/template/agentic/`](http://localhost:8787/template/agentic/). Each runs in demo mode without a key. Add `?live` after setup. Copy the selected app **and the sibling `templates/shared/` folder** together; see [the template guide](templates/README.md).
+1. **Landing page:** choose a problem and see exactly what the kit provides versus what your team builds.
+2. **`/sdp/` and `/guide/quickstart/`:** set up devnet, then preview, send and verify one test-USDC payment.
+3. **`/guide/build/`:** choose a starter, study the matching complete example and find the safe extension points for your own product and financial rules.
+4. **Standalone starters:** [`/template/payouts/`](http://localhost:8787/template/payouts/), [`/template/invoices/`](http://localhost:8787/template/invoices/) and [`/template/agentic/`](http://localhost:8787/template/agentic/). Each runs in demo mode without a key. Add `?live` after setup. Copy the selected app **and the sibling `templates/shared/` folder** together; see [the template guide](templates/README.md).
+5. **`/guide/evidence/`:** shape the demo around the judging criteria and state clearly what your evidence does and does not prove.
 
 Check it worked:
 

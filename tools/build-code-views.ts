@@ -6,12 +6,37 @@ interface Tab {
   label: string;
   file: string;
   start: string;
+  explanation?: string;
   highlight?: string[];
   maxLines?: number;
 }
 // Every code view on the site is cut from the real source by this manifest, so the pages
 // cannot drift from the code. Run `npm run build:code` after changing a referenced file.
 export const VIEWS: Record<string, Tab[]> = {
+  home: [
+    {
+      label: 'Preview',
+      file: 'examples/stablecoin-ops-desk/operations.ts',
+      start: "^    if \\(kind === 'transfer'\\)",
+      explanation: 'Validate the terms and bind one short-lived approval to the exact payment.',
+      highlight: ['review', 'approve\\('],
+    },
+    {
+      label: 'Execute',
+      file: 'examples/stablecoin-ops-desk/operations.ts',
+      start: "^    if \\(approved.kind === 'transfer'\\)",
+      explanation: 'Save the intent first, then send once with the stable operation reference.',
+      highlight: ['begin\\(', 'review', 'sendPayment'],
+    },
+    {
+      label: 'Verify',
+      file: 'src/solana/transactions.ts',
+      start: '^export async function inspectTransaction',
+      explanation:
+        'Inspect the chain separately from the provider response and payment attribution.',
+      highlight: ['getTransaction', 'finalized', 'credited'],
+    },
+  ],
   quickstart: [
     {
       label: 'CLI',
@@ -116,6 +141,58 @@ export const VIEWS: Record<string, Tab[]> = {
       highlight: ['inputIsTTY', "'--sandbox'", 'PAY_'],
     },
   ],
+  intent: [
+    {
+      label: 'Save first',
+      file: 'examples/stablecoin-ops-desk/operations.ts',
+      start: '^  async function begin',
+      explanation: 'Create or resume the durable intent before making any external payment call.',
+      highlight: ['intents.create', 'existing\\('],
+    },
+    {
+      label: 'Canonical terms',
+      file: 'examples/stablecoin-ops-desk/intents.ts',
+      start: '^export function canonical',
+      explanation:
+        'Canonical terms make changed retries detectable without claiming exactly-once delivery.',
+      highlight: ['JSON.stringify', 'sort\\('],
+    },
+  ],
+  money: [
+    {
+      label: 'Base units',
+      file: 'src/payments/values.ts',
+      start: '^export function units',
+      explanation: 'UI amounts stay decimal strings; payment calculations use bigint base units.',
+      highlight: ['rawUnits', 'MAX_USDC_UNITS'],
+    },
+    {
+      label: 'Display amount',
+      file: 'src/payments/values.ts',
+      start: '^export function formatUnits',
+      explanation: 'Formatting converts validated bigint values back to exact decimal text.',
+      highlight: ['toString', 'padStart'],
+    },
+  ],
+  chainEvidence: [
+    {
+      label: 'Inspect transaction',
+      file: 'src/solana/transactions.ts',
+      start: '^export async function inspectTransaction',
+      explanation: 'Chain inspection checks finality and net credit without inventing attribution.',
+      highlight: ['getTransaction', 'finalized', 'credited'],
+    },
+  ],
+  evidence: [
+    {
+      label: 'Sanitised export',
+      file: 'examples/stablecoin-ops-desk/evidence.ts',
+      start: '^export function buildEvidence',
+      explanation:
+        'The export contains useful operation evidence but no credentials or private payer links.',
+      highlight: ['operations', 'imported'],
+    },
+  ],
 };
 
 export interface Excerpt {
@@ -124,9 +201,10 @@ export interface Excerpt {
   firstLine: number;
   code: string;
   highlight: number[];
+  explanation: string;
 }
 
-export function cut(source: string, tab: Tab): Omit<Excerpt, 'label' | 'file'> {
+export function cut(source: string, tab: Tab): Omit<Excerpt, 'label' | 'file' | 'explanation'> {
   const lines = source.replace(/^﻿/, '').split(/\r?\n/);
   const first = lines.findIndex((line) => new RegExp(tab.start).test(line));
   if (first < 0) throw new Error(`${tab.file}: no line matches ${tab.start}`);
@@ -154,6 +232,7 @@ export async function buildExcerpts(root = new URL('../', import.meta.url)) {
       tabs.map(async (tab) => ({
         label: tab.label,
         file: tab.file,
+        explanation: tab.explanation ?? 'This excerpt is cut from the real kit source.',
         ...cut(await readFile(new URL(tab.file, root), 'utf8'), tab),
       })),
     );

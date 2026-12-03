@@ -101,7 +101,7 @@ Security posture: the server only accepts requests addressed to its own host and
 
 `npm run web` serves, on `localhost:8787`:
 
-- `/` landing page, `/guide/` event brief, `/guide/quickstart/`, `/guide/evidence/` (what to show judges), `/guide/solana-basics/`
+- `/` landing page, `/guide/` event brief, `/guide/quickstart/`, `/guide/build/` (extension map), `/guide/evidence/` (what to show judges), `/guide/solana-basics/`
 - `/sdp/` the setup walkthrough (the main unblocker)
 - `/examples/approval-workspace/`, `/examples/payouts/`, `/examples/programmable-payments/`, `/examples/agentic-payments/`
 - `/template/payouts/`, `/template/invoices/`, `/template/agentic/` (demo mode by default, `?live` for the real routes)
@@ -118,7 +118,7 @@ The nav is duplicated across the HTML pages on purpose (the CSP rules out includ
 
 ## 7. What is proven and what is not
 
-**Proven (offline):** 112 tests against an in-memory SDP (`tests/helpers/fake-sdp.ts`) cover the routes, status and finality handling, retries, unknown outcomes, partial payout failure, the invoice link never persisting, the evidence export, the readiness states, the pages and assets, the template's demo server matching the real route shapes, and the pay.sh launcher's refusals.
+**Proven (offline):** the full test suite against an in-memory SDP (`tests/helpers/fake-sdp.ts`) covers the routes, status and finality handling, retries, unknown outcomes, partial payout failure, the invoice link never persisting, the evidence export, the readiness states, the pages and assets, the template's demo server matching the real route shapes, and the pay.sh launcher's refusals.
 
 **Not proven:** nothing has run against a live SDP project. No paid pay.sh sandbox call has been made. The fake SDP is our reading of the API, so a real run may differ. Say this plainly to teams and to organisers. Do not call the workflows "validated".
 

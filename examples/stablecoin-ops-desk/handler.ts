@@ -40,6 +40,7 @@ const PAGE_FILES = new Map<string, [file: string, type: string]>([
   ['/guide/', ['guide/index.html', 'text/html; charset=utf-8']],
   ['/sdp/', ['sdp/index.html', 'text/html; charset=utf-8']],
   ['/guide/quickstart/', ['guide/quickstart/index.html', 'text/html; charset=utf-8']],
+  ['/guide/build/', ['guide/build/index.html', 'text/html; charset=utf-8']],
   ['/guide/evidence/', ['guide/evidence/index.html', 'text/html; charset=utf-8']],
   ['/guide/solana-basics/', ['guide/solana-basics/index.html', 'text/html; charset=utf-8']],
   ['/lib.js', ['lib.js', 'text/javascript; charset=utf-8']],

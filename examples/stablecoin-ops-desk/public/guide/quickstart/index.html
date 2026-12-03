@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#top">Skip to QuickStart</a>
     <header class="site-header">
       <nav class="site-nav" aria-label="Primary navigation">
         <a class="nav-link" href="/">Home</a>
@@ -33,6 +34,10 @@
             <a href="/guide/quickstart/" aria-current="page"
               ><strong>QuickStart</strong
               ><small>Preview, send and verify your first payment.</small></a
+            >
+            <a href="/guide/build/"
+              ><strong>Build on the kit</strong
+              ><small>Find your extension points and reuse the safe payment flow.</small></a
             >
             <a href="/guide/evidence/"
               ><strong>What to show judges</strong
@@ -103,6 +108,26 @@
         </dl>
       </section>
 
+      <ol class="guide-progress" aria-label="Hackathon build progress">
+        <li>
+          <a href="/guide/"><strong>Start</strong><small>Problem and track</small></a>
+        </li>
+        <li>
+          <a href="/sdp/"><strong>Setup</strong><small>Rails and keys</small></a>
+        </li>
+        <li>
+          <a href="/guide/quickstart/" aria-current="step"
+            ><strong>Prove</strong><small>First payment</small></a
+          >
+        </li>
+        <li>
+          <a href="/guide/build/"><strong>Build</strong><small>Product and rules</small></a>
+        </li>
+        <li>
+          <a href="/guide/evidence/"><strong>Submit</strong><small>Evidence and story</small></a>
+        </li>
+      </ol>
+
       <section class="event-section" id="before">
         <header>
           <h2>You need a funded wallet.</h2>
@@ -168,7 +193,7 @@
           <pre><code>npm run inspect -- SIGNATURE
 npm run inspect -- SIGNATURE ADDRESS 0.10</code></pre>
           <p>
-            A missing finalised result means the outcome is still unknown, so keep the reference and
+            A missing finalized result means the outcome is still unknown, so keep the reference and
             check again. Provider status, on-chain success and attribution to the right payment are
             different guarantees.
           </p>
@@ -233,6 +258,11 @@ npm run inspect -- SIGNATURE ADDRESS 0.10</code></pre>
           </div>
         </div>
       </section>
+
+      <nav class="page-turn" aria-label="Guide steps">
+        <a href="/sdp/"><small>Previous step</small><strong>Set up the payment rails</strong></a>
+        <a href="/guide/build/"><small>Next step</small><strong>Build your product</strong></a>
+      </nav>
     </main>
     <script type="module" src="/nav.js"></script>
     <script type="module" src="/code-view.js"></script>

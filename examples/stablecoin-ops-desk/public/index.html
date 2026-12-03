@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to guide</a>
     <header class="site-header">
       <nav class="site-nav" aria-label="Primary navigation">
         <a class="nav-link" href="/" aria-current="page">Home</a>
@@ -32,6 +33,10 @@
             <a href="/guide/quickstart/"
               ><strong>QuickStart</strong
               ><small>Preview, send and verify your first payment.</small></a
+            >
+            <a href="/guide/build/"
+              ><strong>Build on the kit</strong
+              ><small>Find your extension points and reuse the safe payment flow.</small></a
             >
             <a href="/guide/evidence/"
               ><strong>What to show judges</strong
@@ -73,13 +78,21 @@
         </div>
       </nav>
     </header>
-    <main id="top">
+    <main id="main" class="landing">
       <section class="hero" aria-labelledby="hero-heading">
         <div class="hero-copy">
+          <p class="eyebrow">Alfrd fintech hackathon · Payments &amp; Money Movement</p>
           <h1 id="hero-heading">Move value.<br /><em>Keep control.</em></h1>
           <p class="lede">
-            The Alfrd starter kit for stablecoin payments on Solana. Send test USDC, run payouts and
-            invoices, and approve every payment before it moves.
+            Choose a stablecoin payment problem and turn one starter into your own product. Build
+            the experience, financial rules and commercial case; reuse the payment infrastructure.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-action" href="/guide/">Start the guide</a>
+            <a class="secondary-action" href="#tracks">Choose a track</a>
+          </div>
+          <p class="safety-line">
+            Devnet and funded sandbox only. Every charge stays operator-approved.
           </p>
         </div>
         <figure class="hero-art">
@@ -90,32 +103,173 @@
         </figure>
       </section>
 
-      <section class="guide" aria-labelledby="guide-heading">
-        <div class="guide-intro">
-          <h2 id="guide-heading">Payouts, invoices and agentic payments.</h2>
-          <p>
-            The participant guide covers the challenges, setup, schedule, submission and judging.
-          </p>
-          <a class="workspace-callout" href="/guide/"
-            ><span>Participant guide</span><strong>Read the hackathon guide</strong
-            ><small>Open the guide ↗</small></a
-          >
-          <a class="workspace-callout" href="/template/payouts/"
-            ><span>Starter template</span><strong>Batch disbursements</strong
-            ><small>Open standalone app ↗</small></a
-          >
-          <a class="workspace-callout" href="/template/invoices/"
-            ><span>Starter template</span><strong>Programmable payments</strong
-            ><small>Open standalone app ↗</small></a
-          >
-          <a class="workspace-callout" href="/template/agentic/"
-            ><span>Starter template</span><strong>Agentic payments</strong
-            ><small>Open standalone app ↗</small></a
-          >
+      <section class="landing-section ownership" aria-labelledby="ownership-heading">
+        <header class="section-heading">
+          <p class="eyebrow">The boundary</p>
+          <h2 id="ownership-heading">The kit handles payment plumbing. The product is yours.</h2>
+        </header>
+        <div class="ownership-grid">
+          <article>
+            <p class="panel-kicker">What the kit gives you</p>
+            <ul class="plain-list">
+              <li>SDP and pay.sh integration</li>
+              <li>Exact money handling and stable operation keys</li>
+              <li>Preview, approval, status and evidence flows</li>
+              <li>Demo starters and complete working examples</li>
+            </ul>
+          </article>
+          <article class="student-owned">
+            <p class="panel-kicker">What your team builds</p>
+            <ul class="plain-list">
+              <li>The customer and financial problem</li>
+              <li>Product experience and approval policy</li>
+              <li>Allocation, pricing, scheduling or spending rules</li>
+              <li>Market research, business model and demo story</li>
+            </ul>
+          </article>
         </div>
+      </section>
+
+      <section class="landing-section" id="tracks" aria-labelledby="tracks-heading">
+        <header class="section-heading split-heading">
+          <div>
+            <p class="eyebrow">Choose one direction</p>
+            <h2 id="tracks-heading">Three tracks. One product to make your own.</h2>
+          </div>
+          <p>
+            Open a small starter to build, then study the complete example when you need a pattern.
+          </p>
+        </header>
+        <div class="track-grid">
+          <article class="track-card">
+            <span>01 · SDP devnet</span>
+            <h3>Payouts</h3>
+            <p>Payroll, royalties, supplier payments or remittances across several recipients.</p>
+            <p>
+              <strong>You add:</strong> recipient experience, allocation rules and approval policy.
+            </p>
+            <div class="card-actions">
+              <a href="/template/payouts/">Open starter</a>
+              <a href="/examples/payouts/">Study example</a>
+            </div>
+          </article>
+          <article class="track-card">
+            <span>02 · SDP devnet</span>
+            <h3>Programmable payments</h3>
+            <p>Invoices, memberships, retainers, subscriptions or milestone payments.</p>
+            <p><strong>You add:</strong> terms, payer journey, pricing and schedule rules.</p>
+            <div class="card-actions">
+              <a href="/template/invoices/">Open starter</a>
+              <a href="/examples/programmable-payments/">Study example</a>
+            </div>
+          </article>
+          <article class="track-card agent-track">
+            <span>03 · pay.sh sandbox</span>
+            <h3>Agentic payments</h3>
+            <p>Research, data access or software procurement inside a funded x402 sandbox.</p>
+            <p>
+              <strong>You add:</strong> the agent task, spending policy and evidence experience.
+            </p>
+            <div class="card-actions">
+              <a href="/template/agentic/">Open starter</a>
+              <a href="/examples/agentic-payments/">Study example</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="landing-section build-map" aria-labelledby="map-heading">
+        <header class="section-heading">
+          <p class="eyebrow">Your route through the day</p>
+          <h2 id="map-heading">From problem to proof in seven moves.</h2>
+        </header>
+        <ol class="roadmap">
+          <li>
+            <a href="/guide/#challenges"
+              ><span>01</span><strong>Choose</strong><small>Pick a real payment problem.</small></a
+            >
+          </li>
+          <li>
+            <a href="/sdp/"
+              ><span>02</span><strong>Set up</strong
+              ><small>Configure SDP, or branch to pay.sh.</small></a
+            >
+          </li>
+          <li>
+            <a href="/guide/quickstart/"
+              ><span>03</span><strong>Prove</strong><small>Preview, send and verify once.</small></a
+            >
+          </li>
+          <li>
+            <a href="/guide/build/"
+              ><span>04</span><strong>Extend</strong><small>Add your product and rules.</small></a
+            >
+          </li>
+          <li>
+            <a href="/guide/build/#failure"
+              ><span>05</span><strong>Test</strong><small>Exercise one unhappy path.</small></a
+            >
+          </li>
+          <li>
+            <a href="/guide/evidence/"
+              ><span>06</span><strong>Evidence</strong
+              ><small>Record what actually happened.</small></a
+            >
+          </li>
+          <li>
+            <a href="/guide/evidence/#ready"
+              ><span>07</span><strong>Demo</strong
+              ><small>Show the problem, flow and proof.</small></a
+            >
+          </li>
+        </ol>
+      </section>
+
+      <section class="landing-section code-story" aria-labelledby="code-heading">
+        <header class="section-heading split-heading">
+          <div>
+            <p class="eyebrow">Read the real implementation</p>
+            <h2 id="code-heading">Preview. Execute once. Verify separately.</h2>
+          </div>
+          <p>
+            Every tab below is generated from the repository source. Change the source and the test
+            requires this view to be rebuilt.
+          </p>
+        </header>
+        <div class="code-editor" data-code-view="home"><p>Loading source-backed example…</p></div>
+      </section>
+
+      <section class="landing-section finish-grid" aria-labelledby="finish-heading">
+        <div>
+          <p class="eyebrow">Keep the proof honest</p>
+          <h2 id="finish-heading">A safe flow is part of the product.</h2>
+        </div>
+        <ul class="rule-list">
+          <li>
+            <strong>Preview before execute.</strong
+            ><span>A state change always needs explicit operator approval.</span>
+          </li>
+          <li>
+            <strong>Reuse the reference.</strong
+            ><span>An unknown answer is not a failed payment.</span>
+          </li>
+          <li>
+            <strong>Wait for finality.</strong
+            ><span>Only <code>finalized</code> is irreversible.</span>
+          </li>
+          <li>
+            <strong>Separate the guarantees.</strong
+            ><span>Provider status, chain success and attribution are different.</span>
+          </li>
+        </ul>
+        <a class="wide-action" href="/guide/evidence/"
+          ><span>Finish strong</span><strong>Prepare what the judges need to see</strong
+          ><small>Open the submission guide →</small></a
+        >
       </section>
     </main>
 
     <script type="module" src="/nav.js"></script>
+    <script type="module" src="/code-view.js"></script>
   </body>
 </html>

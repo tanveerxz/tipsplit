@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#top">Skip to submission guide</a>
     <header class="site-header">
       <nav class="site-nav" aria-label="Primary navigation">
         <a class="nav-link" href="/">Home</a>
@@ -33,6 +34,10 @@
             <a href="/guide/quickstart/"
               ><strong>QuickStart</strong
               ><small>Preview, send and verify your first payment.</small></a
+            >
+            <a href="/guide/build/"
+              ><strong>Build on the kit</strong
+              ><small>Find your extension points and reuse the safe payment flow.</small></a
             >
             <a href="/guide/evidence/" aria-current="page"
               ><strong>What to show judges</strong
@@ -84,6 +89,26 @@
           </p>
         </div>
       </section>
+
+      <ol class="guide-progress" aria-label="Hackathon build progress">
+        <li>
+          <a href="/guide/"><strong>Start</strong><small>Problem and track</small></a>
+        </li>
+        <li>
+          <a href="/sdp/"><strong>Setup</strong><small>Rails and keys</small></a>
+        </li>
+        <li>
+          <a href="/guide/quickstart/"><strong>Prove</strong><small>First payment</small></a>
+        </li>
+        <li>
+          <a href="/guide/build/"><strong>Build</strong><small>Product and rules</small></a>
+        </li>
+        <li>
+          <a href="/guide/evidence/" aria-current="step"
+            ><strong>Submit</strong><small>Evidence and story</small></a
+          >
+        </li>
+      </ol>
       <section class="event-section" id="importance">
         <header>
           <h2>Real-world importance</h2>
@@ -224,7 +249,72 @@
           </dl>
         </div>
       </section>
+
+      <section class="event-section" id="ready">
+        <header>
+          <p class="eyebrow">Demo checkpoint</p>
+          <h2>Make the proof easy to follow.</h2>
+          <p>A short, honest demo is stronger than a tour of every screen.</p>
+        </header>
+        <div class="event-copy">
+          <ol class="roadmap-list">
+            <li>
+              <span>01</span>
+              <div>
+                <strong>Name the user and pain</strong>
+                <p>Open with one concrete payment problem and the cost of the current process.</p>
+              </div>
+            </li>
+            <li>
+              <span>02</span>
+              <div>
+                <strong>Show your rule</strong>
+                <p>
+                  Explain what your team added: allocation, approval, scheduling or constrained
+                  spend.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span>03</span>
+              <div>
+                <strong>Preview before approval</strong>
+                <p>Show the exact recipient, amount, asset, reference and operator decision.</p>
+              </div>
+            </li>
+            <li>
+              <span>04</span>
+              <div>
+                <strong>Prove the outcome</strong>
+                <p>Separate provider status, chain finality and your own attribution evidence.</p>
+              </div>
+            </li>
+            <li>
+              <span>05</span>
+              <div>
+                <strong>Close with the business</strong>
+                <p>
+                  Name the first customer, why they switch and the work still needed for real funds.
+                </p>
+              </div>
+            </li>
+          </ol>
+          <div class="code-editor" data-code-view="evidence"></div>
+          <div class="checkpoint">
+            <strong>Ready when</strong>Your demo runs without exposing a key or private link, and
+            you can explain one unhappy path without pretending an unknown outcome failed.
+          </div>
+        </div>
+      </section>
+
+      <nav class="page-turn" aria-label="Guide steps">
+        <a href="/guide/build/"><small>Previous step</small><strong>Build your product</strong></a>
+        <a href="/guide/#submission"
+          ><small>Finish</small><strong>Check submission requirements</strong></a
+        >
+      </nav>
     </main>
     <script type="module" src="/nav.js"></script>
+    <script type="module" src="/code-view.js"></script>
   </body>
 </html>

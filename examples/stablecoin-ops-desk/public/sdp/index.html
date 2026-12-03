@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#top">Skip to setup</a>
     <header class="site-header">
       <nav class="site-nav" aria-label="Primary navigation">
         <a class="nav-link" href="/">Home</a>
@@ -32,6 +33,10 @@
             <a href="/guide/quickstart/"
               ><strong>QuickStart</strong
               ><small>Preview, send and verify your first payment.</small></a
+            >
+            <a href="/guide/build/"
+              ><strong>Build on the kit</strong
+              ><small>Find your extension points and reuse the safe payment flow.</small></a
             >
             <a href="/guide/evidence/"
               ><strong>What to show judges</strong
@@ -103,6 +108,26 @@
           </div>
         </dl>
       </section>
+
+      <ol class="guide-progress" aria-label="Hackathon build progress">
+        <li>
+          <a href="/guide/"><strong>Start</strong><small>Problem and track</small></a>
+        </li>
+        <li>
+          <a href="/sdp/" aria-current="step"
+            ><strong>Setup</strong><small>Rails and keys</small></a
+          >
+        </li>
+        <li>
+          <a href="/guide/quickstart/"><strong>Prove</strong><small>First payment</small></a>
+        </li>
+        <li>
+          <a href="/guide/build/"><strong>Build</strong><small>Product and rules</small></a>
+        </li>
+        <li>
+          <a href="/guide/evidence/"><strong>Submit</strong><small>Evidence and story</small></a>
+        </li>
+      </ol>
 
       <section class="event-section" id="concepts">
         <header>
@@ -304,8 +329,9 @@ npm ci
 npm test
 cp .env.example .env</code></pre>
             <p>
-              Run the <code>cp</code> once; it replaces any existing <code>.env</code>. In Windows
-              <code>cmd</code>, use <code>copy</code>. Leave the file empty for now.
+              Only create <code>.env</code> this way in a fresh checkout. Do not overwrite an
+              existing configured file. In Windows <code>cmd</code>, use <code>copy</code>. Leave it
+              empty for now.
             </p>
           </article>
           <article>
@@ -397,6 +423,9 @@ SDP_WALLET_ID=cwlt_your_wallet_id</code></pre>
             </p>
           </article>
         </div>
+        <div class="event-copy">
+          <div class="code-editor" data-code-view="readiness"></div>
+        </div>
       </section>
 
       <section class="event-section" id="first-payment">
@@ -485,5 +514,6 @@ npm run quickstart -- demo-001 ADDRESS 0.10 --execute</code></pre>
       </section>
     </main>
     <script type="module" src="/nav.js"></script>
+    <script type="module" src="/code-view.js"></script>
   </body>
 </html>

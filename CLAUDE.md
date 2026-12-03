@@ -8,3 +8,4 @@
 - The payment workflows have not been validated end to end against a live SDP project. Do not describe them as proven.
 - Keep `processing`, `confirmed`, `finalized` and `failed` distinct. Treat only `finalized` as irreversible; a provider response still does not prove payment attribution.
 - After changing source that a code view quotes, run `npm run build:web`; `npm test` fails on drift. New operation kinds follow `operations.ts`: parse, preview token, save intent, execute under a lock.
+- Keep the participant journey coherent across `/guide/`, `/sdp/`, `/guide/quickstart/`, `/guide/build/` and `/guide/evidence/`. The site must distinguish reusable kit code, complete examples and the product or financial rules students own.

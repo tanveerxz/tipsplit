@@ -73,6 +73,7 @@ test('guide navigation resolves, marks the current page and uses no inline code'
       '/',
       '/guide/',
       '/guide/quickstart/',
+      '/guide/build/',
       '/guide/evidence/',
       '/guide/solana-basics/',
       '/sdp/',
@@ -102,6 +103,25 @@ test('guide navigation resolves, marks the current page and uses no inline code'
     assert.equal((await web.call('POST', '/guide/')).status, 403);
     assert.equal((await web.call('GET', '/.env')).status, 404);
     assert.equal((await web.call('GET', '/api/guide')).status, 404);
+  } finally {
+    await web.close();
+  }
+});
+
+test('the build guide makes the starter boundary and extension points explicit', async () => {
+  const web = await startApp();
+  try {
+    const landing = await web.call('GET', '/');
+    const page = await web.call('GET', '/guide/build/');
+    assert.equal(page.status, 200);
+    assert.match(page.text, /Starter, example, kit\./);
+    assert.match(page.text, /Your product/);
+    assert.match(page.text, /data-code-view="intent"/);
+    assert.match(page.text, /data-code-view="money"/);
+    assert.match(landing.text, /What the kit gives you/);
+    assert.match(landing.text, /What your team builds/);
+    for (const track of ['Payouts', 'Programmable payments', 'Agentic payments'])
+      assert.match(landing.text, new RegExp(track));
   } finally {
     await web.close();
   }
