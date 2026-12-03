@@ -19,6 +19,11 @@ export async function inspectTransaction(
   fetcher: Fetch = fetch,
 ) {
   const txid = signature(sig);
+  const want = expected && {
+    owner: address(expected.destination),
+    amount: units(expected.amount),
+    reference: expected.reference === undefined ? null : address(expected.reference),
+  };
   const response = await fetcher(RPC, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -46,27 +51,25 @@ export async function inspectTransaction(
   if (list(transaction.signatures)[0] !== txid || !Object.hasOwn(meta, 'err'))
     throw new Error('Unexpected RPC transaction');
   const status = meta.err === null ? ('finalized-success' as const) : ('finalized-failed' as const);
-  if (!expected || status !== 'finalized-success') return { status, explorer: explorer(txid) };
-  const owner = address(expected.destination);
+  if (!want || status !== 'finalized-success') return { status, explorer: explorer(txid) };
   const keys = list(record(transaction.message).accountKeys).map((k) => address(record(k).pubkey));
   const sum = (values: unknown) =>
     list(values).reduce<bigint>((total, v) => {
       const b = record(v);
       if (b.mint !== USDC_MINT) return total;
       if (typeof b.owner !== 'string') throw new Error('Token owner evidence unavailable');
-      if (b.owner !== owner) return total;
+      if (b.owner !== want.owner) return total;
       const amount = record(b.uiTokenAmount);
       if (amount.decimals !== 6) throw new Error('Unexpected USDC decimals');
       return total + rawUnits(amount.amount);
     }, 0n);
   const delta = sum(meta.postTokenBalances) - sum(meta.preTokenBalances);
-  const referencePresent =
-    expected.reference === undefined ? null : keys.includes(address(expected.reference));
+  const referencePresent = want.reference === null ? null : keys.includes(want.reference);
   return {
     status,
     explorer: explorer(txid),
     recipientNetCredit: delta < 0n ? `-${formatUnits(-delta)}` : formatUnits(delta),
-    exactNetCredit: delta === units(expected.amount),
+    exactNetCredit: delta === want.amount,
     referencePresent,
   };
 }

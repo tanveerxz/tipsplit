@@ -23,10 +23,14 @@ export interface ErrorDetail {
   code?: string;
   action?: string;
   reason?: string;
+  batchId?: string;
+  retryAfter?: number;
 }
 // Only identifier-shaped fields are kept; upstream error text may echo secrets.
-function errorDetail(value: unknown): ErrorDetail {
+function errorDetail(value: unknown, headers: Headers): ErrorDetail {
   const detail: ErrorDetail = {};
+  const wait = headers.get('Retry-After');
+  if (wait && /^\d{1,5}$/.test(wait)) detail.retryAfter = Number(wait);
   try {
     const error = record(value);
     if (typeof error.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(error.code))
@@ -36,6 +40,8 @@ function errorDetail(value: unknown): ErrorDetail {
       detail.action = extra.action;
     if (typeof extra.reason === 'string' && /^[a-z_]{1,80}$/.test(extra.reason))
       detail.reason = extra.reason;
+    if (typeof extra.batchId === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(extra.batchId))
+      detail.batchId = extra.batchId;
   } catch {
     /* No further structured detail. */
   }
@@ -107,10 +113,14 @@ export function createClient(apiKey: string, fetcher: Fetch = fetch): Client {
     try {
       envelope = record(await readJson(response));
     } catch {
-      throw new ApiError('Unreadable SDP response; inspect dashboard', response.status, movesState);
+      throw new ApiError(
+        `Unreadable SDP response (HTTP ${response.status}); inspect dashboard`,
+        response.status,
+        movesState,
+      );
     }
     if (!response.ok) {
-      const detail = errorDetail(envelope.error);
+      const detail = errorDetail(envelope.error, response.headers);
       throw new ApiError(
         `${response.status} ${detail.code ?? 'API_ERROR'}`,
         response.status,

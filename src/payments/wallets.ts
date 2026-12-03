@@ -26,24 +26,29 @@ export async function getWallet(client: Client, custodyId: string): Promise<Wall
   if (!match) throw new Error('Wallet not found in project');
   return match;
 }
+const WALLET_PROVIDERS = [
+  'fireblocks',
+  'privy',
+  'coinbase_cdp',
+  'para',
+  'turnkey',
+  'dfns',
+  'ibm_haven',
+  'anchorage',
+  'utila',
+];
+export function walletProvider(name: string): string {
+  if (!WALLET_PROVIDERS.includes(name))
+    throw new Error(`Choose configured wallet provider: ${WALLET_PROVIDERS.join(', ')}`);
+  return name;
+}
 export async function createWallet(
   client: Client,
   project: string,
   provider: string,
   reference: string,
 ): Promise<Wallet> {
-  const allowed = [
-    'fireblocks',
-    'privy',
-    'coinbase_cdp',
-    'para',
-    'turnkey',
-    'dfns',
-    'ibm_haven',
-    'anchorage',
-    'utila',
-  ];
-  if (!allowed.includes(provider)) throw new Error('Choose configured wallet provider');
+  walletProvider(provider);
   return decodeWallet(
     record(
       await client.post(

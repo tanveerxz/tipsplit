@@ -1,7 +1,9 @@
 import { readFile, stat } from 'node:fs/promises';
-import { ApiError, createClient } from '../payments/client.ts';
-import { id } from '../payments/values.ts';
-import { getWallet } from '../payments/wallets.ts';
+import { parseArgs } from 'node:util';
+import { ApiError, createClient } from '../../src/payments/client.ts';
+import { id } from '../../src/payments/values.ts';
+import { getWallet } from '../../src/payments/wallets.ts';
+import { explorer, inspectTransaction } from '../../src/solana/transactions.ts';
 import { hint } from './hints.ts';
 export function env(name: string): string {
   const v = process.env[name];
@@ -26,11 +28,30 @@ export async function file(path: string): Promise<unknown> {
   if (source.includes('"REPLACE"')) throw new Error(`Replace every REPLACE value in ${path}`);
   return JSON.parse(source) as unknown;
 }
-export function execute(flag: string | undefined): boolean {
-  if (flag !== undefined && flag !== '--execute') throw new Error('Expected --execute or no flag');
-  if (flag === undefined)
-    console.log('Preview only: nothing was changed. After reviewing, add --execute.');
-  return flag === '--execute';
+export function commandLine(usage: string, maximum: number, argv = process.argv.slice(2)) {
+  const { values, positionals } = parseArgs({
+    args: argv,
+    options: { execute: { type: 'boolean', default: false } },
+    allowPositionals: true,
+  });
+  if (positionals.length > maximum) throw new Error(usage);
+  return { args: positionals, execute: values.execute };
+}
+export function approved(execute: boolean): boolean {
+  if (!execute) console.log('Preview only: nothing was changed. After reviewing, add --execute.');
+  return execute;
+}
+// A failed chain lookup must not make a submitted payment look like a failed command.
+export async function chainEvidence(...input: Parameters<typeof inspectTransaction>) {
+  try {
+    return await inspectTransaction(...input);
+  } catch (e) {
+    return {
+      status: 'check-unavailable' as const,
+      reason: e instanceof Error ? e.message : 'Unknown error',
+      explorer: explorer(input[0]),
+    };
+  }
 }
 export async function run(main: () => Promise<void>): Promise<void> {
   try {

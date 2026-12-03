@@ -3,6 +3,7 @@ import {
   address,
   demoAmount,
   id,
+  note,
   nullableSignature,
   record,
   text,
@@ -12,7 +13,12 @@ import {
 import { type Wallet } from './wallets.ts';
 export function decodeTransfer(v: unknown) {
   const t = record(v);
-  return { id: id(t.id), status: text(t.status), signature: nullableSignature(t.signature) };
+  return {
+    id: id(t.id),
+    status: text(t.status),
+    signature: nullableSignature(t.signature),
+    error: note(t.error),
+  };
 }
 export async function getTransfer(client: Client, transferId: string) {
   const t = decodeTransfer(

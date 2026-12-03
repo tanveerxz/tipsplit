@@ -7,6 +7,7 @@ import {
   formatUnits,
   id,
   nullableSignature,
+  periodHours,
   record,
   state,
   units,
@@ -15,15 +16,9 @@ import {
 import { type Wallet } from './wallets.ts';
 const PATH = '/v1/payments/recurring-payments';
 function decodeSchedule(v: unknown) {
-  const r = record(record(v).recurringPayment);
-  if (
-    r.token !== USDC_MINT ||
-    typeof r.periodHours !== 'number' ||
-    !Number.isSafeInteger(r.periodHours) ||
-    r.periodHours < 1 ||
-    r.periodHours > 8760
-  )
-    throw new Error('Unexpected subscription terms');
+  const response = record(v);
+  const r = record(response.recurringPayment);
+  if (r.token !== USDC_MINT) throw new Error('Unexpected subscription token');
   return {
     id: id(r.id),
     walletId: id(r.sourceCustodyWalletId),
@@ -33,7 +28,7 @@ function decodeSchedule(v: unknown) {
       destination: r.destinationAddress,
     }),
     amount: formatUnits(units(r.amount)),
-    periodHours: r.periodHours,
+    periodHours: periodHours(r.periodHours),
     updatedAt: date(r.updatedAt),
     nextDueAt: r.nextCollectionDueAt === null ? null : date(r.nextCollectionDueAt),
     authorizationSignature: nullableSignature(r.authorizationSignature),
@@ -49,6 +44,20 @@ function decodeSchedule(v: unknown) {
       'canceled',
       'expired',
     ]),
+    pausedReason: r.pausedReason == null ? null : id(r.pausedReason),
+    tokenApproval:
+      response.tokenApproval === undefined
+        ? null
+        : state(record(response.tokenApproval).status, ['revoked', 'kept', 'revoking']),
+  };
+}
+export function prepareSubscription(input: unknown) {
+  const s = record(input);
+  return {
+    reference: id(s.reference),
+    recipient: recipient(s.recipient),
+    amount: demoAmount(s.amount),
+    periodHours: periodHours(s.periodHours),
   };
 }
 export async function createSubscription(
@@ -57,15 +66,9 @@ export async function createSubscription(
   input: { reference: string; recipient: Recipient; amount: string; periodHours: number },
 ) {
   if (!wallet.canExecute) throw new Error('Wallet cannot execute');
-  const r = recipient(input.recipient);
-  const amount = demoAmount(input.amount);
-  if (
-    r.destination === wallet.address ||
-    !Number.isSafeInteger(input.periodHours) ||
-    input.periodHours < 1 ||
-    input.periodHours > 8760
-  )
-    throw new Error('Invalid subscription terms');
+  const terms = prepareSubscription(input);
+  const { recipient: r, amount } = terms;
+  if (r.destination === wallet.address) throw new Error('Choose a different recipient');
   await checkRecipient(client, r);
   const s = decodeSchedule(
     await client.post(
@@ -76,9 +79,9 @@ export async function createSubscription(
         counterpartyAccountId: r.counterpartyAccountId,
         token: USDC_MINT,
         amount,
-        periodHours: input.periodHours,
+        periodHours: terms.periodHours,
       },
-      operationKey('subscription', wallet.custodyId, input.reference),
+      operationKey('subscription', wallet.custodyId, terms.reference),
     ),
   );
   if (
@@ -87,7 +90,7 @@ export async function createSubscription(
     s.recipient.counterpartyAccountId !== r.counterpartyAccountId ||
     s.recipient.destination !== r.destination ||
     s.amount !== amount ||
-    s.periodHours !== input.periodHours
+    s.periodHours !== terms.periodHours
   )
     throw new Error('Subscription response differs; inspect existing schedule');
   return s;
@@ -152,17 +155,11 @@ export async function cancelSubscription(
   operation: string,
 ) {
   const s = await getSubscription(client, subscriptionId);
-  if (s.status === 'canceled') return { schedule: s, approval: 'inspect dashboard' };
-  if (s.status !== 'active' && s.status !== 'paused')
-    throw new Error('Inspect current schedule before cancellation');
-  const result = record(
+  if (s.status === 'canceled') return { schedule: s, approval: s.tokenApproval ?? 'unknown' };
+  if (s.status !== 'pending_activation' && s.status !== 'active' && s.status !== 'paused')
+    throw new Error(`Schedule is ${s.status}; check its status again before cancellation`);
+  const schedule = decodeSchedule(
     await client.post(`${PATH}/${s.id}/cancel`, undefined, operationKey('cancel', s.id, operation)),
   );
-  return {
-    schedule: decodeSchedule(result),
-    approval:
-      result.tokenApproval === undefined
-        ? 'unknown'
-        : state(record(result.tokenApproval).status, ['revoked', 'kept', 'revoking']),
-  };
+  return { schedule, approval: schedule.tokenApproval ?? 'unknown' };
 }

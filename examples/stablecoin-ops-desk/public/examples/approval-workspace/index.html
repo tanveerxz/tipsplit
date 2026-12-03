@@ -1,0 +1,135 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A localhost treasury desk for controlled test-USDC operations."
+    />
+    <title>Stablecoin Ops Desk · Alfrd</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/#guide">Guide</a>
+        <div class="examples-menu">
+          <button
+            class="examples-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="examples-panel"
+          >
+            <span>Examples</span><span class="menu-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="examples-panel" id="examples-panel" hidden>
+            <a class="workspace-link" href="/examples/approval-workspace/"
+              ><strong>Approval workspace</strong
+              ><small>Configure, review and explicitly approve a payment.</small></a
+            >
+          </div>
+        </div>
+      </nav>
+    </header>
+    <main id="top" class="example-page">
+      <section class="workspace" id="workspace" aria-labelledby="workspace-heading">
+        <div class="workspace-head">
+          <div>
+            <h2 id="workspace-heading">Approval workspace</h2>
+          </div>
+        </div>
+
+        <div class="desk-grid">
+          <aside class="wallet-panel" aria-labelledby="wallet-heading">
+            <p class="panel-kicker" id="wallet-heading">Source wallet</p>
+            <div class="balance"><span id="balance">—</span><small>USDC</small></div>
+            <dl>
+              <div>
+                <dt>Network</dt>
+                <dd>Solana devnet</dd>
+              </div>
+              <div>
+                <dt>Asset</dt>
+                <dd>Test USDC</dd>
+              </div>
+              <div>
+                <dt>Address</dt>
+                <dd id="address" class="mono">Loading…</dd>
+              </div>
+            </dl>
+          </aside>
+
+          <div class="send-panel">
+            <div class="panel-title">
+              <p class="panel-kicker">New operation</p>
+              <span>Preview required</span>
+            </div>
+            <form id="send" autocomplete="off" novalidate>
+              <label
+                ><span>Reference</span
+                ><input name="reference" value="demo-001" spellcheck="false" required /><small
+                  >Reuse the same reference when retrying. A new reference can create a new
+                  payment.</small
+                ></label
+              >
+              <label
+                ><span>Recipient address</span
+                ><input
+                  name="destination"
+                  class="mono"
+                  spellcheck="false"
+                  placeholder="Solana address"
+                  required
+              /></label>
+              <label
+                ><span>Amount</span>
+                <div class="amount-field">
+                  <input
+                    name="amount"
+                    value="0.10"
+                    inputmode="decimal"
+                    spellcheck="false"
+                    required
+                  /><span>USDC</span>
+                </div></label
+              >
+              <button type="submit" id="check" class="check-button">
+                <span>Review payment</span><span aria-hidden="true">↗</span>
+              </button>
+            </form>
+            <div id="slip" class="slip" hidden aria-live="polite"></div>
+            <div id="notice" class="notice" role="status" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="operations" aria-labelledby="recent-heading">
+        <div class="operations-head">
+          <h2 id="recent-heading">Recent operations</h2>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Reference</th>
+                <th scope="col">Recipient</th>
+                <th scope="col" class="num">Amount</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="ops">
+              <tr>
+                <td class="empty" colspan="5">Loading the local journal…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

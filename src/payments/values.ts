@@ -77,12 +77,35 @@ export function nullableSignature(v: unknown): string | null {
 }
 export function date(v: unknown): string {
   const s = text(v);
-  if (
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/.test(s) ||
-    !Number.isFinite(Date.parse(s))
-  )
-    throw new Error('Expected ISO timestamp');
+  const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):\d{2}:\d{2}(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/.exec(
+    s,
+  );
+  if (!parts || !Number.isFinite(Date.parse(s))) throw new Error('Expected ISO timestamp');
+  const [year, month, day, hour] = parts.slice(1, 5).map(Number) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  // Date.parse rolls 31 February or hour 24 into a later day instead of rejecting it.
+  if (new Date(Date.UTC(year, month - 1, day)).getUTCDate() !== day || hour > 23)
+    throw new Error('Expected ISO timestamp for a real date and time');
   return s;
+}
+export function periodHours(v: unknown): number {
+  if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 1 || v > 8760)
+    throw new Error('Use a whole billing period of 1-8760 hours');
+  return v;
+}
+// Free text from SDP records, made safe to print in a terminal.
+export function note(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  return (
+    v
+      .replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
+      .trim()
+      .slice(0, 300) || null
+  );
 }
 export function state<const T extends string>(v: unknown, allowed: readonly T[]): T {
   if (typeof v !== 'string' || !allowed.some((s) => s === v))

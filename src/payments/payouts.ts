@@ -8,6 +8,7 @@ import {
   formatUnits,
   id,
   list,
+  note,
   nullableId,
   record,
   state,
@@ -99,6 +100,7 @@ function decodeBatch(value: unknown) {
       amount: formatUnits(units(r.amount)),
       status: state(r.status, ['pending', 'processing', 'confirmed', 'failed', 'archived']),
       transferId: nullableId(r.transferId),
+      error: note(r.error),
     };
   });
   return {
@@ -118,7 +120,7 @@ function decodeBatch(value: unknown) {
   };
 }
 export async function executePayout(client: Client, plan: PayoutPlan) {
-  for (const r of plan.recipients) await checkRecipient(client, r);
+  await Promise.all(plan.recipients.map((r) => checkRecipient(client, r)));
   const estimate = await estimatePayout(client, plan);
   if (estimate.warningCount) throw new Error('Estimate contains warnings; do not execute');
   const batch = decodeBatch(
