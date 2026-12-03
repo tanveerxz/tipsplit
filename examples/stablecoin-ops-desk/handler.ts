@@ -58,7 +58,9 @@ const PAGE_FILES = new Map<string, [file: string, type: string]>([
   ...TEMPLATE_FILES.map(
     (file) =>
       [
-        file.endsWith('/index.html') ? `/template/${file.slice(0, -'index.html'.length)}` : `/template/${file}`,
+        file.endsWith('/index.html')
+          ? `/template/${file.slice(0, -'index.html'.length)}`
+          : `/template/${file}`,
         [
           `${TEMPLATE_DIR}${file}`,
           file.endsWith('.html')

@@ -293,6 +293,8 @@ export function createDemoServer({ now = Date.now, newToken = () => crypto.rando
       i.detail = { ...i.detail, paidLate: false };
       return view(i);
     }
+    const { transfer: _transfer, ...detail } = i.detail;
+    i.detail = { ...detail, lastAction: detail.lastAction ?? null };
     return view(i);
   }
 
@@ -306,6 +308,8 @@ export function createDemoServer({ now = Date.now, newToken = () => crypto.rando
         visibleWallets: [],
         commands: [],
         restartRequired: false,
+        network: 'devnet',
+        wallet: { address: WALLET, usdc: format(AVAILABLE) },
       }),
     ],
     [
@@ -354,16 +358,21 @@ export function createDemoServer({ now = Date.now, newToken = () => crypto.rando
       (_, body) => {
         if (typeof body.description !== 'string' || !body.description.trim())
           refuse('Describe what the agent bought');
+        if (typeof body.amount !== 'string' || !/^\d{1,10}(\.\d{1,6})?$/.test(body.amount))
+          refuse('Amount: use a decimal string');
+        if (typeof body.observedAt !== 'string' || !Number.isFinite(Date.parse(body.observedAt)))
+          refuse('Expected ISO timestamp');
         const entry = {
           description: body.description.trim().slice(0, 200),
-          amount: format(units(body.amount)),
+          amount: body.amount,
           signature: body.signature || null,
-          observedAt: stamp(),
+          observedAt: new Date(body.observedAt).toISOString(),
           verified: false,
           provenance:
-            'pay.sh sandbox (separate from SDP devnet); pasted by the operator, not checked',
+            'pay.sh sandbox (hosted Surfpool, separate from SDP devnet); pasted by the operator, not checked',
         };
         imported.unshift(entry);
+        if (imported.length > 20) imported.length = 20;
         return { imported: entry };
       },
     ],

@@ -1,10 +1,9 @@
-import { $, applyReadiness, say as sayIn } from '../shared/kit.js';
+import { $, say as sayIn } from '../shared/kit.js';
 import { installDemo } from '../shared/demo-server.js';
 import { mount } from './agentic.js';
 
 const live = new URLSearchParams(location.search).has('live');
 if (!live) installDemo();
-$('mode').textContent = live ? 'Live · devnet test USDC' : 'Demo · no funds move';
+$('mode').textContent = live ? 'Live evidence · pay.sh sandbox' : 'Demo · local rehearsal';
 const say = (kind, message, details) => sayIn($('notice'), kind, message, details);
-const readiness = await applyReadiness($('readiness'));
-mount($('track'), { say, slip: $('slip'), live, ready: readiness?.state === 'ready' });
+mount($('track'), { say, slip: $('slip') });

@@ -187,6 +187,7 @@ test('demo mode: sandbox evidence is always unverified', async () => {
   await api.post('/api/evidence/import', {
     description: 'Weather call',
     amount: '0.01',
+    observedAt: '2026-12-03T10:00:00.000Z',
     verified: true,
   });
   const { imported } = (await api.get('/api/imported-evidence')).body;
@@ -271,6 +272,8 @@ test('the demo server answers with the same shapes as the real routes', async ()
       await real.post('/api/evidence/import', ev),
     ];
     assert.deepEqual(keys(dev.body.imported), keys(rev.body.imported));
+    assert.deepEqual(dev.body.imported, rev.body.imported);
+    assert.deepEqual(keys((await demo.get('/api/readiness')).body), keys((await real.get('/api/readiness')).body));
     const listed = keys((await demo.get('/api/intents')).body.intents[0]);
     const real_ = keys((await real.get('/api/intents')).body.intents[0]);
     assert.ok(
@@ -363,7 +366,6 @@ test('the example server serves three standalone templates', async () => {
     await rm(temp, { recursive: true, force: true });
   }
 });
-
 
 test('payout totals preserve all six decimal places without floating point', () => {
   assert.equal(decimalAmount(decimalUnits('0.10') + decimalUnits('0.20')), '0.300000');

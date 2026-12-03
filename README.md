@@ -16,7 +16,7 @@ That one command starts everything. Open http://localhost:8787 and follow the pa
 
 1. **Landing page:** what the hackathon is and the three tracks. It links to the guide.
 2. **`/sdp/`:** setup in about ten minutes. A free devnet account, a wallet, an API key and test USDC. Fill in `.env` yourself and never paste your key into an AI assistant.
-3. **Standalone starters:** [`/template/payouts/`](http://localhost:8787/template/payouts/), [`/template/invoices/`](http://localhost:8787/template/invoices/) and [`/template/agentic/`](http://localhost:8787/template/agentic/). Each runs in demo mode without a key. Add `?live` after setup. For an entirely static demo, serve only the templates with `python3 -m http.server --bind 127.0.0.1 --directory templates 8000`, then open `/payouts/`, `/invoices/` or `/agentic/` at that local origin.
+3. **Standalone starters:** [`/template/payouts/`](http://localhost:8787/template/payouts/), [`/template/invoices/`](http://localhost:8787/template/invoices/) and [`/template/agentic/`](http://localhost:8787/template/agentic/). Each runs in demo mode without a key. Add `?live` after setup. Copy the selected app **and the sibling `templates/shared/` folder** together; see [the template guide](templates/README.md).
 
 Check it worked:
 
@@ -56,7 +56,7 @@ Each page shows the code, the statuses to expect and what can go wrong. Payouts 
 | `tools/cli/`                     | The command-line scripts.                                  |
 | `integrations/pay-sh/`           | The pay.sh launcher. Agents read `SKILL.md` there.         |
 | `examples/stablecoin-ops-desk/`  | The local web demo, with a policy file for your own rules. |
-| `templates/`                   | Three standalone track apps and shared client/demo helpers. |
+| `templates/`                     | Three track apps; copy an app and its shared sibling.       |
 
 How the demo works under the hood, and its limits, are in [LIAM_README.md](LIAM_README.md).
 

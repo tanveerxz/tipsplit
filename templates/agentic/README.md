@@ -1,19 +1,44 @@
 # Agent review
 
-Review proposed charges and record sandbox evidence.
+Supervise a local rehearsal and record unverified sandbox evidence.
 
-## Run
+## Run from the kit
 
-From the repository root, run `python3 -m http.server --bind 127.0.0.1 --directory templates 8000` and open http://127.0.0.1:8000/agentic/. Only local static assets are loaded; API responses come from memory. No keys, packages or build step required. Reloading clears demo records.
+From the repository root, run:
 
-For live devnet use the configured example server (`npm run web`) and open http://localhost:8787/template/agentic/?live. Never expose a key to the browser. Do not use a real recipient or real funds in a demo.
+```sh
+npm run web
+```
 
-## Routes
+Open http://localhost:8787/template/agentic/. Demo API responses come from memory; no key or external API call is needed. Reloading clears demo records. Use the unconfigured kit for a strictly offline demonstration.
 
-`GET /api/readiness`, `POST /api/evidence/import`, `GET /api/imported-evidence`.
+Add `?live` to use the local example server's evidence store. This does not launch pay.sh or connect to SDP.
+
+## Copy into your project
+
+**Copy both folders.** This is an independent app, not a single-folder bundle. Preserve the sibling layout:
+
+```text
+your-project/
+  agentic/
+  shared/
+```
+
+Copy the entire `shared/` folder, including the generated client, demo server, approval workflow and CSS. Do not edit `shared/kit.js` by hand. Serve the two folders over same-origin HTTP; ES modules are not intended to run by opening a file directly.
+
+## Kit calls
+
+- `POST /api/evidence/import`
+- `GET /api/imported-evidence`
+
+These routes call the example server's evidence.ts. Actual payments use integrations/pay-sh/agentic.ts via npm run agentic in an interactive terminal. The pay.sh hosted Surfpool sandbox is separate from SDP devnet. The page does not need SDP readiness, launch the CLI or approve actual x402 charges.
+
+The browser uses `../shared/kit.js`, a verbatim copy of the example client. Credentials and signing remain server-side. No new routes are required.
 
 ## Make it yours
 
-Copy this folder together with the sibling `shared/` folder, preserving their relative locations. Adapt this app's HTML, CSS and track module to your use case; keep validation, policy, signing and idempotency on the server. `shared/kit.js` is generated from the example client, not edited by hand.
+Adapt the track HTML, CSS and `agentic.js`; put business policy, payment validation, signing and idempotency on your server using the existing kit.
 
-Provider status is not proof of on-chain success or payment attribution. Keep the original reference after an uncertain outcome. The local review feed is a rehearsal, not a terminal or payment controller. Actual charges require approval in the pay.sh CLI. All imported evidence is unverified.
+Approve or decline a proposed local rehearsal, then import separately observed sandbox evidence. Every entry remains Unverified.
+
+Provider status is distinct from on-chain success and payment attribution.
