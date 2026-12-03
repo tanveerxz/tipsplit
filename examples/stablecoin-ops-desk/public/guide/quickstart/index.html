@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Send your first test USDC payment with the Alfrd starter kit: preview, send and verify."
+    />
+    <title>QuickStart · Alfrd</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Home</a>
+        <div class="examples-menu guide-menu">
+          <button
+            class="examples-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="guide-panel"
+            aria-current="page"
+          >
+            <span>Guide</span><span class="menu-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="examples-panel" id="guide-panel" hidden>
+            <a href="/guide/"
+              ><strong>Hackathon guide</strong
+              ><small>The event, challenges, schedule and judging.</small></a
+            >
+            <a href="/guide/quickstart/" aria-current="page"
+              ><strong>QuickStart</strong
+              ><small>Preview, send and verify your first payment.</small></a
+            >
+          </div>
+        </div>
+        <a class="nav-link" href="/sdp/">SDP</a>
+        <div class="examples-menu">
+          <button
+            class="examples-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="examples-panel"
+          >
+            <span>Examples</span><span class="menu-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="examples-panel" id="examples-panel" hidden>
+            <a class="workspace-link" href="/examples/approval-workspace/"
+              ><strong>Approval workspace</strong
+              ><small>Configure, review and explicitly approve a payment.</small></a
+            >
+          </div>
+        </div>
+      </nav>
+    </header>
+    <main class="event-guide" id="top">
+      <section class="event-hero" aria-labelledby="qs-title">
+        <div>
+          <h1 id="qs-title">Send your first <em>payment.</em></h1>
+          <p class="event-lede">
+            One command previews a payment. The same command with <code>--execute</code> sends it.
+            Do this once to prove your wallet, key and funds work before you build anything on top.
+          </p>
+          <div class="event-actions">
+            <a href="#preview">Preview a payment</a><a href="#code">Read the code</a
+            ><a href="/sdp/">SDP setup first</a>
+          </div>
+        </div>
+        <dl class="event-facts">
+          <div>
+            <dt>Command</dt>
+            <dd>npm run quickstart</dd>
+          </div>
+          <div>
+            <dt>Limit</dt>
+            <dd>Up to 100 test USDC</dd>
+          </div>
+          <div>
+            <dt>Send flag</dt>
+            <dd>--execute</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="event-section" id="before">
+        <header>
+          <h2>You need a funded wallet.</h2>
+        </header>
+        <div class="event-copy">
+          <p>
+            Finish the <a href="/sdp/">SDP setup</a> first: an account, a wallet, a scoped API key
+            and test USDC. Then check it.
+          </p>
+          <pre><code>npm run setup -- check</code></pre>
+          <p>
+            Continue when the last line starts with <code>Next: Ready</code>. You also need the
+            address of a second devnet wallet to receive the payment. Create one in the dashboard;
+            it works with an empty balance.
+          </p>
+        </div>
+      </section>
+
+      <section class="event-section" id="preview">
+        <header>
+          <h2>Preview.</h2>
+        </header>
+        <div class="event-copy">
+          <p>
+            Replace <code>ADDRESS</code> with the recipient wallet address. Choose a reference such
+            as <code>demo-001</code>; it identifies this payment.
+          </p>
+          <pre><code>npm run quickstart -- demo-001 ADDRESS 0.10</code></pre>
+          <p>
+            This is a preview. It prints where the money would come from, the destination, the
+            amount, your available balance and the network (devnet).
+          </p>
+        </div>
+      </section>
+
+      <section class="event-section" id="send">
+        <header>
+          <h2>Send.</h2>
+        </header>
+        <div class="event-copy">
+          <p>Once the preview looks right, run it again with <code>--execute</code>.</p>
+          <pre><code>npm run quickstart -- demo-001 ADDRESS 0.10 --execute</code></pre>
+          <p>
+            It checks your balance, sends the payment and prints the result. If the payment has a
+            transaction signature, it also checks that signature on the chain.
+          </p>
+          <p class="build-note">
+            <strong>Retrying?</strong> Reuse the same reference. A replacement payment waits until
+            the outcome is known.
+          </p>
+        </div>
+      </section>
+
+      <section class="event-section" id="verify">
+        <header>
+          <h2>Verify.</h2>
+        </header>
+        <div class="event-copy">
+          <p>
+            Copy the returned signature into the inspect command, or open its explorer link. Add the
+            recipient and amount to check the credit too.
+          </p>
+          <pre><code>npm run inspect -- SIGNATURE
+npm run inspect -- SIGNATURE ADDRESS 0.10</code></pre>
+          <p>
+            A missing finalised result means the outcome is still unknown, so keep the reference and
+            check again. Provider status, on-chain success and attribution to the right payment are
+            different guarantees.
+          </p>
+        </div>
+      </section>
+
+      <section class="event-section" id="code">
+        <header>
+          <h2>It is a few lines.</h2>
+        </header>
+        <div class="event-copy">
+          <p>
+            This is the core of <code>tools/cli/quickstart.ts</code>, trimmed to the payment steps.
+            Your product can call the same reusable functions from <code>src/payments/</code>.
+          </p>
+          <div class="code-editor" data-code-editor></div>
+          <pre data-code-source><code>// Excerpt from tools/cli/quickstart.ts
+const c = client();
+const wallet = await selectedWallet(c);
+const available = await balance(c, wallet);
+
+// Preview: print the payment details.
+print({ from: wallet.address, destination, amount, available: formatUnits(available) });
+if (!approved(execute)) return;
+
+if (available &lt; units(amount)) throw new Error('Insufficient test USDC');
+
+// Send. The same reference never pays twice.
+const result = await sendPayment(c, wallet, { reference, destination, amount });
+print(result);
+
+// Check the signature on the chain.
+if (result.signature) print(await chainEvidence(result.signature, { destination, amount }));</code></pre>
+        </div>
+      </section>
+
+      <section class="event-section" id="next">
+        <header>
+          <h2>Now build on it.</h2>
+        </header>
+        <div class="event-copy">
+          <p>
+            Your first payment worked. Pick a challenge and decide who gets paid, why and on what
+            terms.
+          </p>
+          <div class="resource-list">
+            <a href="/guide/#challenges"
+              ><strong>Challenges</strong><span>Payouts, invoices, agentic ↗</span></a
+            ><a href="/examples/approval-workspace/"
+              ><strong>Approval workspace</strong><span>Review and approve in a browser ↗</span></a
+            ><a href="/guide/#submission"
+              ><strong>What to submit</strong><span>Submission requirements ↗</span></a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/nav.js"></script>
+    <script type="module" src="/guide/quickstart/editor.js"></script>
+  </body>
+</html>

@@ -1,11 +1,11 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="A localhost treasury desk for controlled test-USDC operations."
+      content="Configure, review, approve and track a test-USDC payment, one deliberate step at a time."
     />
     <title>Stablecoin Ops Desk · Alfrd</title>
     <link rel="icon" href="data:," />
@@ -14,7 +14,28 @@
   <body>
     <header class="site-header">
       <nav class="site-nav" aria-label="Primary navigation">
-        <a class="nav-link" href="/#guide">Guide</a>
+        <a class="nav-link" href="/">Home</a>
+        <div class="examples-menu guide-menu">
+          <button
+            class="examples-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="guide-panel"
+          >
+            <span>Guide</span><span class="menu-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="examples-panel" id="guide-panel" hidden>
+            <a href="/guide/"
+              ><strong>Hackathon guide</strong
+              ><small>The event, challenges, schedule and judging.</small></a
+            >
+            <a href="/guide/quickstart/"
+              ><strong>QuickStart</strong
+              ><small>Preview, send and verify your first payment.</small></a
+            >
+          </div>
+        </div>
+        <a class="nav-link" href="/sdp/">SDP</a>
         <div class="examples-menu">
           <button
             class="examples-trigger"
@@ -25,7 +46,7 @@
             <span>Examples</span><span class="menu-mark" aria-hidden="true">+</span>
           </button>
           <div class="examples-panel" id="examples-panel" hidden>
-            <a class="workspace-link" href="/examples/approval-workspace/"
+            <a class="workspace-link" href="/examples/approval-workspace/" aria-current="page"
               ><strong>Approval workspace</strong
               ><small>Configure, review and explicitly approve a payment.</small></a
             >

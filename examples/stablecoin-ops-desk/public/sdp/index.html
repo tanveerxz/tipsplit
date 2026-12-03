@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Set up a Solana Developer Platform devnet workspace, wallet and API key for the Alfrd hackathon."
+    />
+    <title>Set up SDP · Alfrd</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Home</a>
+        <div class="examples-menu guide-menu">
+          <button
+            class="examples-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="guide-panel"
+          >
+            <span>Guide</span><span class="menu-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="examples-panel" id="guide-panel" hidden>
+            <a href="/guide/"
+              ><strong>Hackathon guide</strong
+              ><small>The event, challenges, schedule and judging.</small></a
+            >
+            <a href="/guide/quickstart/"
+              ><strong>QuickStart</strong
+              ><small>Preview, send and verify your first payment.</small></a
+            >
+          </div>
+        </div>
+        <a class="nav-link" href="/sdp/" aria-current="page">SDP</a>
+        <div class="examples-menu">
+          <button
+            class="examples-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="examples-panel"
+          >
+            <span>Examples</span><span class="menu-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="examples-panel" id="examples-panel" hidden>
+            <a class="workspace-link" href="/examples/approval-workspace/"
+              ><strong>Approval workspace</strong
+              ><small>Configure, review and explicitly approve a payment.</small></a
+            >
+          </div>
+        </div>
+      </nav>
+    </header>
+    <main class="event-guide" id="top">
+      <section class="event-hero" aria-labelledby="sdp-title">
+        <div>
+          <h1 id="sdp-title">Set up your <em>payment rails.</em></h1>
+          <p class="event-lede">
+            The payouts and invoices challenges send test USDC through the Solana Developer Platform
+            (SDP). It holds your wallet, signs payments and tracks them. Setup takes about ten
+            minutes and uses test funds throughout. Complete it before the event.
+          </p>
+          <div class="event-actions">
+            <a href="#steps">Start setup</a
+            ><a href="https://platform-devnet.solana.com">Open the SDP dashboard</a
+            ><a href="/guide/#challenges">Back to the challenges</a>
+          </div>
+        </div>
+        <dl class="event-facts">
+          <div>
+            <dt>Time</dt>
+            <dd>About 10 minutes</dd>
+          </div>
+          <div>
+            <dt>You need</dt>
+            <dd>Node.js 22.18+</dd>
+          </div>
+          <div>
+            <dt>Cost</dt>
+            <dd>Free, devnet only</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="event-section" id="before">
+        <header>
+          <h2>Which challenge needs this?</h2>
+        </header>
+        <div class="event-copy">
+          <p>
+            Payouts and programmable invoices and subscriptions use SDP. Agentic payments use the
+            separate pay.sh sandbox wallet and need none of this. See challenge 03 in the
+            <a href="/guide/#challenges">guide</a>.
+          </p>
+          <p>
+            One person per team creates the workspace and shares the key privately with the team. By
+            the end you will have an SDP devnet account, a wallet, a scoped API key and test USDC.
+          </p>
+        </div>
+      </section>
+
+      <section class="event-section" id="steps">
+        <header>
+          <h2>Seven steps to a working wallet.</h2>
+        </header>
+        <div class="event-copy setup-steps">
+          <article>
+            <h3>Install the kit</h3>
+            <pre><code>git clone https://github.com/trilltino/alfrd-solana-kit.git
+cd alfrd-solana-kit
+npm ci
+npm test
+cp .env.example .env</code></pre>
+            <p>
+              Run the <code>cp</code> once; it replaces any existing <code>.env</code>. In Windows
+              <code>cmd</code>, use <code>copy</code>. The file is ignored by Git. Leave it empty
+              for now.
+            </p>
+          </article>
+          <article>
+            <h3>Create your SDP workspace</h3>
+            <p>
+              Open the <a href="https://platform-devnet.solana.com">devnet dashboard</a> and click
+              <strong>Create account</strong> with an email and password. Name your organisation
+              when asked. You get a <strong>Default Sandbox Project</strong> on devnet; use that
+              one.
+            </p>
+          </article>
+          <article>
+            <h3>Create a wallet</h3>
+            <p>
+              Open <strong>Wallets</strong> and click <strong>Create wallet</strong>. Choose
+              <strong>Privy</strong>, then <strong>SDP’s Privy account</strong>, which needs no
+              setup of your own. Give it a label such as <code>team-wallet</code>, create it and
+              copy the address.
+            </p>
+            <p>SDP pays the network fee, so the wallet holds test USDC only.</p>
+          </article>
+          <article>
+            <h3>Fund it with test USDC</h3>
+            <p>
+              At the <a href="https://faucet.circle.com/">Circle faucet</a>, choose
+              <strong>USDC</strong> on <strong>Solana Devnet</strong>, paste the wallet address and
+              request tokens. The faucet limits each address, so ask for a few USDC and spend
+              carefully. Ask the organisers if it refuses you.
+            </p>
+          </article>
+          <article>
+            <h3>Create a scoped API key</h3>
+            <p>
+              Do this after step 3, because the key has to name your wallet. Open
+              <strong>API keys</strong> and click <strong>Create new API key</strong>. Name it,
+              leave <strong>Allowed IP addresses</strong> empty and tick:
+            </p>
+            <table class="permission-table">
+              <thead>
+                <tr>
+                  <th scope="col">Permission</th>
+                  <th scope="col">Tick</th>
+                  <th scope="col">Needed for</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Wallets</td>
+                  <td>Read</td>
+                  <td>Wallet list and balances</td>
+                </tr>
+                <tr>
+                  <td>Transfers</td>
+                  <td>Execute</td>
+                  <td>First payment</td>
+                </tr>
+                <tr>
+                  <td>Transfer batches</td>
+                  <td>Execute</td>
+                  <td>Payouts</td>
+                </tr>
+                <tr>
+                  <td>Counterparties</td>
+                  <td>Manage and Execute</td>
+                  <td>Registering recipients</td>
+                </tr>
+                <tr>
+                  <td>Payment requests</td>
+                  <td>Manage</td>
+                  <td>Invoices</td>
+                </tr>
+                <tr>
+                  <td>Recurring payments</td>
+                  <td>Manage and Execute</td>
+                  <td>Subscriptions (outgoing)</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              Under <strong>Access</strong>, choose <strong>Selected wallets</strong> and select
+              your wallet. Click <strong>Create key</strong> and copy it straight away. It starts
+              with <code>sf_</code> and appears once, so copy it straight away. To replace a lost
+              key, delete it and create another.
+            </p>
+          </article>
+          <article>
+            <h3>Fill in .env</h3>
+            <pre><code>SDP_API_KEY=sf_paste_the_whole_key_here
+SDP_PROJECT_ID=your_project_id
+SDP_WALLET_ID=cwlt_your_wallet_id</code></pre>
+            <p>
+              The project ID is the part of the dashboard address after <code>/dashboard/</code>.
+              The wallet ID is the wallet’s <code>custodyId</code>, not its <code>providerId</code>.
+              Run the check below to see it.
+            </p>
+          </article>
+          <article>
+            <h3>Check it works</h3>
+            <pre><code>npm run setup -- check</code></pre>
+            <p>
+              It lists your wallets and test USDC balances, then names the next thing to fix. You
+              are ready when the last line starts with <code>Next: Ready</code>.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="event-section" id="first-payment">
+        <header>
+          <h2>Preview, then send.</h2>
+        </header>
+        <div class="event-copy">
+          <p>
+            For a recipient, create a second wallet in the dashboard (step 3 again). It needs no
+            funds. Substitute its address for <code>ADDRESS</code>.
+          </p>
+          <pre><code>npm run quickstart -- demo-001 ADDRESS 0.10
+npm run quickstart -- demo-001 ADDRESS 0.10 --execute</code></pre>
+          <p>
+            The first command previews the payment. Review it, then add
+            <code>--execute</code> to send. Reuse the same reference when retrying so a payment is
+            never duplicated.
+          </p>
+          <a class="workspace-callout" href="/guide/quickstart/"
+            ><span>Next page</span><strong>Send your first payment</strong
+            ><small>Open the QuickStart ↗</small></a
+          >
+          <a class="workspace-callout" href="/examples/approval-workspace/"
+            ><span>Interactive example</span><strong>Try the approval workspace</strong
+            ><small>Open the approval workspace ↗</small></a
+          >
+        </div>
+      </section>
+
+      <section class="event-section" id="safety">
+        <header>
+          <h2>Test funds, private keys.</h2>
+        </header>
+        <div class="event-copy">
+          <ul class="done-list">
+            <li>Work on devnet with test USDC.</li>
+            <li>Keep .env and the API key out of Git and out of AI assistants.</li>
+            <li>Keep keys on the server, out of prompts, logs and browser code.</li>
+            <li>Share the key within your team privately.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="event-section" id="troubleshooting">
+        <header>
+          <h2>Common messages.</h2>
+        </header>
+        <div class="event-copy">
+          <table class="permission-table">
+            <thead>
+              <tr>
+                <th scope="col">Message</th>
+                <th scope="col">What to do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>401</td>
+                <td>
+                  Check that the whole key is in .env and was created on the devnet dashboard.
+                </td>
+              </tr>
+              <tr>
+                <td>403 INSUFFICIENT_PERMISSIONS</td>
+                <td>Edit the key and tick the permission named below the error.</td>
+              </tr>
+              <tr>
+                <td>403 about wallet access</td>
+                <td>Edit the key and select the wallet under Access.</td>
+              </tr>
+              <tr>
+                <td>400 TRANSACTION_FAILED</td>
+                <td>Check the balance and dashboard record before using a new reference.</td>
+              </tr>
+              <tr>
+                <td>429</td>
+                <td>Wait, then retry with the same reference.</td>
+              </tr>
+              <tr>
+                <td>Anything else</td>
+                <td>Check the dashboard, then ask the organisers.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/nav.js"></script>
+  </body>
+</html>

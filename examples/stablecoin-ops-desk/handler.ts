@@ -1,4 +1,4 @@
-﻿import { randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { type IncomingMessage, type ServerResponse } from 'node:http';
 import { ApiError, type Client, type Fetch } from '../../src/payments/client.ts';
@@ -12,8 +12,8 @@ import { type Journal, type Operation } from './journal.ts';
 import { review } from './policy.ts';
 
 export interface WebDeps {
-  client: Client;
-  wallet: Wallet;
+  client?: Client;
+  wallet?: Wallet;
   journal: Journal;
   publicDir: URL;
   fetcher?: Fetch;
@@ -35,6 +35,10 @@ const MAX_PENDING = 50;
 const MAX_BODY = 4096;
 const PAGE_FILES = new Map<string, [file: string, type: string]>([
   ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/guide/', ['guide/index.html', 'text/html; charset=utf-8']],
+  ['/sdp/', ['sdp/index.html', 'text/html; charset=utf-8']],
+  ['/guide/quickstart/', ['guide/quickstart/index.html', 'text/html; charset=utf-8']],
+  ['/guide/quickstart/editor.js', ['guide/quickstart/editor.js', 'text/javascript; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/nav.js', ['nav.js', 'text/javascript; charset=utf-8']],
   [
@@ -134,7 +138,12 @@ function fail(res: ServerResponse, e: unknown): void {
 }
 
 export function createHandler(deps: WebDeps) {
-  const { client, wallet, journal } = deps;
+  const { journal } = deps;
+  const sdp = () => {
+    if (!deps.client || !deps.wallet)
+      throw new HttpError(503, 'Payments are not configured. Run "npm run setup -- check".');
+    return { client: deps.client, wallet: deps.wallet };
+  };
   const now = deps.now ?? Date.now;
   const newToken = deps.newToken ?? (() => randomBytes(24).toString('hex'));
   const approvals = new Map<string, Approval>();
@@ -179,12 +188,14 @@ export function createHandler(deps: WebDeps) {
     return existing;
   }
   async function reviewed(input: SendInput) {
+    const { client, wallet } = sdp();
     const available = formatUnits(await balance(client, wallet));
     const verdict = await review({ ...input, from: wallet.address, available });
     return { available, verdict };
   }
 
   async function state() {
+    const { client, wallet } = sdp();
     const [available, operations] = await Promise.all([balance(client, wallet), journal.list(15)]);
     return {
       network: 'devnet',
@@ -198,7 +209,7 @@ export function createHandler(deps: WebDeps) {
     const { available, verdict } = await reviewed(input);
     const summary = {
       ...input,
-      from: wallet.address,
+      from: sdp().wallet.address,
       available,
       ok: verdict.ok,
       notes: verdict.notes,
@@ -232,6 +243,7 @@ export function createHandler(deps: WebDeps) {
     };
     await journal.write(base);
     try {
+      const { client, wallet } = sdp();
       const transfer = await sendPayment(client, wallet, input);
       const accepted = await journal.write({
         ...base,
@@ -259,7 +271,7 @@ export function createHandler(deps: WebDeps) {
     if (!operation) throw new HttpError(404, 'No such payment');
     if (operation.status !== 'accepted' || !operation.transfer)
       return { operation: view(operation), evidence: null };
-    const transfer = await getTransfer(client, operation.transfer.id);
+    const transfer = await getTransfer(sdp().client, operation.transfer.id);
     const updated = await journal.write({ ...operation, transfer, updatedAt: stamp() });
     const evidence = transfer.signature
       ? await chainEvidence(
@@ -285,6 +297,7 @@ export function createHandler(deps: WebDeps) {
       res.end(bytes);
       return;
     }
+    if (path.startsWith('/api/')) sdp();
     if (req.method === 'GET' && path === '/api/state') return json(res, 200, await state());
     const operationPath = /^\/api\/operations\/([A-Za-z0-9_-]{1,128})$/.exec(path);
     if (req.method === 'GET' && operationPath)

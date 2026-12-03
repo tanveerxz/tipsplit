@@ -2,3 +2,5 @@ package-lock.json
 .env
 *.local.json
 runs
+
+examples/stablecoin-ops-desk/public/guide/quickstart/editor.js

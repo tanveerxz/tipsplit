@@ -70,7 +70,10 @@ interface Reply {
   text: string;
   json: () => any;
 }
-async function harness(overrides: Partial<WebDeps> = {}, usdc?: string) {
+async function harness(
+  overrides: { [K in keyof WebDeps]?: WebDeps[K] | undefined } = {},
+  usdc?: string,
+) {
   const dir = await mkdtemp(join(tmpdir(), 'alfrd-web-'));
   const sdp = fakeSdp(usdc);
   let tokens = 0;
@@ -81,7 +84,7 @@ async function harness(overrides: Partial<WebDeps> = {}, usdc?: string) {
     publicDir: new URL('../examples/stablecoin-ops-desk/public/', import.meta.url),
     newToken: () => `token-${++tokens}`,
     fetcher: async () => new Response(JSON.stringify({ id: 1, result: null })),
-    ...overrides,
+    ...(overrides as Partial<WebDeps>),
   });
   const server: Server = createServer((req, res) => void handler(req, res));
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -165,6 +168,122 @@ test('only the allowlisted application assets are served, under a strict policy'
   }
 });
 
+test('the standalone guide is allowlisted, linked and complete', async () => {
+  const web = await harness();
+  try {
+    const guide = await web.call('GET', '/guide/');
+    assert.equal(guide.status, 200);
+    assert.match(String(guide.headers['content-type']), /^text\/html/);
+    assert.match(String(guide.headers['content-security-policy']), /default-src 'none'/);
+    assert.match((await web.call('GET', '/')).text, /href="\/guide\/"/);
+    assert.match((await web.call('GET', '/examples/approval-workspace/')).text, /href="\/guide\/"/);
+    for (const heading of [
+      'Distribute money.',
+      'Make payments programmable.',
+      'Give software the ability to pay.',
+    ])
+      assert.match(guide.text, new RegExp(heading.replace('.', '\\.')));
+    for (const criterion of [
+      'Real-world importance',
+      'Quality of prototype',
+      'Originality',
+      'Technical and research depth',
+      'Commercial or deployment potential',
+    ])
+      assert.match(guide.text, new RegExp(criterion));
+    for (const amount of ['$1,000', '$500', '$300', '$200']) assert.ok(guide.text.includes(amount));
+    assert.doesNotMatch(guide.text, /Challenge 04|04[^<]*Reconciliation/i);
+    assert.equal((await web.call('GET', '/guide/index.html')).status, 404);
+  } finally {
+    await web.close();
+  }
+});
+test('guide navigation resolves, marks the current page and uses no inline code', async () => {
+  const web = await harness();
+  try {
+    const guide = await web.call('GET', '/guide/');
+    assert.match(guide.text, /href="\/guide\/"[^>]*aria-current="page"/);
+    assert.doesNotMatch(guide.text, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
+    const nav = guide.text.slice(guide.text.indexOf('<nav'), guide.text.indexOf('</nav>'));
+    const hrefs = [...nav.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1] ?? '');
+    assert.deepEqual(hrefs, [
+      '/',
+      '/guide/',
+      '/guide/quickstart/',
+      '/sdp/',
+      '/examples/approval-workspace/',
+    ]);
+    assert.ok(guide.text.includes('aria-controls="guide-panel"'));
+    for (const href of hrefs) assert.equal((await web.call('GET', href)).status, 200);
+    for (const src of ['/styles.css', '/nav.js'])
+      assert.equal((await web.call('GET', src)).status, 200);
+    assert.equal((await web.call('GET', '/guide')).status, 404);
+    assert.equal((await web.call('POST', '/guide/')).status, 403);
+    assert.equal((await web.call('GET', '/.env')).status, 404);
+    assert.equal((await web.call('GET', '/api/guide')).status, 404);
+  } finally {
+    await web.close();
+  }
+});
+
+test('the SDP setup page is allowlisted, current and read-only', async () => {
+  const web = await harness();
+  try {
+    const page = await web.call('GET', '/sdp/');
+    assert.equal(page.status, 200);
+    assert.match(String(page.headers['content-type']), /^text\/html/);
+    assert.match(String(page.headers['content-security-policy']), /default-src 'none'/);
+    assert.match(page.text, /href="\/sdp\/"[^>]*aria-current="page"/);
+    assert.doesNotMatch(page.text, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
+    assert.ok(page.text.includes('npm run setup -- check'));
+    assert.doesNotMatch(page.text, /sf_(?!paste)[A-Za-z0-9]{20,}/);
+    for (const href of ['/', '/guide/', '/examples/approval-workspace/']) {
+      const reply = await web.call('GET', href);
+      assert.match(reply.text, /href="\/sdp\/"/);
+    }
+    assert.equal((await web.call('GET', '/sdp')).status, 404);
+    assert.equal((await web.call('GET', '/sdp/index.html')).status, 404);
+  } finally {
+    await web.close();
+  }
+});
+test('the QuickStart page and its editor bundle are allowlisted and read-only', async () => {
+  const web = await harness();
+  try {
+    const page = await web.call('GET', '/guide/quickstart/');
+    assert.equal(page.status, 200);
+    assert.match(page.text, /href="\/guide\/quickstart\/"[^>]*aria-current="page"/);
+    assert.doesNotMatch(page.text, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
+    const script = await web.call('GET', '/guide/quickstart/editor.js');
+    assert.equal(script.status, 200);
+    assert.match(String(script.headers['content-type']), /^text\/javascript/);
+    assert.match(String(script.headers['content-security-policy']), /script-src 'self'/);
+    assert.match((await web.call('GET', '/guide/')).text, /href="\/guide\/quickstart\/"/);
+    for (const old of ['/quickstart/', '/quickstart/editor.js', '/guide/quickstart'])
+      assert.equal((await web.call('GET', old)).status, 404);
+    assert.equal((await web.call('GET', '/guide/quickstart/index.html')).status, 404);
+    assert.equal((await web.call('GET', '/editor-src/quickstart-editor.js')).status, 404);
+  } finally {
+    await web.close();
+  }
+});
+test('without SDP configuration the pages load and every payment API is unavailable', async () => {
+  const web = await harness({ client: undefined, wallet: undefined });
+  try {
+    for (const page of ['/', '/guide/', '/examples/approval-workspace/'])
+      assert.equal((await web.call('GET', page)).status, 200);
+    assert.equal((await web.call('GET', '/api/state')).status, 503);
+    assert.equal((await web.call('GET', '/api/operations/demo-001')).status, 503);
+    assert.equal((await web.post('/api/send/preview', send)).status, 503);
+    assert.equal((await web.post('/api/send/execute', { token: 'made-up' })).status, 503);
+    assert.equal(
+      (await web.call('GET', '/api/state', { headers: { Host: 'evil.example' } })).status,
+      403,
+    );
+  } finally {
+    await web.close();
+  }
+});
 test('other hosts, origins and content types are refused', async () => {
   const web = await harness();
   try {

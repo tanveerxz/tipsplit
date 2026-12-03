@@ -39,15 +39,11 @@ header {
   justify-content: space-between;
 }
 .brand {
-  font: 800 0.72rem var(--mono);
-  letter-spacing: 0.08em;
+  font: 500 0.72rem var(--mono);
   text-decoration: none;
 }
-.brand span {
-  color: var(--blue);
-}
 .badge {
-  font: 700 0.65rem var(--mono);
+  font: 500 0.65rem var(--mono);
 }
 .badge i {
   display: inline-block;
@@ -65,9 +61,7 @@ header {
 }
 .eyebrow,
 .label {
-  font: 700 0.66rem var(--mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 500 0.66rem var(--mono);
 }
 .intro .eyebrow {
   grid-column: 1/-1;
@@ -156,7 +150,6 @@ header {
   padding: 10px 5px;
   border-top: 1px solid #aaa;
   font: 0.62rem var(--mono);
-  text-transform: uppercase;
 }
 .panel li.current {
   background: var(--lime);
@@ -280,4 +273,7 @@ footer p {
       color 0.18s,
       background 0.18s;
   }
+}
+em {
+  font-style: normal;
 }

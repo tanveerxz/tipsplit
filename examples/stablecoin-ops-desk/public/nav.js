@@ -1,30 +1,38 @@
-﻿const examplesMenu = document.querySelector('.examples-menu');
-const examplesTrigger = document.querySelector('.examples-trigger');
-const examplesPanel = document.querySelector('.examples-panel');
+const menus = [...document.querySelectorAll('.examples-menu')].map((menu) => ({
+  menu,
+  trigger: menu.querySelector('.examples-trigger'),
+  panel: menu.querySelector('.examples-panel'),
+}));
 
-function setExamplesOpen(open, returnFocus = false) {
-  examplesTrigger.setAttribute('aria-expanded', String(open));
-  examplesPanel.hidden = !open;
-  if (!open && returnFocus) examplesTrigger.focus();
+function setOpen({ trigger, panel }, open, returnFocus = false) {
+  trigger.setAttribute('aria-expanded', String(open));
+  panel.hidden = !open;
+  if (!open && returnFocus) trigger.focus();
 }
 
-examplesTrigger.addEventListener('click', () => {
-  setExamplesOpen(examplesTrigger.getAttribute('aria-expanded') !== 'true');
-});
-examplesMenu.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !examplesPanel.hidden) {
-    event.preventDefault();
-    setExamplesOpen(false, true);
-  }
-  if (event.key === 'ArrowDown' && document.activeElement === examplesTrigger) {
-    event.preventDefault();
-    setExamplesOpen(true);
-    examplesPanel.querySelector('a').focus();
-  }
-});
-examplesPanel.addEventListener('click', (event) => {
-  if (event.target.closest('a')) setExamplesOpen(false);
-});
+for (const item of menus) {
+  const { menu, trigger, panel } = item;
+  trigger.addEventListener('click', () => {
+    const open = trigger.getAttribute('aria-expanded') !== 'true';
+    for (const other of menus) if (other !== item) setOpen(other, false);
+    setOpen(item, open);
+  });
+  menu.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      event.preventDefault();
+      setOpen(item, false, true);
+    }
+    if (event.key === 'ArrowDown' && document.activeElement === trigger) {
+      event.preventDefault();
+      for (const other of menus) if (other !== item) setOpen(other, false);
+      setOpen(item, true);
+      panel.querySelector('a').focus();
+    }
+  });
+  panel.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setOpen(item, false);
+  });
+}
 document.addEventListener('click', (event) => {
-  if (!examplesMenu.contains(event.target)) setExamplesOpen(false);
+  for (const item of menus) if (!item.menu.contains(event.target)) setOpen(item, false);
 });

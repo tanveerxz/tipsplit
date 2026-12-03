@@ -1,11 +1,11 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="A localhost treasury desk for controlled test-USDC operations."
+      content="The Alfrd starter kit for stablecoin payments on Solana: payouts, invoices and approved test-USDC payments."
     />
     <title>Stablecoin Ops Desk · Alfrd</title>
     <link rel="icon" href="data:," />
@@ -14,7 +14,28 @@
   <body>
     <header class="site-header">
       <nav class="site-nav" aria-label="Primary navigation">
-        <a class="nav-link" href="#guide">Guide</a>
+        <a class="nav-link" href="/" aria-current="page">Home</a>
+        <div class="examples-menu guide-menu">
+          <button
+            class="examples-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="guide-panel"
+          >
+            <span>Guide</span><span class="menu-mark" aria-hidden="true">+</span>
+          </button>
+          <div class="examples-panel" id="guide-panel" hidden>
+            <a href="/guide/"
+              ><strong>Hackathon guide</strong
+              ><small>The event, challenges, schedule and judging.</small></a
+            >
+            <a href="/guide/quickstart/"
+              ><strong>QuickStart</strong
+              ><small>Preview, send and verify your first payment.</small></a
+            >
+          </div>
+        </div>
+        <a class="nav-link" href="/sdp/">SDP</a>
         <div class="examples-menu">
           <button
             class="examples-trigger"
@@ -38,8 +59,8 @@
         <div class="hero-copy">
           <h1 id="hero-heading">Move value.<br /><em>Keep control.</em></h1>
           <p class="lede">
-            A localhost treasury desk for reviewing, approving and tracking test-USDC operations—one
-            deliberate step at a time.
+            The Alfrd starter kit for stablecoin payments on Solana. Send test USDC, run payouts and
+            invoices, and approve every payment before it moves.
           </p>
         </div>
         <figure class="hero-art">
@@ -50,58 +71,16 @@
         </figure>
       </section>
 
-      <section class="guide" id="guide" aria-labelledby="guide-heading">
+      <section class="guide" aria-labelledby="guide-heading">
         <div class="guide-intro">
-          <p class="guide-kicker">Choose your route</p>
-          <h2 id="guide-heading">Start with the money movement.</h2>
+          <h2 id="guide-heading">Payouts, invoices and agentic payments.</h2>
           <p>
-            Pick the direction that matches who initiates the payment, then reuse the kit’s payment
-            and Solana building blocks around it.
+            The participant guide covers the challenges, setup, schedule, submission and judging.
           </p>
-        </div>
-        <ol class="guide-list">
-          <li>
-            <a href="#payouts"><strong>Payouts</strong><span>You send to many</span></a>
-            <p>Best for payroll, rewards and treasury disbursements.</p>
-          </li>
-          <li>
-            <a href="#invoices"><strong>Invoices</strong><span>Your payer sends</span></a>
-            <p>Best when a private request should define what is owed.</p>
-          </li>
-          <li>
-            <a href="#agentic-payments"><strong>Agentic</strong><span>Software requests</span></a>
-            <p>Best for operator-approved services inside the pay.sh sandbox.</p>
-          </li>
-        </ol>
-      </section>
-      <section class="directions" aria-labelledby="directions-heading">
-        <div class="section-intro">
-          <h2 id="directions-heading">Three ways forward</h2>
-        </div>
-        <div class="direction-list">
-          <article id="payouts">
-            <span class="direction-no">01</span>
-            <div>
-              <h3>Run payouts</h3>
-              <p>Distribute test USDC to registered recipients.</p>
-            </div>
-          </article>
-          <article id="invoices">
-            <span class="direction-no">02</span>
-            <div>
-              <h3>Programmable invoices</h3>
-              <p>
-                Create private payment requests and inspect provider and chain evidence separately.
-              </p>
-            </div>
-          </article>
-          <article id="agentic-payments">
-            <span class="direction-no">03</span>
-            <div>
-              <h3>Agentic payments</h3>
-              <p>Explore pay.sh and x402 inside its separate, funded interactive sandbox.</p>
-            </div>
-          </article>
+          <a class="workspace-callout" href="/guide/"
+            ><span>Participant guide</span><strong>Read the hackathon guide</strong
+            ><small>Open the guide ↗</small></a
+          >
         </div>
       </section>
     </main>

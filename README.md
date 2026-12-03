@@ -135,6 +135,20 @@ The launcher deliberately inherits the terminal instead of piping pay's output i
 
 **Subscriptions:** copy `tools/cli/subscription.example.json` to `subscription.local.json` and fill in the registered recipient. `npm run subscription -- create subscription.local.json --execute` stores a schedule; it does not pay. Use `npm run subscription -- status ID` to review terms and its `updatedAt` value. Activate with `npm run subscription -- activate ID UPDATED_AT activation-001 --execute`. The first collection is due on activation by default; check whether it has already been collected before trying a manual collection. `npm run subscription -- collect ID UPDATED_AT collection-001 --execute` requests a due collection only. Cancel with `npm run subscription -- cancel ID cancellation-001 --execute`; cancellation also works before activation. `status` shows `pausedReason` for a paused schedule and `tokenApproval` for a canceled one; check that the approval ends up `revoked`, or `kept` only because another schedule still uses it. These are outgoing schedules from a managed wallet, not arbitrary charges against external wallets.
 
+## Website destinations
+
+Run **npm run web**, then open:
+
+- **Homepage:** http://localhost:8787/ — an introduction to the starter.
+- **Hackathon Guide:** http://localhost:8787/guide/ — the participant event brief, challenges, schedule, judging and resources.
+- **SDP setup:** http://localhost:8787/sdp/ — step-by-step Solana Developer Platform setup for the payouts and invoices challenges.
+- **QuickStart:** http://localhost:8787/guide/quickstart/ — preview, send and verify your first test-USDC payment, with a read-only CodeMirror 6 view of the command's code.
+- **Approval Workspace:** http://localhost:8787/examples/approval-workspace/ — the existing review-and-approval demonstration.
+
+Without SDP configuration, `npm run web` still serves the pages; every `/api/` route returns 503 until `npm run setup -- check` passes. The editor on the QuickStart page is a vendored bundle of CodeMirror 6, served from this origin to fit the Content Security Policy. Rebuild it after changing `examples/stablecoin-ops-desk/editor-src/quickstart-editor.js` with `npx esbuild@0.25.0 examples/stablecoin-ops-desk/editor-src/quickstart-editor.js --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=examples/stablecoin-ops-desk/public/guide/quickstart/editor.js`.
+
+The Guide introduces the hackathon. This README remains the technical setup and implementation reference.
+
 ## Stablecoin Ops Desk example
 
 `npm run web` starts the **Stablecoin Ops Desk** at http://localhost:8787 (set `WEB_PORT` to change it). It shows your wallet and walks a payment through check, approval and confirmation. The server listens on your own computer only, keeps the API key out of the browser and sends nothing until you press **Approve and send**. Each payment is recorded in the ignored `runs` folder first, so a restart repeats the same payment and never creates a new one.
