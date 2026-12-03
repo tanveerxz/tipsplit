@@ -76,10 +76,20 @@ export function workflow({ slip, say, live, scope, render, onLock = () => {} }) 
         reference: p.reference,
         ...(p.kind === 'action' ? { action: p.action, version: p.updatedAt, nextDueAt: p.nextDueAt } : {}),
       };
+      if (p.repeat) {
+        showSlip(slip, {
+          title: 'Original operation already exists',
+          rows: describe(p),
+          notes: [...(p.notes || []), 'Do not approve this operation again. Check its original reference.'],
+        });
+        slip.append(el('button', {
+          type: 'button', onclick: () => check(original.kind, original.reference),
+        }, 'Check original operation'));
+        return;
+      }
       showSlip(slip, {
         rows: describe(p),
         notes: p.notes,
-        repeat: p.repeat,
         token,
         approveLabel: label,
         onApprove: async (approved) => {

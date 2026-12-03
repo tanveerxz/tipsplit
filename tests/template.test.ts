@@ -9,6 +9,8 @@ import { createHandler } from '../examples/stablecoin-ops-desk/handler.ts';
 import { createEvidenceStore } from '../examples/stablecoin-ops-desk/evidence.ts';
 import { createIntentStore } from '../examples/stablecoin-ops-desk/intents.ts';
 // @ts-expect-error The template is plain browser JavaScript.
+import { decimalAmount, decimalUnits } from '../templates/shared/workflow.js';
+// @ts-expect-error The template is plain browser JavaScript.
 import { createDemoServer } from '../templates/shared/demo-server.js';
 import { a, fake, owner } from './fake-sdp.ts';
 
@@ -290,9 +292,21 @@ test('every route the template calls exists on the real server', async () => {
       /['`](\/api\/[^'`$]*)/g,
     ))
       paths.add(path ?? '');
-  assert.ok(paths.size >= 7, [...paths].join());
   paths.delete('/api/');
   for (const kind of ['payouts', 'invoices', 'subscriptions']) paths.add('/api/' + kind + '/');
+  assert.deepEqual([...paths].sort(), [
+    '/api/evidence/import',
+    '/api/imported-evidence',
+    '/api/invoices/',
+    '/api/invoices/preview',
+    '/api/ops/execute',
+    '/api/payouts/',
+    '/api/payouts/preview',
+    '/api/readiness',
+    '/api/subscription-actions/preview',
+    '/api/subscriptions/',
+    '/api/subscriptions/preview',
+  ].sort());
   await withRealApi(async (real) => {
     for (const path of paths) {
       const reply = path.endsWith('/')
@@ -347,5 +361,14 @@ test('the example server serves three standalone templates', async () => {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
     await rm(temp, { recursive: true, force: true });
+  }
+});
+
+
+test('payout totals preserve all six decimal places without floating point', () => {
+  assert.equal(decimalAmount(decimalUnits('0.10') + decimalUnits('0.20')), '0.300000');
+  assert.equal(decimalAmount(decimalUnits('0.000001')), '0.000001');
+  for (const input of [0.1, '1e-6', '0.0000001', '-1', '']) {
+    assert.equal(decimalUnits(input), null);
   }
 });

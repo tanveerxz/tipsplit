@@ -65,6 +65,7 @@ export function mount(root, { say, slip, live, ready }) {
     for (const control of timeline.querySelectorAll('[data-action]')) control.disabled = locked || !ready;
   } });
   async function reviewAction(reference, action) {
+    if (!ready) return;
     clearLink();
     await flow.preview('/api/subscription-actions/preview', { reference, action },
       (p) => [['Schedule', p.reference], ['Action', p.action], ['Provider status', p.status],
@@ -73,6 +74,7 @@ export function mount(root, { say, slip, live, ready }) {
   }
   const create = (form, path, body, describe) => form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!ready) return;
     clearLink();
     await flow.preview(path, body(), describe, 'Approve and create');
   });

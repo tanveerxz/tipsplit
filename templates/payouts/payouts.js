@@ -15,6 +15,7 @@ export function mount(root, { say, slip, live, ready }) {
   const add = el('button', { type: 'button' }, 'Add recipient');
   const review = el('button', { type: 'submit', class: 'primary' }, 'Review payout');
   const trackRef = el('input', { autocomplete: 'off' });
+  let rowCounter = 0;
   const form = el('form', { class: 'card stack', novalidate: '' },
     el('label', {}, 'Run reference', reference),
     el('div', { class: 'summary' }, el('span', {}, 'Batch total · test USDC'), total),
@@ -32,12 +33,12 @@ export function mount(root, { say, slip, live, ready }) {
     add.disabled = flow.locked() || rows.children.length >= 10;
     for (const row of rows.children) row.querySelector('button').disabled = flow.locked() || rows.children.length <= 1;
   }
-  function row(index) {
-    const n = index + 1;
+  function row() {
+    const n = ++rowCounter;
     const input = (label, value, props = {}) => el('input', { 'aria-label': label + ' ' + n, value, autocomplete: 'off', ...props });
     const tr = el('tr', {},
-      el('td', {}, input('Recipient reference', ['ana', 'ben', 'cy'][index] || 'recipient-' + n)),
-      el('td', {}, input('Recipient address', live ? '' : DEMO_DESTINATIONS[index] || '')),
+      el('td', {}, input('Recipient reference', ['ana', 'ben', 'cy'][n - 1] || 'recipient-' + n)),
+      el('td', {}, input('Recipient address', live ? '' : DEMO_DESTINATIONS[n - 1] || '')),
       el('td', {}, input('Amount', '0.10', { inputmode: 'decimal' })),
       el('td', {}, el('button', { type: 'button', 'aria-label': 'Remove recipient ' + n,
         onclick: () => { if (!flow.locked() && rows.children.length > 1) { tr.remove(); flow.invalidate(); update(); } } }, 'Remove')));
@@ -64,12 +65,13 @@ export function mount(root, { say, slip, live, ready }) {
     review.disabled = locked || !ready;
     update();
   } });
-  for (let i = 0; i < 3; i++) row(i);
-  add.addEventListener('click', () => { if (rows.children.length < 10 && !flow.locked()) { row(rows.children.length); flow.invalidate(); update(); } });
+  for (let i = 0; i < 3; i++) row();
+  add.addEventListener('click', () => { if (rows.children.length < 10 && !flow.locked()) { row(); flow.invalidate(); update(); } });
   form.addEventListener('input', () => { flow.invalidate(); update(); });
   trackRef.addEventListener('input', flow.invalidate);
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (!ready) return;
     await flow.preview('/api/payouts/preview', { reference: reference.value.trim(), recipients: readRows() },
       (p) => [['Run', p.reference], ['Source', p.from], ...p.recipients.map((r) => [r.reference, r.destination + ' · ' + money(r.amount) + ' USDC']),
         ['Total', money(p.total) + ' USDC'], ['Wallet holds', money(p.available) + ' USDC']], 'Approve batch');
