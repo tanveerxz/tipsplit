@@ -1,0 +1,87 @@
+import { api, copyButton, el, hideSlip, showSlip } from '../shared/kit.js';
+import { decimalUnits } from '../shared/workflow.js';
+
+// Local supervision rehearsal only. Actual approval belongs to the terminal CLI.
+export function mount(root, { say, slip }) {
+  const field = (name, label, props = {}) =>
+    el('label', {}, label, el('input', { name, autocomplete: 'off', ...props }));
+  const feed = el('ol', { class: 'feed', 'aria-live': 'polite' });
+  const proposed = el('form', { class: 'stack', novalidate: '' },
+    field('description', 'Proposed action', { value: 'Request a weather forecast' }),
+    field('amount', 'Proposed sandbox USDC charge', { value: '0.01', inputmode: 'decimal' }),
+    el('button', { class: 'primary', type: 'submit' }, 'Add proposed action'));
+  const recorded = el('div', { class: 'result', 'aria-live': 'polite' });
+  const form = el('form', { class: 'stack', novalidate: '' },
+    field('description', 'What did the agent buy?'),
+    field('amount', 'Sandbox USDC spent', { value: '0.01', inputmode: 'decimal' }),
+    field('signature', 'Signature (optional)'),
+    el('button', { class: 'primary', type: 'submit' }, 'Review evidence'));
+  let generation = 0;
+  let importing = false;
+  const invalidate = () => { generation++; hideSlip(slip); };
+  const val = (f, name) => f.elements.namedItem(name).value.trim();
+  const validAmount = (value) => { const n = decimalUnits(value); return n !== null && n > 0n; };
+  proposed.addEventListener('submit', (event) => {
+    event.preventDefault();
+    invalidate();
+    const description = val(proposed, 'description');
+    const amount = val(proposed, 'amount');
+    if (!description || !validAmount(amount)) return say('error', 'Enter an action and a positive decimal amount.');
+    const state = el('span', { class: 'status' }, 'Awaiting explicit approval');
+    const item = el('li', {}, state, el('h3', {}, description), el('p', {}, amount + ' sandbox USDC'));
+    const controls = el('div', { class: 'actions' });
+    function decide(approved) {
+      state.textContent = approved ? 'Reviewed locally · not executed' : 'Declined · not executed';
+      controls.remove();
+    }
+    controls.append(el('button', { type: 'button', class: 'primary', onclick: () => decide(true) }, 'Approve rehearsal'),
+      el('button', { type: 'button', onclick: () => decide(false) }, 'Decline'));
+    item.append(controls);
+    feed.prepend(item);
+    say('ok', 'Action added for local review only. No process started and no charge made.');
+  });
+  async function list() {
+    const { imported } = await api('/api/imported-evidence');
+    recorded.replaceChildren(el('h3', {}, 'Imported evidence'),
+      ...imported.map((e) => el('div', { class: 'card' }, el('span', { class: 'status', 'data-progress': 'unknown' }, 'Unverified'),
+        el('p', {}, e.description), el('p', {}, e.amount + ' sandbox USDC'),
+        el('p', { class: 'mono' }, e.signature || 'No signature'),
+        el('p', { class: 'aside' }, 'Provider status, on-chain success and payment attribution are not established.'))),
+      ...(imported.length ? [] : [el('p', { class: 'aside' }, 'Nothing recorded.')]));
+  }
+  for (const f of [proposed, form]) f.addEventListener('input', invalidate);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (importing) return;
+    invalidate();
+    const body = { description: val(form, 'description'), amount: val(form, 'amount'), signature: val(form, 'signature'), observedAt: new Date().toISOString() };
+    if (!body.description || !validAmount(body.amount)) return say('error', 'Enter a description and a positive decimal amount.');
+    const ticket = generation;
+    const approve = el('button', { class: 'primary', type: 'button' }, 'Approve evidence import');
+    showSlip(slip, { title: 'Review unverified evidence', rows: [['Description', body.description], ['Amount', body.amount + ' sandbox USDC'], ['Signature', body.signature || 'None'], ['Observed at', body.observedAt]], notes: ['This is not payment approval or verification.'] });
+    slip.append(approve);
+    approve.addEventListener('click', async () => {
+      if (ticket !== generation || importing) return;
+      invalidate();
+      importing = true;
+      try {
+        await api('/api/evidence/import', body);
+        say('ok', 'Recorded as unverified sandbox evidence.');
+        await list();
+      } catch (e) {
+        say('error', 'Import outcome may be unknown. Check the existing evidence list before importing again.');
+        await list().catch(() => {});
+      } finally { importing = false; }
+    });
+  });
+  const command = 'npm run agentic';
+  root.replaceChildren(el('div', { class: 'supervision' },
+    el('section', { class: 'card' }, el('h2', {}, 'Action review feed'),
+      el('p', { class: 'aside' }, 'Local rehearsal only. Each proposed charge waits for your decision. No payment or agent process is started here.'), proposed, feed),
+    el('div', {}, el('section', { class: 'card' }, el('h2', {}, 'Terminal session'),
+      el('p', {}, 'Use the official pay.sh CLI in its separate funded sandbox. Approve every real sandbox charge interactively in the terminal.'),
+      el('pre', { class: 'command' }, el('code', {}, command)), copyButton(() => command, 'Copy command')),
+      el('section', { class: 'card' }, el('h2', {}, 'Evidence import'), form,
+        el('button', { type: 'button', onclick: () => list().catch((e) => say('error', e.message, e)) }, 'Refresh evidence'), recorded))));
+  list().catch((e) => say('error', e.message, e));
+}

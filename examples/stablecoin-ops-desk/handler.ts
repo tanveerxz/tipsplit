@@ -25,16 +25,15 @@ export interface WebDeps {
 const APPROVAL_MS = 5 * 60_000;
 const MAX_BODY = 8192;
 // The copyable template is served here so its live mode is same-origin with the API.
-const TEMPLATE_DIR = '../../../templates/stablecoin-frontend/';
+const TEMPLATE_DIR = '../../../templates/';
 const TEMPLATE_FILES = [
-  'index.html',
-  'app.js',
-  'kit.js',
-  'demo-server.js',
-  'styles.css',
-  'tracks/payouts.js',
-  'tracks/invoices.js',
-  'tracks/agentic.js',
+  ...['payouts', 'invoices', 'agentic'].flatMap((track) =>
+    ['index.html', 'app.js', 'styles.css', track + '.js'].map((file) => track + '/' + file),
+  ),
+  'shared/kit.js',
+  'shared/demo-server.js',
+  'shared/workflow.js',
+  'shared/base.css',
 ];
 const PAGE_FILES = new Map<string, [file: string, type: string]>([
   ['/', ['index.html', 'text/html; charset=utf-8']],
@@ -59,7 +58,7 @@ const PAGE_FILES = new Map<string, [file: string, type: string]>([
   ...TEMPLATE_FILES.map(
     (file) =>
       [
-        file === 'index.html' ? '/template/' : `/template/${file}`,
+        file.endsWith('/index.html') ? `/template/${file.slice(0, -'index.html'.length)}` : `/template/${file}`,
         [
           `${TEMPLATE_DIR}${file}`,
           file.endsWith('.html')

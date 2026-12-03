@@ -166,7 +166,7 @@ const OUTPUT = new URL(
 );
 // The copyable template cannot import from the example, so its helper file is a verbatim copy.
 export const KIT_SOURCE = new URL('../examples/stablecoin-ops-desk/public/lib.js', import.meta.url);
-export const KIT_COPY = new URL('../templates/stablecoin-frontend/kit.js', import.meta.url);
+export const KIT_COPY = new URL('../templates/shared/kit.js', import.meta.url);
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   await mkdir(dirname(fileURLToPath(OUTPUT)), { recursive: true });

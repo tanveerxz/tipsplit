@@ -1,0 +1,9 @@
+:root { --accent: #8a4d24; }
+main { max-width: 66rem; }
+.supervision { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { border-left: 2px solid var(--line); padding: 0 0 1.3rem 1rem; }
+.feed li:last-child { border-left-color: transparent; }
+.feed .status { margin-bottom: .5rem; }
+.command { background: var(--ink); color: white; padding: 1rem; }
+@media (max-width: 45rem) { .supervision { grid-template-columns: 1fr; } }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -9,12 +9,12 @@ import { createHandler } from '../examples/stablecoin-ops-desk/handler.ts';
 import { createEvidenceStore } from '../examples/stablecoin-ops-desk/evidence.ts';
 import { createIntentStore } from '../examples/stablecoin-ops-desk/intents.ts';
 // @ts-expect-error The template is plain browser JavaScript.
-import { createDemoServer } from '../templates/stablecoin-frontend/demo-server.js';
+import { createDemoServer } from '../templates/shared/demo-server.js';
 import { a, fake, owner } from './fake-sdp.ts';
 
 const b = '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin';
 const c = '4Nd1mBQtrMJVYVfKGEzzwr3sCNrXkWgGBxELDCbZNGWR';
-const dir = new URL('../templates/stablecoin-frontend/', import.meta.url);
+const dir = new URL('../templates/', import.meta.url);
 const wallet = { custodyId: 'cwlt_1', providerId: 'privy_1', address: owner, canExecute: true };
 const rows = [
   { reference: 'ana', destination: a, amount: '0.50' },
@@ -78,7 +78,7 @@ async function withRealApi<T>(work: (api: Api, sdp: ReturnType<typeof fake>) => 
 
 test('the template helper file is a verbatim copy of the example helpers', () => {
   assert.equal(
-    readFileSync(new URL('kit.js', dir), 'utf8'),
+    readFileSync(new URL('shared/kit.js', dir), 'utf8'),
     readFileSync(new URL('../examples/stablecoin-ops-desk/public/lib.js', import.meta.url), 'utf8'),
     'run "npm run build:web"',
   );
@@ -278,16 +278,21 @@ test('the demo server answers with the same shapes as the real routes', async ()
   });
 });
 
-const trackFiles = ['app.js', ...readdirSync(new URL('tracks/', dir)).map((f) => `tracks/${f}`)];
+const tracks = ['payouts', 'invoices', 'agentic'];
+const trackFiles = tracks.flatMap((track) => [track + '/app.js', track + '/' + track + '.js']);
+const sharedFiles = ['shared/kit.js', 'shared/demo-server.js', 'shared/workflow.js', 'shared/base.css'];
+const htmlFiles = tracks.map((track) => track + '/index.html');
 
 test('every route the template calls exists on the real server', async () => {
   const paths = new Set<string>();
-  for (const file of trackFiles)
+  for (const file of [...trackFiles, 'shared/workflow.js', 'shared/kit.js'])
     for (const [, path] of readFileSync(new URL(file, dir), 'utf8').matchAll(
       /['`](\/api\/[^'`$]*)/g,
     ))
       paths.add(path ?? '');
-  assert.ok(paths.size >= 8, [...paths].join());
+  assert.ok(paths.size >= 7, [...paths].join());
+  paths.delete('/api/');
+  for (const kind of ['payouts', 'invoices', 'subscriptions']) paths.add('/api/' + kind + '/');
   await withRealApi(async (real) => {
     for (const path of paths) {
       const reply = path.endsWith('/')
@@ -301,17 +306,20 @@ test('every route the template calls exists on the real server', async () => {
 });
 
 test('the template holds no secrets, inline code or off-site imports', () => {
-  for (const file of [...trackFiles, 'index.html', 'demo-server.js', 'kit.js']) {
+  for (const file of [...trackFiles, ...htmlFiles, ...sharedFiles]) {
     const text = readFileSync(new URL(file, dir), 'utf8');
     assert.doesNotMatch(text, /sf_[A-Za-z0-9]{12,}|SDP_API_KEY|Bearer /, file);
     for (const [, from] of text.matchAll(/(?:from|import\()\s*['"]([^'"]+)['"]/g))
       assert.match(from ?? '', /^\.{1,2}\/|^\.\//, `${file} imports ${from}`);
   }
-  const html = readFileSync(new URL('index.html', dir), 'utf8');
-  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
+  for (const file of htmlFiles) {
+    const html = readFileSync(new URL(file, dir), 'utf8');
+    assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
+    assert.match(html, /script-src 'self'; style-src 'self'/);
+  }
 });
 
-test('the example server serves the template at /template/', async () => {
+test('the example server serves three standalone templates', async () => {
   await withRealApi(async () => undefined);
   const temp = await mkdtemp(join(tmpdir(), 'alfrd-template-'));
   const handler = createHandler({
@@ -324,20 +332,16 @@ test('the example server serves the template at /template/', async () => {
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   try {
     for (const path of [
-      '/template/',
-      ...[
-        'app.js',
-        'kit.js',
-        'demo-server.js',
-        'styles.css',
-        ...trackFiles.filter((f) => f.startsWith('tracks/')),
-      ].map((f) => `/template/${f}`),
+      ...tracks.map((track) => '/template/' + track + '/'),
+      ...[...trackFiles, ...sharedFiles, ...tracks.map((track) => track + '/styles.css')].map(
+        (file) => '/template/' + file,
+      ),
     ]) {
       const r = await fetch(base + path);
       assert.equal(r.status, 200, path);
       assert.match(r.headers.get('content-security-policy') ?? '', /script-src 'self'/);
     }
-    assert.equal((await fetch(`${base}/template/README.md`)).status, 404);
+    assert.equal((await fetch(`${base}/template/payouts/README.md`)).status, 404);
     assert.equal((await fetch(`${base}/template`)).status, 404);
   } finally {
     server.closeAllConnections();
