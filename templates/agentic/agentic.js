@@ -28,7 +28,7 @@ export function mount(root, { say, slip }) {
     const amount = val(proposed, 'amount');
     if (!description || !validAmount(amount)) return say('error', 'Enter an action and a positive decimal amount.');
     const state = el('span', { class: 'status' }, 'Awaiting explicit approval');
-    const item = el('li', {}, state, el('h3', {}, description), el('p', {}, amount + ' sandbox USDC'));
+    const item = el('li', {}, state, el('h3', {}, description), el('p', { class: 'charge' }, amount + ' sandbox USDC'));
     const controls = el('div', { class: 'actions' });
     function decide(approved) {
       state.textContent = approved ? 'Reviewed locally · not executed' : 'Declined · not executed';
@@ -43,9 +43,11 @@ export function mount(root, { say, slip }) {
   async function list() {
     const { imported } = await api('/api/imported-evidence');
     recorded.replaceChildren(el('h3', {}, 'Imported evidence'),
-      ...imported.map((e) => el('div', { class: 'card' }, el('span', { class: 'status', 'data-progress': 'unknown' }, 'Unverified'),
-        el('p', {}, e.description), el('p', {}, e.amount + ' sandbox USDC'),
+      ...imported.map((e) => el('article', { class: 'evidence-entry' }, el('span', { class: 'status', 'data-progress': 'unknown' }, 'Unverified'),
+        el('p', {}, e.description), el('p', { class: 'charge' }, e.amount + ' sandbox USDC'),
         el('p', { class: 'mono' }, e.signature || 'No signature'),
+        el('p', { class: 'aside' }, e.observedAt),
+        el('p', { class: 'aside' }, e.provenance),
         el('p', { class: 'aside' }, 'Provider status, on-chain success and payment attribution are not established.'))),
       ...(imported.length ? [] : [el('p', { class: 'aside' }, 'Nothing recorded.')]));
   }
@@ -75,13 +77,34 @@ export function mount(root, { say, slip }) {
     });
   });
   const command = 'npm run agentic';
-  root.replaceChildren(el('div', { class: 'supervision' },
-    el('section', { class: 'card' }, el('h2', {}, 'Action review feed'),
-      el('p', { class: 'aside' }, 'Local rehearsal only. Each proposed charge waits for your decision. No payment or agent process is started here.'), proposed, feed),
-    el('div', {}, el('section', { class: 'card' }, el('h2', {}, 'Terminal session'),
-      el('p', {}, 'Use the official pay.sh CLI in its separate funded sandbox. Approve every real sandbox charge interactively in the terminal.'),
-      el('pre', { class: 'command' }, el('code', {}, command)), copyButton(() => command, 'Copy command')),
-      el('section', { class: 'card' }, el('h2', {}, 'Evidence import'), form,
-        el('button', { type: 'button', onclick: () => list().catch((e) => say('error', e.message, e)) }, 'Refresh evidence'), recorded))));
+  root.replaceChildren(
+    el(
+      'section',
+      { class: 'terminal-panel' },
+      el('div', {}, el('h2', {}, 'Terminal session'), el('p', {}, 'Actual x402 approvals happen in the official pay.sh CLI, not in this page.')),
+      el('div', {}, el('pre', { class: 'command' }, el('code', {}, command)), copyButton(() => command, 'Copy command')),
+    ),
+    el(
+      'div',
+      { class: 'supervision' },
+      el(
+        'section',
+        { class: 'feed-panel' },
+        el('h2', {}, 'Action review feed'),
+        el('p', { class: 'aside' }, 'Local rehearsal only. No agent process or payment is started here.'),
+        proposed,
+        feed,
+      ),
+      el(
+        'section',
+        { class: 'evidence-panel' },
+        el('h2', {}, 'Evidence import'),
+        form,
+        slip,
+        el('button', { type: 'button', onclick: () => list().catch((e) => say('error', e.message, e)) }, 'Refresh evidence'),
+        recorded,
+      ),
+    ),
+  );
   list().catch((e) => say('error', e.message, e));
 }

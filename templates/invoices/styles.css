@@ -1,10 +1,99 @@
-:root { --accent: #50469a; }
-main { max-width: 74rem; }
-.workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
-.invoice-paper { border-top: 4px solid var(--accent); }
-.invoice-amount { font-size: 2.6rem; font-weight: 700; letter-spacing: -.045em; }
-.timeline { list-style: none; padding: 0 0 0 .9rem; border-left: 2px solid var(--line); }
-.timeline li { margin: 0 0 1.2rem; padding-left: .5rem; }
-.timeline strong { display: block; }
-.private-link { overflow-wrap: anywhere; border: 1px dashed var(--accent); padding: 1rem; }
-@media (max-width: 48rem) { .workspace { grid-template-columns: 1fr; } }
+:root {
+  --accent: #50469a;
+  --paper: #f7f6f3;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  max-width: 70rem;
+  margin: auto;
+  padding: 2rem 1.5rem 1rem;
+}
+header strong {
+  font-family: Georgia, serif;
+  font-size: 1.4rem;
+}
+main {
+  max-width: 70rem;
+  margin: auto;
+  padding: 1.5rem;
+}
+.intro {
+  text-align: center;
+  padding-block: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+}
+.invoice-layout,
+.schedule-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 1.4fr);
+  gap: 2rem;
+  align-items: start;
+  padding-block: 1.5rem;
+}
+.invoice-paper {
+  background: var(--white);
+  border-top: 6px solid var(--accent);
+  border-bottom: 1px solid var(--line);
+  min-height: 22rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+}
+.invoice-paper h2 {
+  font-family: Georgia, serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+}
+.invoice-amount {
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+.schedule-layout {
+  border-top: 1px solid var(--line);
+}
+.timeline-panel {
+  padding: 1.5rem 0;
+}
+.timeline {
+  list-style: none;
+  padding: 0 0 0 1rem;
+  border-left: 2px solid var(--accent);
+  margin: 1.5rem 0;
+}
+.timeline li {
+  margin: 0 0 1.2rem;
+  padding-left: 0.5rem;
+}
+.timeline strong {
+  display: block;
+}
+.private-link {
+  overflow-wrap: anywhere;
+  border: 1px dashed var(--accent);
+  padding: 1rem;
+}
+footer {
+  text-align: center;
+  border-top: 1px solid var(--line);
+  padding: 1.5rem;
+}
+@media (max-width: 48rem) {
+  .invoice-layout,
+  .schedule-layout {
+    grid-template-columns: 1fr;
+  }
+}
