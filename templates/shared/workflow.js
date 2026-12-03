@@ -218,7 +218,10 @@ export function workflow({ slip, say, live, scope, render, onLock = () => {} }) 
         onApprove: (approved) => execute(approved, original, ticket),
       });
     } catch (error) {
-      if (ticket === generation) say('error', error.message, error);
+      if (ticket === generation) {
+        say('error', error.message, error);
+        sync();
+      }
     }
   }
 

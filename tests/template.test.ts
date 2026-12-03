@@ -180,6 +180,7 @@ test('demo mode: the invoice link is returned once, schedules honour the reviewe
   });
   const cancelled = await api.post('/api/ops/execute', { token: cancel.body.token });
   assert.equal(cancelled.body.detail.tokenApproval, 'revoked');
+  assert.equal(Object.hasOwn(cancelled.body.detail, 'transfer'), false);
 });
 
 test('demo mode: sandbox evidence is always unverified', async () => {

@@ -80,7 +80,8 @@ export function createDemoServer({ now = Date.now, newToken = () => crypto.rando
     return i;
   };
   const schedule = (i, patch = {}) => {
-    i.detail = { ...i.detail, ...patch };
+    const { transfer: _transfer, ...detail } = i.detail;
+    i.detail = { ...detail, ...patch };
     i.updatedAt = new Date(now() + ++counter).toISOString();
     i.detail.updatedAt = i.updatedAt;
     return i;
