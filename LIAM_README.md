@@ -35,16 +35,16 @@ They never share keys, wallets, addresses or balances. A sandbox payment is not 
 
 ## 3. Repo map
 
-| Path                             | Role                                                                                                                          |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `src/payments/`                  | **The kit.** Typed, minimal SDP calls. Teams import these server-side.                                                        |
-| `src/solana/transactions.ts`     | Read-only RPC inspection (finality, net credit, reference presence).                                                          |
-| `tools/cli/`                     | Command-line scripts. Everything previews first and only acts with `--execute`.                                               |
-| `integrations/pay-sh/`           | `agentic.ts` launcher for the pay.sh sandbox, and `SKILL.md` for agents.                                                      |
-| `examples/stablecoin-ops-desk/`  | The local web demo: handler, server, operations, intents, readiness, evidence, policy, and `public/` pages.                   |
-| `templates/stablecoin-frontend/` | A copyable starter for all three tracks, with an in-memory demo mode.                                                         |
-| `tests/`                         | Offline tests by module (`kit`, `cli`, `web`, `agentic`, `template`) and shared `helpers/` (fake SDP, fixtures, test server). |
-| `tools/build-code-views.ts`      | Cuts real source into the site's code views and copies the template helper.                                                   |
+| Path                            | Role                                                                                                                          |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/payments/`                 | **The kit.** Typed, minimal SDP calls. Teams import these server-side.                                                        |
+| `src/solana/transactions.ts`    | Read-only RPC inspection (finality, net credit, reference presence).                                                          |
+| `tools/cli/`                    | Command-line scripts. Everything previews first and only acts with `--execute`.                                               |
+| `integrations/pay-sh/`          | `agentic.ts` launcher for the pay.sh sandbox, and `SKILL.md` for agents.                                                      |
+| `examples/stablecoin-ops-desk/` | The local web demo: handler, server, operations, intents, readiness, evidence, policy, and `public/` pages.                   |
+| `templates/`                    | Three standalone track starters (payouts, invoices, agentic) plus `shared/` helpers and an in-memory demo mode.               |
+| `tests/`                        | Offline tests by module (`kit`, `cli`, `web`, `agentic`, `template`) and shared `helpers/` (fake SDP, fixtures, test server). |
+| `tools/build-code-views.ts`     | Cuts real source into the site's code views and copies the template helper.                                                   |
 
 ### `src/payments/` (the kit)
 
@@ -110,7 +110,7 @@ Security posture: the server only accepts requests addressed to its own host and
 
 - `public/code-view.js`: a vendored CodeMirror bundle (esbuild).
 - `public/code/excerpts.json`: code views cut from real source by `tools/build-code-views.ts`.
-- `templates/stablecoin-frontend/kit.js`: a verbatim copy of `public/lib.js`.
+- `templates/shared/kit.js`: a verbatim copy of `public/lib.js`.
 
 After changing source that a code view quotes, or `lib.js`, run `npm run build:web`. `npm test` fails on drift.
 

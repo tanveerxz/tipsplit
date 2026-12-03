@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Agent review</title>
+    <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Agent review</strong>
+      <span id="mode" class="badge"></span>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Agentic payments</h1>
+        <p class="lede">Review proposed charges and record sandbox evidence.</p>
+      </div>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="slip" class="slip" aria-live="polite" hidden></div>
+      <section id="track"></section>
+    </main>
+    <footer>Separate pay.sh sandbox. Browser review and evidence only.</footer>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

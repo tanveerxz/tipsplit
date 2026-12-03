@@ -1,0 +1,33 @@
+# Alfrd track starters
+
+Three independently runnable frontends, sharing the original browser client and demo server.
+
+Run `npm run web` from the kit root, then open one of:
+
+| Track                 | Local page          | Kit implementation                                      |
+| --------------------- | ------------------- | ------------------------------------------------------- |
+| Payouts               | /template/payouts/  | `src/payments/payouts.ts`, `recipients.ts`              |
+| Programmable payments | /template/invoices/ | `src/payments/invoices.ts`, `subscriptions.ts`          |
+| Agentic payments      | /template/agentic/  | `integrations/pay-sh/agentic.ts`, example `evidence.ts` |
+
+**Copy the selected app and all of `shared/` together, as siblings.** The selected folder alone is not portable. For live mode, keep the rest of the kit or implement the same server contracts.
+
+Payment apps use `?live` to switch from memory to the local SDP-backed server. The agentic app uses that flag only to persist evidence. Actual pay.sh charge approval is terminal-only.
+
+```text
+Browser (kit.js)
+  -> same-origin /api
+  -> examples/stablecoin-ops-desk/handler.ts
+  -> operations.ts
+  -> src/payments/* (SDP devnet)
+
+Agentic browser (kit.js)
+  -> evidence routes
+  -> evidence.ts (unverified records)
+
+Interactive terminal (npm run agentic)
+  -> integrations/pay-sh/agentic.ts
+  -> official pay.sh CLI (separate sandbox)
+```
+
+No browser credentials, direct provider calls or signing.

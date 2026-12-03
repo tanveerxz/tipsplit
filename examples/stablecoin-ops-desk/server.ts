@@ -46,7 +46,8 @@ await run(async () => {
     server.once('error', reject);
     server.listen(port, '127.0.0.1', resolve);
   });
-  console.log(`Starter template: http://localhost:${port}/template/`);
+  for (const track of ['payouts', 'invoices', 'agentic'])
+    console.log(`Starter: http://localhost:${port}/template/${track}/`);
   console.log(
     payments.wallet
       ? `Open http://localhost:${port} (devnet, wallet ${payments.wallet.address}). Stop with Ctrl+C.`

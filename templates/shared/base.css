@@ -1,0 +1,161 @@
+:root {
+  color-scheme: light;
+  --ink: #202321;
+  --muted: #626762;
+  --line: #d4d7d3;
+  --paper: #f5f6f4;
+  --white: #fff;
+  font-family: system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 0.7rem;
+}
+h1 {
+  line-height: 1.12;
+}
+h2 {
+  font-size: 1.3rem;
+}
+h3 {
+  font-size: 1rem;
+}
+.lede,
+.aside,
+.build-note {
+  color: var(--muted);
+}
+.badge,
+.status {
+  display: inline-block;
+  border: 1px solid var(--line);
+  padding: 0.18rem 0.5rem;
+  font-size: 0.8rem;
+}
+.status[data-progress='unknown'],
+.status[data-progress='failed'] {
+  border-color: var(--accent);
+  font-weight: 650;
+}
+label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+input,
+select,
+button {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--white);
+  padding: 0.6rem;
+  color: var(--ink);
+  border-radius: 0.2rem;
+}
+button {
+  border: 1px solid var(--line);
+  background: var(--white);
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.2rem;
+  cursor: pointer;
+  color: var(--ink);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  font-weight: 650;
+}
+.link {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.stack {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+}
+.card,
+.slip,
+.notice,
+.readiness,
+.recovery,
+.result {
+  padding: 1.2rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  margin-block: 1rem;
+}
+.recovery,
+.notice[data-kind='error'],
+.build-note {
+  border-left: 4px solid var(--accent);
+  padding-left: 1rem;
+}
+.slip dl div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+}
+.slip dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.slip dt {
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.mono,
+code {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+pre {
+  background: var(--paper);
+  padding: 1rem;
+  overflow: auto;
+}
+ul {
+  padding-left: 1.4rem;
+}
+a {
+  color: var(--accent);
+}
+footer {
+  color: var(--muted);
+  font-size: 0.85rem;
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Payout desk</title>
+    <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <strong>Payout desk</strong>
+      <span id="mode" class="badge"></span>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Batch disbursements</h1>
+        <p class="lede">Review recipients and distribute devnet test USDC.</p>
+      </div>
+      <section id="readiness" class="readiness" aria-live="polite" hidden></section>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="slip" class="slip" aria-live="polite" hidden></div>
+      <section id="track"></section>
+    </main>
+    <footer>Devnet test USDC only. No signing authority in the browser.</footer>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

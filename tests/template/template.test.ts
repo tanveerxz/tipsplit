@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 // @ts-expect-error The template is plain browser JavaScript.
-import { createDemoServer } from '../../templates/stablecoin-frontend/demo-server.js';
+import { decimalAmount, decimalUnits } from '../../templates/shared/workflow.js';
+// @ts-expect-error The template is plain browser JavaScript.
+import { createDemoServer } from '../../templates/shared/demo-server.js';
 import { a, payoutRows as rows } from '../helpers/fixtures.ts';
 import { startApp } from '../helpers/server.ts';
 
-const dir = new URL('../../templates/stablecoin-frontend/', import.meta.url);
+const dir = new URL('../../templates/', import.meta.url);
 
 type Out = { status: number; body: any };
 interface Api {
@@ -21,7 +23,9 @@ const demoApi = (): Api => {
     post: async (path, body) => server.handle('POST', path, body),
   };
 };
-async function withRealApi<T>(work: (api: Api) => Promise<T>) {
+async function withRealApi<T>(
+  work: (api: Api, sdp: Awaited<ReturnType<typeof startApp>>['sdp']) => Promise<T>,
+) {
   const app = await startApp();
   const out = (r: { status: number; text: string }): Out => {
     try {
@@ -31,10 +35,13 @@ async function withRealApi<T>(work: (api: Api) => Promise<T>) {
     }
   };
   try {
-    return await work({
-      get: async (path) => out(await app.call('GET', path)),
-      post: async (path, body) => out(await app.post(path, body as object)),
-    });
+    return await work(
+      {
+        get: async (path) => out(await app.call('GET', path)),
+        post: async (path, body) => out(await app.post(path, body as object)),
+      },
+      app.sdp,
+    );
   } finally {
     await app.close();
   }
@@ -42,7 +49,7 @@ async function withRealApi<T>(work: (api: Api) => Promise<T>) {
 
 test('the template helper file is a verbatim copy of the example helpers', () => {
   assert.equal(
-    readFileSync(new URL('kit.js', dir), 'utf8'),
+    readFileSync(new URL('shared/kit.js', dir), 'utf8'),
     readFileSync(
       new URL('../../examples/stablecoin-ops-desk/public/lib.js', import.meta.url),
       'utf8',
@@ -145,6 +152,7 @@ test('demo mode: the invoice link is returned once, schedules honour the reviewe
   });
   const cancelled = await api.post('/api/ops/execute', { token: cancel.body.token });
   assert.equal(cancelled.body.detail.tokenApproval, 'revoked');
+  assert.equal(Object.hasOwn(cancelled.body.detail, 'transfer'), false);
 });
 
 test('demo mode: sandbox evidence is always unverified', async () => {
@@ -152,6 +160,7 @@ test('demo mode: sandbox evidence is always unverified', async () => {
   await api.post('/api/evidence/import', {
     description: 'Weather call',
     amount: '0.01',
+    observedAt: '2026-12-03T10:00:00.000Z',
     verified: true,
   });
   const { imported } = (await api.get('/api/imported-evidence')).body;
@@ -166,7 +175,7 @@ const keys = (value: unknown) => Object.keys(value as object).sort();
 
 test('the demo server answers with the same shapes as the real routes', async () => {
   const demo = demoApi();
-  await withRealApi(async (real) => {
+  await withRealApi(async (real, sdp) => {
     const body = { reference: 'run1', recipients: rows };
     const [dp, rp] = [
       await demo.post('/api/payouts/preview', body),
@@ -174,11 +183,14 @@ test('the demo server answers with the same shapes as the real routes', async ()
     ];
     assert.deepEqual(keys(dp.body), keys(rp.body));
     assert.deepEqual(keys(dp.body.preview), keys(rp.body.preview));
+    assert.equal(sdp.posts.length, 0, 'payout preview is read-only');
     const [de, re] = [
       await demo.post('/api/ops/execute', { token: dp.body.token }),
       await real.post('/api/ops/execute', { token: rp.body.token }),
     ];
     assert.deepEqual(keys(de.body), keys(re.body));
+    assert.equal(sdp.executes().length, 1, 'approved payout uses the kit batch endpoint');
+    assert.equal(sdp.executes()[0]?.body.recipients.length, rows.length);
     assert.deepEqual(keys(de.body.detail), keys(re.body.detail));
     assert.deepEqual(keys(de.body.detail.recipients[0]), keys(re.body.detail.recipients[0]));
     const [ds, rs] = [await demo.get('/api/payouts/run1'), await real.get('/api/payouts/run1')];
@@ -191,11 +203,13 @@ test('the demo server answers with the same shapes as the real routes', async ()
       await real.post('/api/invoices/preview', inv),
     ];
     assert.deepEqual(keys(di.body.preview), keys(ri.body.preview));
+    assert.equal(sdp.posts.filter((p) => p.path === '/v1/payments/requests').length, 0);
     const [dm, rm_] = [
       await demo.post('/api/ops/execute', { token: di.body.token }),
       await real.post('/api/ops/execute', { token: ri.body.token }),
     ];
     assert.deepEqual(keys(dm.body), keys(rm_.body));
+    assert.equal(sdp.posts.filter((p) => p.path === '/v1/payments/requests').length, 1);
     assert.deepEqual(keys(dm.body.detail), keys(rm_.body.detail));
     const [dv, rv] = [await demo.get('/api/invoices/inv-a'), await real.get('/api/invoices/inv-a')];
     assert.deepEqual(keys(dv.body), keys(rv.body));
@@ -207,11 +221,13 @@ test('the demo server answers with the same shapes as the real routes', async ()
       await real.post('/api/subscriptions/preview', sub),
     ];
     assert.deepEqual(keys(dsp.body.preview), keys(rsp.body.preview));
+    assert.equal(sdp.posts.filter((p) => p.path === '/v1/payments/recurring-payments').length, 0);
     const [dse, rse] = [
       await demo.post('/api/ops/execute', { token: dsp.body.token }),
       await real.post('/api/ops/execute', { token: rsp.body.token }),
     ];
     assert.deepEqual(keys(dse.body), keys(rse.body));
+    assert.equal(sdp.posts.filter((p) => p.path === '/v1/payments/recurring-payments').length, 1);
     assert.deepEqual(keys(dse.body.detail), keys(rse.body.detail));
     const act = { reference: 'sub-a', action: 'activate' };
     const [dap, rap] = [
@@ -224,6 +240,7 @@ test('the demo server answers with the same shapes as the real routes', async ()
       await real.post('/api/ops/execute', { token: rap.body.token }),
     ];
     assert.deepEqual(keys(dax.body.detail), keys(rax.body.detail));
+    assert.equal(sdp.posts.filter((p) => p.path.endsWith('/activate')).length, 1);
     const [dss, rss] = [
       await demo.get('/api/subscriptions/sub-a'),
       await real.get('/api/subscriptions/sub-a'),
@@ -231,11 +248,18 @@ test('the demo server answers with the same shapes as the real routes', async ()
     assert.deepEqual(keys(dss.body.detail), keys(rss.body.detail));
 
     const ev = { description: 'x', amount: '0.01', observedAt: '2026-12-03T10:00:00.000Z' };
+    const beforeEvidence = sdp.posts.length;
     const [dev, rev] = [
       await demo.post('/api/evidence/import', ev),
       await real.post('/api/evidence/import', ev),
     ];
     assert.deepEqual(keys(dev.body.imported), keys(rev.body.imported));
+    assert.deepEqual(dev.body.imported, rev.body.imported);
+    assert.equal(sdp.posts.length, beforeEvidence, 'evidence import does not call SDP');
+    assert.deepEqual(
+      keys((await demo.get('/api/readiness')).body),
+      keys((await real.get('/api/readiness')).body),
+    );
     const listed = keys((await demo.get('/api/intents')).body.intents[0]);
     const real_ = keys((await real.get('/api/intents')).body.intents[0]);
     assert.ok(
@@ -245,16 +269,39 @@ test('the demo server answers with the same shapes as the real routes', async ()
   });
 });
 
-const trackFiles = ['app.js', ...readdirSync(new URL('tracks/', dir)).map((f) => `tracks/${f}`)];
+const tracks = ['payouts', 'invoices', 'agentic'];
+const trackFiles = tracks.flatMap((track) => [track + '/app.js', track + '/' + track + '.js']);
+const sharedFiles = [
+  'shared/kit.js',
+  'shared/demo-server.js',
+  'shared/workflow.js',
+  'shared/base.css',
+];
+const htmlFiles = tracks.map((track) => track + '/index.html');
 
 test('every route the template calls exists on the real server', async () => {
   const paths = new Set<string>();
-  for (const file of trackFiles)
+  for (const file of [...trackFiles, 'shared/workflow.js', 'shared/kit.js'])
     for (const [, path] of readFileSync(new URL(file, dir), 'utf8').matchAll(
       /['`](\/api\/[^'`$]*)/g,
     ))
       paths.add(path ?? '');
-  assert.ok(paths.size >= 8, [...paths].join());
+  assert.deepEqual(
+    [...paths].sort(),
+    [
+      '/api/evidence/import',
+      '/api/imported-evidence',
+      '/api/invoices/',
+      '/api/invoices/preview',
+      '/api/ops/execute',
+      '/api/payouts/',
+      '/api/payouts/preview',
+      '/api/readiness',
+      '/api/subscription-actions/preview',
+      '/api/subscriptions/',
+      '/api/subscriptions/preview',
+    ].sort(),
+  );
   await withRealApi(async (real) => {
     for (const path of paths) {
       const reply = path.endsWith('/')
@@ -268,36 +315,43 @@ test('every route the template calls exists on the real server', async () => {
 });
 
 test('the template holds no secrets, inline code or off-site imports', () => {
-  for (const file of [...trackFiles, 'index.html', 'demo-server.js', 'kit.js']) {
+  for (const file of [...trackFiles, ...htmlFiles, ...sharedFiles]) {
     const text = readFileSync(new URL(file, dir), 'utf8');
     assert.doesNotMatch(text, /sf_[A-Za-z0-9]{12,}|SDP_API_KEY|Bearer /, file);
     for (const [, from] of text.matchAll(/(?:from|import\()\s*['"]([^'"]+)['"]/g))
       assert.match(from ?? '', /^\.{1,2}\/|^\.\//, `${file} imports ${from}`);
   }
-  const html = readFileSync(new URL('index.html', dir), 'utf8');
-  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
+  for (const file of htmlFiles) {
+    const html = readFileSync(new URL(file, dir), 'utf8');
+    assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)|<style|\sstyle=|\son[a-z]+=/i);
+    assert.match(html, /script-src 'self'; style-src 'self'/);
+  }
 });
 
-test('the example server serves the template at /template/', async () => {
+test('the example server serves three standalone templates', async () => {
   const app = await startApp({ client: undefined, wallet: undefined });
   try {
     for (const path of [
-      '/template/',
-      ...[
-        'app.js',
-        'kit.js',
-        'demo-server.js',
-        'styles.css',
-        ...trackFiles.filter((f) => f.startsWith('tracks/')),
-      ].map((f) => `/template/${f}`),
+      ...tracks.map((track) => '/template/' + track + '/'),
+      ...[...trackFiles, ...sharedFiles, ...tracks.map((track) => track + '/styles.css')].map(
+        (file) => '/template/' + file,
+      ),
     ]) {
       const r = await app.call('GET', path);
       assert.equal(r.status, 200, path);
       assert.match(String(r.headers['content-security-policy']), /script-src 'self'/);
     }
-    assert.equal((await app.call('GET', '/template/README.md')).status, 404);
+    assert.equal((await app.call('GET', '/template/payouts/README.md')).status, 404);
     assert.equal((await app.call('GET', '/template')).status, 404);
   } finally {
     await app.close();
+  }
+});
+
+test('payout totals preserve all six decimal places without floating point', () => {
+  assert.equal(decimalAmount(decimalUnits('0.10') + decimalUnits('0.20')), '0.300000');
+  assert.equal(decimalAmount(decimalUnits('0.000001')), '0.000001');
+  for (const input of [0.1, '1e-6', '0.0000001', '-1', '']) {
+    assert.equal(decimalUnits(input), null);
   }
 });
