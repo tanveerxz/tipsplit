@@ -32,6 +32,7 @@ const TRANSFER_WORDS = {
   pending: 'Pending',
   processing: 'Processing',
   confirmed: 'Confirmed by SDP',
+  finalized: 'Finalized by SDP',
   failed: 'Failed',
   'not confirmed': 'Not sent',
   'no answer recorded': 'Outcome unknown',
@@ -141,7 +142,10 @@ async function track(reference) {
       const operation = await api(`/api/transfers/${encodeURIComponent(reference)}`);
       upsert(operation);
       if (operation.progress === 'done') {
-        say('ok', `${reference} is confirmed by SDP.`);
+        say(
+          'ok',
+          `${reference} is ${operation.label === 'finalized' ? 'finalized' : 'confirmed'} by SDP.`,
+        );
         break;
       }
       if (operation.progress === 'failed') {

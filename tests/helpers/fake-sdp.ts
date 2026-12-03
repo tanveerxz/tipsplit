@@ -222,7 +222,7 @@ export function fake(options: { usdc?: string } = {}) {
     state,
     executes: () => posts.filter((p) => p.path.endsWith('/execute')),
     sends: () => posts.filter((p) => p.path === '/v1/payments/transfers/execute'),
-    settle: () => (state.transferStatus = 'confirmed'),
+    settle: () => (state.transferStatus = 'finalized'),
     failNextSend: (e: Error) => (state.failSend = e),
   };
 }

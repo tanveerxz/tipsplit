@@ -251,7 +251,7 @@ test('checking a payment updates its record and reports chain evidence', async (
     assert.equal(reply.json().evidence.status, 'not-finalized-or-unavailable');
     assert.equal(
       (await web.intents.read('transfer', 'demo-001'))?.result?.transferStatus,
-      'confirmed',
+      'finalized',
     );
     assert.equal((await web.call('GET', '/api/transfers/missing')).status, 404);
   } finally {

@@ -16,7 +16,7 @@ import {
   collectSubscription,
   createSubscription,
 } from '../../src/payments/subscriptions.ts';
-import { getTransfer, sendPayment } from '../../src/payments/transfers.ts';
+import { decodeTransfer, getTransfer, sendPayment } from '../../src/payments/transfers.ts';
 import { USDC_MINT } from '../../src/payments/values.ts';
 import { balance, createWallet, getWallet } from '../../src/payments/wallets.ts';
 import { inspectTransaction } from '../../src/solana/transactions.ts';
@@ -149,6 +149,14 @@ test('single transfer uses the execute route and accepts a processing result', a
       key: operationKey('transfer', wallet.custodyId, 'demo1'),
     },
   ]);
+});
+
+test('transfer decoding accepts current finality states and refuses unknown ones', () => {
+  assert.equal(decodeTransfer({ ...transferRecord, status: 'finalized' }).status, 'finalized');
+  assert.throws(
+    () => decodeTransfer({ ...transferRecord, status: 'settled' }),
+    /Unrecognised status/,
+  );
 });
 
 test('a transfer response that differs from the request is rejected', async () => {

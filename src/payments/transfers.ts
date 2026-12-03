@@ -6,7 +6,7 @@ import {
   note,
   nullableSignature,
   record,
-  text,
+  state,
   USDC_MINT,
   units,
 } from './values.ts';
@@ -15,7 +15,7 @@ export function decodeTransfer(v: unknown) {
   const t = record(v);
   return {
     id: id(t.id),
-    status: text(t.status),
+    status: state(t.status, ['processing', 'confirmed', 'finalized', 'failed']),
     signature: nullableSignature(t.signature),
     error: note(t.error),
   };

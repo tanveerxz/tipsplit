@@ -104,7 +104,7 @@ Security posture: the server only accepts requests addressed to its own host and
 - `/` landing page, `/guide/` event brief, `/guide/quickstart/`, `/guide/evidence/` (what to show judges), `/guide/solana-basics/`
 - `/sdp/` the setup walkthrough (the main unblocker)
 - `/examples/approval-workspace/`, `/examples/payouts/`, `/examples/programmable-payments/`, `/examples/agentic-payments/`
-- `/template/` the copyable starter (demo mode by default, `?live` for the real routes)
+- `/template/payouts/`, `/template/invoices/`, `/template/agentic/` (demo mode by default, `?live` for the real routes)
 
 **Generated files. Do not hand-edit:**
 
@@ -118,7 +118,7 @@ The nav is duplicated across the HTML pages on purpose (the CSP rules out includ
 
 ## 7. What is proven and what is not
 
-**Proven (offline):** 110 tests against an in-memory SDP (`tests/helpers/fake-sdp.ts`) cover the routes, status handling, retries, unknown outcomes, partial payout failure, the invoice link never persisting, the evidence export, the readiness states, the pages and assets, the template's demo server matching the real route shapes, and the pay.sh launcher's refusals.
+**Proven (offline):** 112 tests against an in-memory SDP (`tests/helpers/fake-sdp.ts`) cover the routes, status and finality handling, retries, unknown outcomes, partial payout failure, the invoice link never persisting, the evidence export, the readiness states, the pages and assets, the template's demo server matching the real route shapes, and the pay.sh launcher's refusals.
 
 **Not proven:** nothing has run against a live SDP project. No paid pay.sh sandbox call has been made. The fake SDP is our reading of the API, so a real run may differ. Say this plainly to teams and to organisers. Do not call the workflows "validated".
 
@@ -164,6 +164,7 @@ Gate before any change is shared: `npm run format:check`, `npm run typecheck`, `
 - **Minimal dependencies, one small TypeScript package.** No framework, database, smart contract or reconciliation engine. Do not implement x402 here: agentic uses the official `pay` CLI.
 - **Comments only for non-obvious protocol or security invariants.** No comments that restate code.
 - **Money:** UI values are decimal strings, code uses base-unit bigint. Never mix. Never floats.
+- **Finality:** preserve `processing`, `confirmed`, `finalized` and `failed`; only `finalized` is irreversible. Provider acceptance and attribution remain separate questions.
 - **Offline tests use an injected fetch or `Client`.** They never spend test funds.
 - **New operation kinds** follow `operations.ts`: parse, preview token, save intent, execute under a lock. Add the kind to `KINDS` in `intents.ts`.
 - **Check the real API before changing a route or request body.** Use SDP's current devnet API reference. The OpenAPI contract wins over memory.
@@ -233,7 +234,7 @@ Put your own key in `.env`. Do not paste it into chat, tickets or screenshots.
 
 ### On the day
 
-Both of us present the walkthrough below and then walk the room. Ask each team which track and which example they started from, and check every team reaches a first confirmed devnet transaction or has a plan for one.
+Both of us present the walkthrough below and then walk the room. Ask each team which track and which example they started from, and check every team reaches a first finalized devnet transaction or has a plan for one.
 
 ### Walkthrough
 

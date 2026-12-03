@@ -66,6 +66,7 @@ How the demo works under the hood, and its limits, are in [LIAM_README.md](LIAM_
 - The API key stays on the server. Never put it in the browser, a prompt or Git.
 - Commands only send with `--execute`. Preview first.
 - Repeat an operation with the same reference. Never pick a new one while the outcome is unknown.
+- Transfer states are `processing`, `confirmed`, `finalized` or `failed`. Treat only `finalized` as irreversible, and do not confuse finality with payment attribution.
 
 ## Submission
 

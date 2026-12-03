@@ -1,6 +1,6 @@
 # Alfrd track starters
 
-Three independently runnable frontends, sharing the original browser client and demo server.
+Three track-specific browser starters with independent UI code and a shared client, workflow and in-memory demo server.
 
 Run `npm run web` from the kit root, then open one of:
 

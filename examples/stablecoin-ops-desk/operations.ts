@@ -589,7 +589,7 @@ function transferRow(intent: Intent) {
     destination: intent.input.destination,
     amount: intent.input.amount,
     progress:
-      status === 'confirmed'
+      status === 'confirmed' || status === 'finalized'
         ? 'done'
         : status === 'failed'
           ? 'failed'
