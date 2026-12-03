@@ -273,7 +273,10 @@ test('the demo server answers with the same shapes as the real routes', async ()
     ];
     assert.deepEqual(keys(dev.body.imported), keys(rev.body.imported));
     assert.deepEqual(dev.body.imported, rev.body.imported);
-    assert.deepEqual(keys((await demo.get('/api/readiness')).body), keys((await real.get('/api/readiness')).body));
+    assert.deepEqual(
+      keys((await demo.get('/api/readiness')).body),
+      keys((await real.get('/api/readiness')).body),
+    );
     const listed = keys((await demo.get('/api/intents')).body.intents[0]);
     const real_ = keys((await real.get('/api/intents')).body.intents[0]);
     assert.ok(
@@ -295,8 +298,6 @@ test('every route the template calls exists on the real server', async () => {
       /['`](\/api\/[^'`$]*)/g,
     ))
       paths.add(path ?? '');
-  paths.delete('/api/');
-  for (const kind of ['payouts', 'invoices', 'subscriptions']) paths.add('/api/' + kind + '/');
   assert.deepEqual([...paths].sort(), [
     '/api/evidence/import',
     '/api/imported-evidence',
