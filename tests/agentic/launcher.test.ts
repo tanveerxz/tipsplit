@@ -7,7 +7,7 @@ import {
   type AgenticCommand,
   type AgenticDependencies,
   type AgenticRuntime,
-} from '../integrations/pay-sh/agentic.ts';
+} from '../../integrations/pay-sh/agentic.ts';
 
 const runtime = (overrides: Partial<AgenticRuntime> = {}): AgenticRuntime => ({
   cwd: 'C:\\demo',

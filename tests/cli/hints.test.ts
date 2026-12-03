@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ApiError, createClient } from '../src/payments/client.ts';
-import { hint, nextStep } from '../tools/cli/hints.ts';
+import { ApiError, createClient } from '../../src/payments/client.ts';
+import { hint, nextStep } from '../../tools/cli/hints.ts';
 
 async function failure(status: number, error: unknown): Promise<ApiError> {
   const client = createClient(

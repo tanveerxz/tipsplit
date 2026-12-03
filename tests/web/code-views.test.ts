@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { buildExcerpts, cut, VIEWS } from '../tools/build-code-views.ts';
+import { buildExcerpts, cut, VIEWS } from '../../tools/build-code-views.ts';
 
 test('committed code views match the source they were cut from', async () => {
   const committed = await readFile(
-    new URL('../examples/stablecoin-ops-desk/public/code/excerpts.json', import.meta.url),
+    new URL('../../examples/stablecoin-ops-desk/public/code/excerpts.json', import.meta.url),
     'utf8',
   );
   assert.equal(committed, await buildExcerpts(), 'run "npm run build:code" and commit the result');

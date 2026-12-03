@@ -1,5 +1,5 @@
-import { type Client } from '../src/payments/client.ts';
-import { USDC_MINT } from '../src/payments/values.ts';
+import { type Client } from '../../src/payments/client.ts';
+import { USDC_MINT } from '../../src/payments/values.ts';
 
 export const owner = 'So11111111111111111111111111111111111111112';
 export const a = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU';
@@ -7,12 +7,30 @@ export const LINK = 'secret-link-token';
 
 // An in-memory SDP: enough of the wallet, recipient, payout, invoice and schedule routes to
 // drive the offline tests and a local browser session without any network.
-export function fake() {
+export function fake(options: { usdc?: string } = {}) {
   const posts: { path: string; key: string | undefined; body: any }[] = [];
+  const calls: string[] = [];
   const accounts = new Map<string, { counterpartyId: string; address: string }>();
   let batchRows: any[] = [];
   let subscription: any = null;
-  const state = { failBatch: null as Error | null, failedRecipient: -1, batchStatus: 'processing' };
+  const state = {
+    failBatch: null as Error | null,
+    failSend: null as Error | null,
+    failedRecipient: -1,
+    batchStatus: 'processing',
+    transferStatus: 'processing',
+  };
+  const transfer = (body: any) => ({
+    id: 'xfr1',
+    status: state.transferStatus,
+    signature: '1'.repeat(64),
+    error: null,
+    source: owner,
+    destination: body.destination,
+    token: USDC_MINT,
+    amount: body.amount,
+  });
+  let sent: any = { destination: a, amount: '0.1' };
   const sub = (status: string, updatedAt: string) => ({
     recurringPayment: {
       id: 'sub_1',
@@ -52,6 +70,7 @@ export function fake() {
   });
   const client: Client = {
     async get(path) {
+      calls.push(`GET ${path}`);
       if (path === '/v1/wallets')
         return {
           wallets: [
@@ -68,7 +87,7 @@ export function fake() {
           walletBalances: {
             walletId: 'privy_1',
             address: owner,
-            balances: [{ mint: USDC_MINT, decimals: 6, amount: '5000000' }],
+            balances: [{ mint: USDC_MINT, decimals: 6, amount: options.usdc ?? '5000000' }],
           },
         };
       const acc = /^\/v1\/counterparties\/([\w-]+)\/accounts\/([\w-]+)$/.exec(path);
@@ -84,6 +103,7 @@ export function fake() {
           },
         };
       }
+      if (path === '/v1/payments/transfers/xfr1') return { transfer: transfer(sent) };
       if (path === '/v1/payments/transfer-batches/batch_1') return batch();
       if (path === '/v1/payments/recurring-payments/sub_1')
         return sub(
@@ -94,7 +114,13 @@ export function fake() {
       throw new Error(`unexpected GET ${path}`);
     },
     async post(path, body: any, key) {
+      calls.push(`POST ${path}`);
       posts.push({ path, key, body });
+      if (path === '/v1/payments/transfers/execute') {
+        if (state.failSend) throw state.failSend;
+        sent = body;
+        return { transfer: transfer(body) };
+      }
       if (path === '/v1/counterparties')
         return {
           counterparty: {
@@ -189,5 +215,14 @@ export function fake() {
       publicToken: LINK,
     };
   }
-  return { client, posts, state, executes: () => posts.filter((p) => p.path.endsWith('/execute')) };
+  return {
+    client,
+    posts,
+    calls,
+    state,
+    executes: () => posts.filter((p) => p.path.endsWith('/execute')),
+    sends: () => posts.filter((p) => p.path === '/v1/payments/transfers/execute'),
+    settle: () => (state.transferStatus = 'confirmed'),
+    failNextSend: (e: Error) => (state.failSend = e),
+  };
 }

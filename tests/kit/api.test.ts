@@ -1,25 +1,25 @@
 // Synthetic fixtures shaped from SDP's devnet OpenAPI document, not recorded live responses.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ApiError, createClient, operationKey } from '../src/payments/client.ts';
-import { createInvoice, invoiceStatus } from '../src/payments/invoices.ts';
+import { ApiError, createClient, operationKey } from '../../src/payments/client.ts';
+import { createInvoice, invoiceStatus } from '../../src/payments/invoices.ts';
 import {
   estimatePayout,
   executePayout,
   getPayout,
   preparePayout,
-} from '../src/payments/payouts.ts';
-import { registerRecipient } from '../src/payments/recipients.ts';
+} from '../../src/payments/payouts.ts';
+import { registerRecipient } from '../../src/payments/recipients.ts';
 import {
   activateSubscription,
   cancelSubscription,
   collectSubscription,
   createSubscription,
-} from '../src/payments/subscriptions.ts';
-import { getTransfer, sendPayment } from '../src/payments/transfers.ts';
-import { USDC_MINT } from '../src/payments/values.ts';
-import { balance, createWallet, getWallet } from '../src/payments/wallets.ts';
-import { inspectTransaction } from '../src/solana/transactions.ts';
+} from '../../src/payments/subscriptions.ts';
+import { getTransfer, sendPayment } from '../../src/payments/transfers.ts';
+import { USDC_MINT } from '../../src/payments/values.ts';
+import { balance, createWallet, getWallet } from '../../src/payments/wallets.ts';
+import { inspectTransaction } from '../../src/solana/transactions.ts';
 
 const owner = 'So11111111111111111111111111111111111111112';
 const payee = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU';

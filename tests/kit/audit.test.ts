@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ApiError, createClient } from '../src/payments/client.ts';
-import { getPayout } from '../src/payments/payouts.ts';
-import { cancelSubscription, getSubscription } from '../src/payments/subscriptions.ts';
-import { getTransfer } from '../src/payments/transfers.ts';
-import { date, note, periodHours, USDC_MINT } from '../src/payments/values.ts';
-import { inspectTransaction } from '../src/solana/transactions.ts';
-import { approved, chainEvidence, commandLine } from '../tools/cli/common.ts';
-import { hint } from '../tools/cli/hints.ts';
+import { ApiError, createClient } from '../../src/payments/client.ts';
+import { getPayout } from '../../src/payments/payouts.ts';
+import { cancelSubscription, getSubscription } from '../../src/payments/subscriptions.ts';
+import { getTransfer } from '../../src/payments/transfers.ts';
+import { date, note, periodHours, USDC_MINT } from '../../src/payments/values.ts';
+import { inspectTransaction } from '../../src/solana/transactions.ts';
+import { approved, chainEvidence, commandLine } from '../../tools/cli/common.ts';
+import { hint } from '../../tools/cli/hints.ts';
 
 const payee = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU';
 const sig = '1'.repeat(64);

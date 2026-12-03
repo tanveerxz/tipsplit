@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ApiError, createClient, operationKey, type Client } from '../src/payments/client.ts';
-import { address, units, formatUnits, demoAmount, USDC_MINT } from '../src/payments/values.ts';
-import { preparePayout, executePayout } from '../src/payments/payouts.ts';
-import { createInvoice } from '../src/payments/invoices.ts';
-import { activateSubscription } from '../src/payments/subscriptions.ts';
-import { inspectTransaction } from '../src/solana/transactions.ts';
+import { ApiError, createClient, operationKey, type Client } from '../../src/payments/client.ts';
+import { address, units, formatUnits, demoAmount, USDC_MINT } from '../../src/payments/values.ts';
+import { preparePayout, executePayout } from '../../src/payments/payouts.ts';
+import { createInvoice } from '../../src/payments/invoices.ts';
+import { activateSubscription } from '../../src/payments/subscriptions.ts';
+import { inspectTransaction } from '../../src/solana/transactions.ts';
 const owner = 'So11111111111111111111111111111111111111112';
 const destination = '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU';
 const sig = '1'.repeat(64);

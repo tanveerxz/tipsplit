@@ -7,7 +7,7 @@ import {
   buildEvidence,
   createEvidenceStore,
   parseImported,
-} from '../examples/stablecoin-ops-desk/evidence.ts';
+} from '../../examples/stablecoin-ops-desk/evidence.ts';
 
 const sig = '1'.repeat(64);
 

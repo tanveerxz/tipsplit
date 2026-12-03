@@ -1,26 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { createHandler } from '../examples/stablecoin-ops-desk/handler.ts';
-import { createEvidenceStore } from '../examples/stablecoin-ops-desk/evidence.ts';
-import { createIntentStore } from '../examples/stablecoin-ops-desk/intents.ts';
 // @ts-expect-error The template is plain browser JavaScript.
-import { createDemoServer } from '../templates/stablecoin-frontend/demo-server.js';
-import { a, fake, owner } from './fake-sdp.ts';
+import { createDemoServer } from '../../templates/stablecoin-frontend/demo-server.js';
+import { a, payoutRows as rows } from '../helpers/fixtures.ts';
+import { startApp } from '../helpers/server.ts';
 
-const b = '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin';
-const c = '4Nd1mBQtrMJVYVfKGEzzwr3sCNrXkWgGBxELDCbZNGWR';
-const dir = new URL('../templates/stablecoin-frontend/', import.meta.url);
-const wallet = { custodyId: 'cwlt_1', providerId: 'privy_1', address: owner, canExecute: true };
-const rows = [
-  { reference: 'ana', destination: a, amount: '0.50' },
-  { reference: 'ben', destination: b, amount: '0.30' },
-  { reference: 'cy', destination: c, amount: '0.20' },
-];
+const dir = new URL('../../templates/stablecoin-frontend/', import.meta.url);
 
 type Out = { status: number; body: any };
 interface Api {
@@ -35,51 +21,32 @@ const demoApi = (): Api => {
     post: async (path, body) => server.handle('POST', path, body),
   };
 };
-async function withRealApi<T>(work: (api: Api, sdp: ReturnType<typeof fake>) => Promise<T>) {
-  const temp = await mkdtemp(join(tmpdir(), 'alfrd-template-'));
-  const sdp = fake();
-  let n = 0;
-  const handler = createHandler({
-    client: sdp.client,
-    wallet,
-    projectId: 'proj_1',
-    setup: { hasApiKey: true, hasProjectId: true, walletId: 'cwlt_1' },
-    intents: createIntentStore(temp),
-    evidence: createEvidenceStore(temp),
-    newToken: () => `tok-${++n}`,
-    publicDir: new URL('../examples/stablecoin-ops-desk/public/', import.meta.url),
-  });
-  const server = createServer((req, res) => void handler(req, res));
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  const send = async (path: string, init?: RequestInit): Promise<Out> => {
-    const r = await fetch(base + path, init);
-    return { status: r.status, body: await r.json().catch(() => null) };
+async function withRealApi<T>(work: (api: Api) => Promise<T>) {
+  const app = await startApp();
+  const out = (r: { status: number; text: string }): Out => {
+    try {
+      return { status: r.status, body: JSON.parse(r.text) };
+    } catch {
+      return { status: r.status, body: null };
+    }
   };
   try {
-    return await work(
-      {
-        get: (path) => send(path),
-        post: (path, body) =>
-          send(path, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Origin: base },
-            body: JSON.stringify(body),
-          }),
-      },
-      sdp,
-    );
+    return await work({
+      get: async (path) => out(await app.call('GET', path)),
+      post: async (path, body) => out(await app.post(path, body as object)),
+    });
   } finally {
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
-    await rm(temp, { recursive: true, force: true });
+    await app.close();
   }
 }
 
 test('the template helper file is a verbatim copy of the example helpers', () => {
   assert.equal(
     readFileSync(new URL('kit.js', dir), 'utf8'),
-    readFileSync(new URL('../examples/stablecoin-ops-desk/public/lib.js', import.meta.url), 'utf8'),
+    readFileSync(
+      new URL('../../examples/stablecoin-ops-desk/public/lib.js', import.meta.url),
+      'utf8',
+    ),
     'run "npm run build:web"',
   );
 });
@@ -312,16 +279,7 @@ test('the template holds no secrets, inline code or off-site imports', () => {
 });
 
 test('the example server serves the template at /template/', async () => {
-  await withRealApi(async () => undefined);
-  const temp = await mkdtemp(join(tmpdir(), 'alfrd-template-'));
-  const handler = createHandler({
-    intents: createIntentStore(temp),
-    evidence: createEvidenceStore(temp),
-    publicDir: new URL('../examples/stablecoin-ops-desk/public/', import.meta.url),
-  });
-  const server = createServer((req, res) => void handler(req, res));
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const app = await startApp({ client: undefined, wallet: undefined });
   try {
     for (const path of [
       '/template/',
@@ -333,15 +291,13 @@ test('the example server serves the template at /template/', async () => {
         ...trackFiles.filter((f) => f.startsWith('tracks/')),
       ].map((f) => `/template/${f}`),
     ]) {
-      const r = await fetch(base + path);
+      const r = await app.call('GET', path);
       assert.equal(r.status, 200, path);
-      assert.match(r.headers.get('content-security-policy') ?? '', /script-src 'self'/);
+      assert.match(String(r.headers['content-security-policy']), /script-src 'self'/);
     }
-    assert.equal((await fetch(`${base}/template/README.md`)).status, 404);
-    assert.equal((await fetch(`${base}/template`)).status, 404);
+    assert.equal((await app.call('GET', '/template/README.md')).status, 404);
+    assert.equal((await app.call('GET', '/template')).status, 404);
   } finally {
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
-    await rm(temp, { recursive: true, force: true });
+    await app.close();
   }
 });

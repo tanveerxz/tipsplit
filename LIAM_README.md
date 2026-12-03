@@ -35,16 +35,16 @@ They never share keys, wallets, addresses or balances. A sandbox payment is not 
 
 ## 3. Repo map
 
-| Path                             | Role                                                                                                        |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `src/payments/`                  | **The kit.** Typed, minimal SDP calls. Teams import these server-side.                                      |
-| `src/solana/transactions.ts`     | Read-only RPC inspection (finality, net credit, reference presence).                                        |
-| `tools/cli/`                     | Command-line scripts. Everything previews first and only acts with `--execute`.                             |
-| `integrations/pay-sh/`           | `agentic.ts` launcher for the pay.sh sandbox, and `SKILL.md` for agents.                                    |
-| `examples/stablecoin-ops-desk/`  | The local web demo: handler, server, operations, intents, readiness, evidence, policy, and `public/` pages. |
-| `templates/stablecoin-frontend/` | A copyable starter for all three tracks, with an in-memory demo mode.                                       |
-| `tests/`                         | Offline tests, a fake SDP and an end-to-end suite.                                                          |
-| `tools/build-code-views.ts`      | Cuts real source into the site's code views and copies the template helper.                                 |
+| Path                             | Role                                                                                                                          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `src/payments/`                  | **The kit.** Typed, minimal SDP calls. Teams import these server-side.                                                        |
+| `src/solana/transactions.ts`     | Read-only RPC inspection (finality, net credit, reference presence).                                                          |
+| `tools/cli/`                     | Command-line scripts. Everything previews first and only acts with `--execute`.                                               |
+| `integrations/pay-sh/`           | `agentic.ts` launcher for the pay.sh sandbox, and `SKILL.md` for agents.                                                      |
+| `examples/stablecoin-ops-desk/`  | The local web demo: handler, server, operations, intents, readiness, evidence, policy, and `public/` pages.                   |
+| `templates/stablecoin-frontend/` | A copyable starter for all three tracks, with an in-memory demo mode.                                                         |
+| `tests/`                         | Offline tests by module (`kit`, `cli`, `web`, `agentic`, `template`) and shared `helpers/` (fake SDP, fixtures, test server). |
+| `tools/build-code-views.ts`      | Cuts real source into the site's code views and copies the template helper.                                                   |
 
 ### `src/payments/` (the kit)
 
@@ -118,11 +118,34 @@ The nav is duplicated across the HTML pages on purpose (the CSP rules out includ
 
 ## 7. What is proven and what is not
 
-**Proven (offline):** 105 tests against an in-memory SDP (`tests/fake-sdp.ts`) cover the routes, status handling, retries, unknown outcomes, partial payout failure, the invoice link never persisting, the evidence export, the readiness states, the pages and assets, the template's demo server matching the real route shapes, and the pay.sh launcher's refusals.
+**Proven (offline):** 110 tests against an in-memory SDP (`tests/helpers/fake-sdp.ts`) cover the routes, status handling, retries, unknown outcomes, partial payout failure, the invoice link never persisting, the evidence export, the readiness states, the pages and assets, the template's demo server matching the real route shapes, and the pay.sh launcher's refusals.
 
 **Not proven:** nothing has run against a live SDP project. No paid pay.sh sandbox call has been made. The fake SDP is our reading of the API, so a real run may differ. Say this plainly to teams and to organisers. Do not call the workflows "validated".
 
 **The first job before the day is a live check** (see section 14): `npm run setup -- check`, then a 0.10 test USDC transfer, a three-recipient payout, an invoice, and a subscription that is activated and cancelled. Preview each, execute only with approval, and write down every difference from the fake.
+
+### Tests, and how they help integrators
+
+Tests run in about two seconds with no network, no key and no funds: `npm test` (add `npm run test:coverage` for a report). They are split by module so a change finds its tests quickly:
+
+| Folder            | Covers                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------- |
+| `tests/kit/`      | `src/payments` and `src/solana`: values, client, transfers, payouts, invoices, subscriptions, audit |
+| `tests/cli/`      | Command helpers: `--execute` gating, input files, exit codes, error advice                          |
+| `tests/web/`      | Typed operations, intent store, handler guards, readiness, evidence, pages, code views, end to end  |
+| `tests/agentic/`  | The pay.sh launcher's refusals and the SKILL.md contract                                            |
+| `tests/template/` | The copyable template, and that its demo server matches the real routes                             |
+| `tests/helpers/`  | `fake-sdp.ts` (in-memory SDP), `fixtures.ts` (addresses, wallet, rows), `server.ts` (`startApp`)    |
+
+What this gives someone building on the kit:
+
+- **A test kit, not only tests.** `startApp()` runs the real handler on a real socket against the fake SDP. A team can copy `tests/helpers/`, point it at their own routes or policy, and check a change in seconds without a key.
+- **A seam for fakes.** Every payment function takes an injected `Client`, so product code is tested with `fake().client` and never needs a live call.
+- **The contract in executable form.** Tests state what an integration must keep: a preview sends nothing; an approval works once; a repeat does not resend; an unknown outcome keeps its reference; the invoice link is never stored; a reference cannot be reused for different terms.
+- **Parity for the template.** The demo server is compared to the real handler's response shapes, so a demo-mode page cannot drift from the live one.
+- **Drift guards.** Generated code views and `kit.js` fail the suite when stale.
+
+The fake is our reading of the API, not the API. Live checks are reported separately.
 
 ## 8. Running it
 
@@ -182,7 +205,7 @@ Start with the readiness panel in the Approval workspace, then the table in sect
 2. `src/payments/values.ts`, `client.ts`, `transfers.ts` (the primitives).
 3. `examples/stablecoin-ops-desk/operations.ts` and `intents.ts` (the pattern).
 4. `examples/stablecoin-ops-desk/handler.ts` (the routes and the guard).
-5. `tests/fake-sdp.ts`, `tests/operations.test.ts`, `tests/e2e.test.ts` (the contract in executable form).
+5. `tests/helpers/fake-sdp.ts`, `tests/web/operations.test.ts`, `tests/web/e2e.test.ts` (the contract in executable form).
 6. [integrations/pay-sh/SKILL.md](integrations/pay-sh/SKILL.md) for the agentic track.
 
 ## 14. Day-of runbook

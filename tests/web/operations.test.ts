@@ -3,19 +3,11 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ApiError } from '../src/payments/client.ts';
-import { a, fake, LINK, owner } from './fake-sdp.ts';
-import { createIntentStore } from '../examples/stablecoin-ops-desk/intents.ts';
-import { createOperations, OperationError } from '../examples/stablecoin-ops-desk/operations.ts';
-
-const b = '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin';
-const c = '4Nd1mBQtrMJVYVfKGEzzwr3sCNrXkWgGBxELDCbZNGWR';
-const wallet = { custodyId: 'cwlt_1', providerId: 'privy_1', address: owner, canExecute: true };
-const rows = [
-  { reference: 'ana', destination: a, amount: '0.50' },
-  { reference: 'ben', destination: b, amount: '0.30' },
-  { reference: 'cy', destination: c, amount: '0.20' },
-];
+import { ApiError } from '../../src/payments/client.ts';
+import { fake } from '../helpers/fake-sdp.ts';
+import { a, LINK, owner, payoutRows as rows, wallet } from '../helpers/fixtures.ts';
+import { createIntentStore } from '../../examples/stablecoin-ops-desk/intents.ts';
+import { createOperations, OperationError } from '../../examples/stablecoin-ops-desk/operations.ts';
 
 async function setup(projectId: string | undefined = 'proj_1') {
   const dir = await mkdtemp(join(tmpdir(), 'alfrd-ops-'));
