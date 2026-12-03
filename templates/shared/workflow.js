@@ -54,6 +54,7 @@ export function workflow({ slip, say, live, scope, render, onLock = () => {} }) 
       const view = await api('/api/' + path + '/' + encodeURIComponent(original.reference));
       render(view, false);
       if (pending && settled(view, original, false)) save(null);
+      else if (!pending && ['unknown', 'submitted', 'planned'].includes(view.status)) save(original);
       if (pending) say('error', 'Outcome is not established. Keep checking the original reference.');
       else say('ok', 'Original operation status retrieved.');
     } catch (e) {
@@ -77,6 +78,10 @@ export function workflow({ slip, say, live, scope, render, onLock = () => {} }) 
         ...(p.kind === 'action' ? { action: p.action, version: p.updatedAt, nextDueAt: p.nextDueAt } : {}),
       };
       if (p.repeat) {
+        if (['unknown', 'submitted', 'planned'].includes(p.repeat)) {
+          save(original);
+          sync();
+        }
         showSlip(slip, {
           title: 'Original operation already exists',
           rows: describe(p),

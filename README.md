@@ -16,7 +16,7 @@ That one command starts everything. Open http://localhost:8787 and follow the pa
 
 1. **Landing page:** what the hackathon is and the three tracks. It links to the guide.
 2. **`/sdp/`:** setup in about ten minutes. A free devnet account, a wallet, an API key and test USDC. Fill in `.env` yourself and never paste your key into an AI assistant.
-3. **Standalone starters:** [`/template/payouts/`](http://localhost:8787/template/payouts/), [`/template/invoices/`](http://localhost:8787/template/invoices/) and [`/template/agentic/`](http://localhost:8787/template/agentic/). Each runs in demo mode without a key. Add `?live` after setup.
+3. **Standalone starters:** [`/template/payouts/`](http://localhost:8787/template/payouts/), [`/template/invoices/`](http://localhost:8787/template/invoices/) and [`/template/agentic/`](http://localhost:8787/template/agentic/). Each runs in demo mode without a key. Add `?live` after setup. For an entirely static demo, serve only the templates with `python3 -m http.server --bind 127.0.0.1 --directory templates 8000`, then open `/payouts/`, `/invoices/` or `/agentic/` at that local origin.
 
 Check it worked:
 

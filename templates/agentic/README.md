@@ -4,7 +4,7 @@ Review proposed charges and record sandbox evidence.
 
 ## Run
 
-From the repository root, run `python3 -m http.server --bind 127.0.0.1 8000` and open http://127.0.0.1:8000/templates/agentic/. Only local static assets are loaded; API responses come from memory. No keys, packages or build step required. Reloading clears demo records.
+From the repository root, run `python3 -m http.server --bind 127.0.0.1 --directory templates 8000` and open http://127.0.0.1:8000/agentic/. Only local static assets are loaded; API responses come from memory. No keys, packages or build step required. Reloading clears demo records.
 
 For live devnet use the configured example server (`npm run web`) and open http://localhost:8787/template/agentic/?live. Never expose a key to the browser. Do not use a real recipient or real funds in a demo.
 
