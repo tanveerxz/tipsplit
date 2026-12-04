@@ -25,6 +25,17 @@ test('participant launch scripts keep the payout CLI and agent sandbox separate'
   assert.match(pkg.scripts.agentic ?? '', /integrations\/pay-sh\/agentic\.ts$/);
 });
 
+test('README puts the hackathon guide before the track launchers', async () => {
+  const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
+  const guideIndex = readme.indexOf('npm run guide');
+  const firstTrackIndex = readme.indexOf('npm run payouts');
+
+  assert.match(readme.slice(0, 600), /open the hackathon guide first/i);
+  assert.ok(guideIndex >= 0, 'README must show npm run guide');
+  assert.ok(guideIndex < firstTrackIndex, 'guide must appear before track commands');
+  assert.match(readme.slice(0, 1_200), /Ctrl\+C/);
+});
+
 test('browser launch uses a shell only for the fixed Windows start command', () => {
   const url = 'http://localhost:8787/guide/';
   assert.deepEqual(browserCommand(url, 'darwin'), { file: 'open', args: [url] });

@@ -2,6 +2,8 @@
 
 Three track-specific browser starters with independent UI code and a shared client, workflow and in-memory demo server.
 
+First time here? Start at the kit root with `npm run guide`. When you have chosen a track, stop the guide server with `Ctrl+C`, then use one of the commands below.
+
 Run one command from the kit root. It starts the local server and opens the selected starter:
 
 | Track                 | Command            | Kit implementation                                      |

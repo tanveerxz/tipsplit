@@ -2,16 +2,26 @@
 
 **Build the future of stablecoins.** A TypeScript starter for Alfrd's Payments & Money Movement track. It sends test USDC on Solana devnet and keeps the risky parts safe. You decide what to build.
 
-## Start here
+## Students: open the hackathon guide first
 
-You need Node.js 22.18+ and an email address. Nothing here involves real money.
+**`npm run guide` is the front door to the hackathon.** From the kit root, run:
 
 ```sh
 npm ci
 npm run guide
 ```
 
-The command starts the local server and opens the participant guide. No key or network payment is needed. Follow the page:
+You need Node.js 22.18+ and an email address. Nothing here involves real money. The command starts the local server and opens the complete participant guide in your browser; no key or network payment is needed.
+
+Keep that terminal open while you read the guide. When you are ready to build, press `Ctrl+C` to stop the guide server, then run exactly one track command:
+
+```sh
+npm run payouts
+npm run payments
+npm run agents
+```
+
+Use the full `npm run ...` command shown above. Each command opens that track's starter. The guide takes you through this path first:
 
 1. **Landing page:** choose a problem and see exactly what the kit provides versus what your team builds.
 2. **`/sdp/` and `/guide/quickstart/`:** set up devnet, then preview, send and verify one test-USDC payment.
@@ -46,7 +56,7 @@ Paste the returned signature into `npm run inspect -- SIGNATURE`, or open its ex
 | Programmable payments | `npm run payments` | Invoices and recurring payments                     |
 | Agentic payments      | `npm run agents`   | An agent buys inside a sandbox with pay.sh and x402 |
 
-Each command starts the same local server and opens that track's small starter in offline demo mode. Payouts and invoices use your SDP wallet only after setup and adding `?live`. The agent starter is for rehearsal and evidence; actual sandbox purchases still use `npm run agentic` in an interactive terminal. Every operational command is in the reference at the bottom of this page.
+After using `npm run guide`, stop its server with `Ctrl+C` and run one command from the table. Each command starts the same local server and opens that track's small starter in offline demo mode. Payouts and invoices use your SDP wallet only after setup and adding `?live`. The agent starter is for rehearsal and evidence; actual sandbox purchases still use `npm run agentic` in an interactive terminal. Every operational command is in the reference at the bottom of this page.
 
 ## Where things are
 
