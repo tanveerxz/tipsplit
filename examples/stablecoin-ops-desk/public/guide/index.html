@@ -315,22 +315,205 @@ npm run quickstart -- demo-001 ADDRESS 0.10</code></pre>
           >
         </div>
       </section>
-      <section class="event-section" id="ai-development">
+      <section class="event-section prompt-workshop" id="ai-development">
         <header>
-          <h2>Build with AI.</h2>
+          <p class="section-label">AI field manual</p>
+          <h2>Choose. Fill. Copy. Build.</h2>
+          <p>Four prompts to take your idea from a blank page to a judge-ready prototype.</p>
         </header>
-        <div class="event-copy">
-          <p>
-            The repository includes AGENTS.md, CLAUDE.md and MCP configurations. Ask your coding
-            assistant to reuse existing payment functions and authoritative Solana documentation.
-          </p>
-          <pre class="prompt"><code>I am participating in the Alfrd fintech hackathon.
+        <div class="prompt-library">
+          <div class="prompt-intro">
+            <p>
+              Open the repository root in your coding assistant, choose one track and replace every
+              bracketed field with your product details. The kit owns the payment plumbing; your
+              team owns the customer, rules and product experience.
+            </p>
+            <aside class="prompt-safety" aria-labelledby="prompt-safety-title">
+              <strong id="prompt-safety-title">Keep secrets out of prompts</strong>
+              Never paste API keys, tokens, hosted payment links, wallet credentials or
+              <code>.env</code> contents into a coding assistant.
+            </aside>
+          </div>
 
-Help me define the financial problem, target customers and product requirements. Reuse the existing Alfrd Solana Kit payment functions and examples.
+          <ol class="prompt-steps" aria-label="How to use the build prompts">
+            <li>
+              <span>01</span><strong>Choose and open</strong><small>Run one track launcher.</small>
+            </li>
+            <li>
+              <span>02</span><strong>Fill the brackets</strong
+              ><small>Add your product rules.</small>
+            </li>
+            <li>
+              <span>03</span><strong>Copy and build</strong
+              ><small>Paste into your assistant.</small>
+            </li>
+          </ol>
 
-Use Solana devnet or the explicitly supported pay.sh sandbox. Build a simple working prototype with correct payment handling and verifiable results.
+          <article class="build-prompt build-prompt-payouts" aria-labelledby="payouts-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Track 01 · Distribute money</p>
+                <h3 id="payouts-prompt-title">Payouts</h3>
+              </div>
+              <code class="prompt-command">npm run payouts</code>
+            </header>
+            <p class="prompt-ownership">
+              <strong>You own:</strong> the customer journey, recipient information, allocation rule
+              and approval policy.
+            </p>
+            <pre
+              class="prompt"
+              id="payouts-build-prompt"
+              tabindex="0"
+            ><code>Read AGENTS.md before changing anything. Do not open .env or expose credentials.
 
-Keep API keys and wallet credentials server-side. Use test funds only. Focus on the business use case and reuse the starter infrastructure.</code></pre>
+Build a payout application using the Alfrd Solana Kit.
+
+Product idea: [for example: a creator royalty distributor]
+Customer: [who uses it]
+Problem: [what payment problem it solves]
+Allocation rule: [for example: split revenue by verified contribution points]
+Approval rule: [who must approve a payout]
+
+Start from templates/payouts/ and templates/shared/. Reuse:
+- src/payments/recipients.ts
+- src/payments/payouts.ts
+- src/payments/values.ts
+- the existing preview, approval, idempotency and evidence flows
+
+Make the product visibly different from the starter by adding the customer journey, recipient information, allocation explanation and approval policy.
+
+Keep the application small and framework-free. Use decimal strings and bigint base units, never floating point. Preview before execution, bind approval to the exact recipients and amounts, and preserve the same operation reference across retries. Never retry an entire batch after a partial failure.
+
+Make offline demo mode work first. Do not add a database, smart contract or reconciliation engine. Run formatting, typecheck and tests when finished.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="payouts-build-prompt">
+              Copy payouts prompt
+            </button>
+          </article>
+
+          <article
+            class="build-prompt build-prompt-payments"
+            aria-labelledby="payments-prompt-title"
+          >
+            <header>
+              <div>
+                <p class="prompt-track">Track 02 · Program the terms</p>
+                <h3 id="payments-prompt-title">Programmable payments</h3>
+              </div>
+              <code class="prompt-command">npm run payments</code>
+            </header>
+            <p class="prompt-ownership">
+              <strong>You own:</strong> the payer journey, pricing, schedule policy, notifications
+              and attribution experience.
+            </p>
+            <pre
+              class="prompt"
+              id="payments-build-prompt"
+              tabindex="0"
+            ><code>Read AGENTS.md before changing anything. Do not open .env or expose credentials.
+
+Build a programmable-payments application using the Alfrd Solana Kit.
+
+Product idea: [for example: milestone invoices for freelance projects]
+Customer: [who sends and pays]
+Pricing rule: [how the amount is calculated]
+Schedule rule: [when payment becomes due or recurring]
+Late-payment rule: [what the product does when payment is late]
+
+Start from templates/invoices/ and templates/shared/. Reuse:
+- src/payments/invoices.ts
+- src/payments/subscriptions.ts
+- src/payments/recipients.ts
+- the existing reviewed-terms, approval and evidence flows
+
+Add the product-specific payer journey, pricing, schedule policy, notifications and payment-attribution view.
+
+Keep hosted payment links private to the payer. Never store or log them. Re-read updatedAt before activating or collecting a schedule and refuse if its terms changed. Show token approval state and make demo subscriptions easy to cancel.
+
+Keep the application small and framework-free. Make offline demo mode work first. Do not add a database, smart contract or reconciliation engine. Run formatting, typecheck and tests when finished.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="payments-build-prompt">
+              Copy payments prompt
+            </button>
+          </article>
+
+          <article class="build-prompt build-prompt-agentic" aria-labelledby="agentic-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Track 03 · Give software a budget</p>
+                <h3 id="agentic-prompt-title">Agentic payments</h3>
+              </div>
+              <code class="prompt-command">npm run agents</code>
+            </header>
+            <p class="prompt-ownership">
+              <strong>You own:</strong> the delegated task, provider allowlist, spending policy,
+              approval experience and evidence story.
+            </p>
+            <div class="agent-command-note">
+              <code>npm run agents</code> opens the browser design and evidence starter.
+              <code>npm run agentic</code> is the separate, manually approved sandbox terminal
+              action.
+            </div>
+            <pre
+              class="prompt"
+              id="agentic-build-prompt"
+              tabindex="0"
+            ><code>Read AGENTS.md and integrations/pay-sh/SKILL.md before changing anything. Do not open .env or expose credentials.
+
+Build an agentic-payments application using the Alfrd Solana Kit.
+
+Agent task: [for example: purchase the best approved market-research report]
+Customer: [who delegates the task]
+Allowed providers: [provider allowlist]
+Per-charge limit: [sandbox spending limit]
+Aggregate budget: [total task budget]
+Decision rule: [how the agent chooses whether a purchase is worthwhile]
+
+Start from templates/agentic/ and templates/shared/. Reuse integrations/pay-sh/agentic.ts and the official pay.sh CLI in its funded x402 sandbox.
+
+Build the task interface, provider allowlist, spending-policy explanation, approval screen and evidence presentation. Keep a human approving every individual charge in an interactive terminal.
+
+Do not implement x402, start shell commands from HTTP, automate operator approval or simulate receipts. Imported evidence must remain labelled unverified and identified as pay.sh sandbox evidence, not SDP devnet evidence.
+
+Keep the application small and framework-free. Make the browser rehearsal work offline first. Run formatting, typecheck and tests when finished.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="agentic-build-prompt">
+              Copy agentic prompt
+            </button>
+          </article>
+
+          <article class="finishing-prompt" aria-labelledby="finishing-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Final pass</p>
+                <h3 id="finishing-prompt-title">Judge-ready finishing prompt</h3>
+              </div>
+              <span>Use after your core flow works</span>
+            </header>
+            <pre
+              class="prompt"
+              id="judge-ready-prompt"
+              tabindex="0"
+            ><code>Review this Alfrd hackathon application against AGENTS.md and the guide evidence requirements.
+
+Improve only the product layer and presentation. Do not redesign the payment infrastructure.
+
+Make sure the demo clearly shows:
+1. The customer and financial problem.
+2. The rule our team added beyond the starter.
+3. Preview and explicit operator approval.
+4. A successful outcome.
+5. One rejected, failed or unknown outcome.
+6. What the evidence proves and does not prove.
+7. What would need to change before handling real funds.
+
+Keep the application lean. Remove unnecessary code, preserve offline demo mode and run formatting, typecheck and all tests.</code></pre>
+            <button
+              type="button"
+              class="prompt-copy prompt-copy-secondary"
+              data-copy-target="judge-ready-prompt"
+            >
+              Copy finishing prompt
+            </button>
+          </article>
         </div>
       </section>
       <section class="event-section" id="schedule">
@@ -434,5 +617,6 @@ Keep API keys and wallet credentials server-side. Use test funds only. Focus on 
       </section>
     </main>
     <script type="module" src="/nav.js"></script>
+    <script type="module" src="/guide/page.js"></script>
   </body>
 </html>

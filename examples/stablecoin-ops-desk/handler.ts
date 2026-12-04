@@ -38,6 +38,7 @@ const TEMPLATE_FILES = [
 const PAGE_FILES = new Map<string, [file: string, type: string]>([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/guide/', ['guide/index.html', 'text/html; charset=utf-8']],
+  ['/guide/page.js', ['guide/page.js', 'text/javascript; charset=utf-8']],
   ['/sdp/', ['sdp/index.html', 'text/html; charset=utf-8']],
   ['/guide/quickstart/', ['guide/quickstart/index.html', 'text/html; charset=utf-8']],
   ['/guide/build/', ['guide/build/index.html', 'text/html; charset=utf-8']],

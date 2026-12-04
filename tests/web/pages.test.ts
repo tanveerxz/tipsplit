@@ -61,6 +61,28 @@ test('the standalone guide is allowlisted, linked and complete', async () => {
     ])
       assert.match(guide.text, new RegExp(criterion));
     for (const amount of ['$1,000', '$500', '$300', '$200']) assert.ok(guide.text.includes(amount));
+    for (const text of [
+      'Choose. Fill. Copy. Build.',
+      'Build a payout application using the Alfrd Solana Kit.',
+      'Build a programmable-payments application using the Alfrd Solana Kit.',
+      'Build an agentic-payments application using the Alfrd Solana Kit.',
+      'Judge-ready finishing prompt',
+      'Never paste API keys, tokens, hosted payment links, wallet credentials',
+      'npm run agentic',
+    ])
+      assert.ok(guide.text.includes(text), text);
+    const copyTargets = [...guide.text.matchAll(/data-copy-target="([^"]+)"/g)].map(
+      (match) => match[1] ?? '',
+    );
+    assert.deepEqual(copyTargets, [
+      'payouts-build-prompt',
+      'payments-build-prompt',
+      'agentic-build-prompt',
+      'judge-ready-prompt',
+    ]);
+    assert.equal(new Set(copyTargets).size, copyTargets.length);
+    for (const target of copyTargets)
+      assert.match(guide.text, new RegExp(`<pre[^>]*id="${target}"[^>]*><code>`));
     assert.doesNotMatch(guide.text, /Challenge 04|04[^<]*Reconciliation/i);
     assert.equal((await web.call('GET', '/guide/index.html')).status, 404);
   } finally {
@@ -104,7 +126,7 @@ test('guide navigation resolves, marks the current page and uses no inline code'
         assert.equal((await web.call('GET', asset ?? '')).status, 200, asset);
     }
     for (const href of hrefs) assert.equal((await web.call('GET', href)).status, 200);
-    for (const src of ['/styles.css', '/nav.js'])
+    for (const src of ['/styles.css', '/nav.js', '/guide/page.js'])
       assert.equal((await web.call('GET', src)).status, 200);
     assert.equal((await web.call('GET', '/guide')).status, 404);
     assert.equal((await web.call('POST', '/guide/')).status, 403);
