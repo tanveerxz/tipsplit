@@ -69,8 +69,6 @@ After using `npm run guide`, stop its server with `Ctrl+C` and run one command f
 | `examples/stablecoin-ops-desk/` | The local web demo, with a policy file for your own rules. |
 | `templates/`                    | Three track apps; copy an app and its shared sibling.      |
 
-How the demo works under the hood, and its limits, are in [LIAM_README.md](LIAM_README.md).
-
 ## Ground rules
 
 - Devnet test USDC only. Ten recipients and 100 USDC per operation at most.

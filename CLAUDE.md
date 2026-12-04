@@ -2,7 +2,7 @@
 
 ## Working in this repository
 
-- Code map: `src/payments/` holds the SDP calls, `src/solana/` the read-only transaction inspection, `tools/cli/` the command-line scripts, `integrations/pay-sh/` the pay.sh integration, `examples/stablecoin-ops-desk/` the optional local web demo (pages, a localhost-only server, a policy file, typed intents in `operations.ts`, readiness and evidence export), and `tests/` the offline tests. `README.md` is the short front door, the command reference is at the bottom of the README and `LIAM_README.md` explains the whole repo.
+- Code map: `src/payments/` holds the SDP calls, `src/solana/` the read-only transaction inspection, `tools/cli/` the command-line scripts, `integrations/pay-sh/` the pay.sh integration, `examples/stablecoin-ops-desk/` the optional local web demo (pages, a localhost-only server, a policy file, typed intents in `operations.ts`, readiness and evidence export), and `tests/` the offline tests. `README.md` is the participant front door and command reference; `AGENTS.md` contains the repository boundaries for coding assistants.
 - Never open, print or search `.env`. To check the configuration, run `npm run setup -- check`.
 - Commands change state or move test USDC only with `--execute`. Run the preview first and get the participant's approval for each execution.
 - The payment workflows have not been validated end to end against a live SDP project. Do not describe them as proven.
