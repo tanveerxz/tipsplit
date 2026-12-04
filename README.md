@@ -8,11 +8,10 @@ You need Node.js 22.18+ and an email address. Nothing here involves real money.
 
 ```sh
 npm ci
-cp .env.example .env
-npm run web
+npm run guide
 ```
 
-That one command starts everything. Open http://localhost:8787 and follow the page:
+The command starts the local server and opens the participant guide. No key or network payment is needed. Follow the page:
 
 1. **Landing page:** choose a problem and see exactly what the kit provides versus what your team builds.
 2. **`/sdp/` and `/guide/quickstart/`:** set up devnet, then preview, send and verify one test-USDC payment.
@@ -41,13 +40,13 @@ Paste the returned signature into `npm run inspect -- SIGNATURE`, or open its ex
 
 ## Pick a track
 
-| Track                 | Start with                                          | Page                               |
-| --------------------- | --------------------------------------------------- | ---------------------------------- |
-| Payouts               | Pay several people in one batch                     | `/examples/payouts/`               |
-| Programmable payments | Invoices and recurring payments                     | `/examples/programmable-payments/` |
-| Agentic payments      | An agent buys inside a sandbox with pay.sh and x402 | `/examples/agentic-payments/`      |
+| Track                 | Run                | Start with                                          |
+| --------------------- | ------------------ | --------------------------------------------------- |
+| Payouts               | `npm run payouts`  | Pay several people in one batch                     |
+| Programmable payments | `npm run payments` | Invoices and recurring payments                     |
+| Agentic payments      | `npm run agents`   | An agent buys inside a sandbox with pay.sh and x402 |
 
-Each page shows the code, the statuses to expect and what can go wrong. Payouts and invoices use your SDP wallet. Agentic payments use pay.sh's separate sandbox wallet, not your SDP key. Every command is in the reference at the bottom of this page.
+Each command starts the same local server and opens that track's small starter in offline demo mode. Payouts and invoices use your SDP wallet only after setup and adding `?live`. The agent starter is for rehearsal and evidence; actual sandbox purchases still use `npm run agentic` in an interactive terminal. Every operational command is in the reference at the bottom of this page.
 
 ## Where things are
 
@@ -83,7 +82,7 @@ Building with an AI assistant? Give it [AGENTS.md](AGENTS.md).
 <details>
 <summary>Every command, by track</summary>
 
-Every command previews first and only changes state or moves test USDC with `--execute`. Setup steps and the API key permissions are on the SDP page (`/sdp/` when `npm run web` is running).
+Operational commands preview first and only change state or move test USDC with `--execute`. Setup steps and API-key permissions are on the SDP page opened through `npm run guide`.
 
 ### Setup
 
@@ -107,8 +106,8 @@ The second `inspect` also checks the recipient's credit. A missing finalised RPC
 1. Register each recipient: `npm run setup -- recipient contact-001 ADDRESS --execute`.
 2. Copy the returned IDs and address into a local JSON file shaped like `tools/cli/payout.example.json`.
 3. Choose a unique business run reference.
-4. `npm run payouts -- run payout.local.json` estimates the batch. Append `--execute` after review.
-5. `npm run payouts -- status BATCH_ID` shows each recipient's result.
+4. `npm run payouts:cli -- run payout.local.json` estimates the batch. Append `--execute` after review.
+5. `npm run payouts:cli -- status BATCH_ID` shows each recipient's result.
 
 A batch may settle in several transactions, and each failed recipient shows its reason. A run reference never pays twice, so retry failed recipients from the dashboard.
 

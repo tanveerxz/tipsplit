@@ -155,7 +155,7 @@ async function refusal(status: number, error: unknown, headers?: Record<string, 
 test('retry refusals say what to check next', async () => {
   assert.match(
     await refusal(409, { code: 'TRANSFER_BATCH_RUN_EXISTS', details: { batchId: 'batch_9' } }),
-    /payouts -- status batch_9/,
+    /payouts:cli -- status batch_9/,
   );
   assert.match(await refusal(429, { code: 'RATE_LIMITED' }, { 'Retry-After': '12' }), /12 seconds/);
   assert.match(await refusal(409, { code: 'IDEMPOTENCY_KEY_IN_FLIGHT' }), /same reference/);

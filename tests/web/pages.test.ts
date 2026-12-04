@@ -45,6 +45,13 @@ test('the standalone guide is allowlisted, linked and complete', async () => {
       'Give software the ability to pay.',
     ])
       assert.match(guide.text, new RegExp(heading.replace('.', '\\.')));
+    for (const command of [
+      'npm run guide',
+      'npm run payouts',
+      'npm run payments',
+      'npm run agents',
+    ])
+      assert.ok(guide.text.includes(command), command);
     for (const criterion of [
       'Real-world importance',
       'Quality of prototype',

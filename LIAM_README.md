@@ -99,7 +99,7 @@ Security posture: the server only accepts requests addressed to its own host and
 
 ## 6. The website
 
-`npm run web` serves, on `localhost:8787`:
+`npm run guide` starts the local server and opens the guide. `npm run payouts`, `npm run payments` and `npm run agents` open the three copyable starters. `npm run web` remains the no-auto-open server command. All serve, on `localhost:8787`:
 
 - `/` landing page, `/guide/` event brief, `/guide/quickstart/`, `/guide/build/` (extension map), `/guide/evidence/` (what to show judges), `/guide/solana-basics/`
 - `/sdp/` the setup walkthrough (the main unblocker)
@@ -152,7 +152,7 @@ The fake is our reading of the API, not the API. Live checks are reported separa
 ```sh
 npm ci
 cp .env.example .env     # then fill in SDP_API_KEY, SDP_PROJECT_ID, SDP_WALLET_ID yourself
-npm run web              # landing page, guide, SDP setup and the template
+npm run guide            # opens the participant guide
 npm run setup -- check   # read-only: says what to fix next
 ```
 

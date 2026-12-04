@@ -173,6 +173,12 @@
             Take one of the three challenges below, or bring your own idea, as long as it fits
             Payments &amp; Money Movement.
           </p>
+          <div class="checkpoint">
+            <strong>Start here</strong>
+            From the repository root, <code>npm run guide</code> opens this page. When you choose a
+            track, run <code>npm run payouts</code>, <code>npm run payments</code> or
+            <code>npm run agents</code>. Each command opens that starter in offline demo mode.
+          </div>
         </div>
       </section>
       <section class="event-section challenge-section" id="challenges">
@@ -183,6 +189,9 @@
         <div class="event-tracks">
           <article>
             <h3>Distribute money.</h3>
+            <p class="track-command">
+              <code>npm run payouts</code><span>Open the payout starter</span>
+            </p>
             <p>
               Build contractor payroll, creator royalties, seller payouts, supplier payments, group
               expenses or remittances across multiple recipients.
@@ -194,7 +203,7 @@
             </p>
             <pre><code>npm run setup -- check
 npm run setup -- recipient contact-001 ADDRESS --execute
-npm run payouts -- run payout.local.json</code></pre>
+npm run payouts:cli -- run payout.local.json</code></pre>
             <p>
               Copy <code>tools/cli/payout.example.json</code>, review the estimate, then append
               <code>--execute</code>. A batch settles as individual payments, each with its own
@@ -207,6 +216,9 @@ npm run payouts -- run payout.local.json</code></pre>
           </article>
           <article>
             <h3>Make payments programmable.</h3>
+            <p class="track-command">
+              <code>npm run payments</code><span>Open the invoice and schedule starter</span>
+            </p>
             <p>
               Build invoicing, checkout, approval flows, recurring supplier payments, memberships,
               subscriptions or milestone payments.
@@ -240,6 +252,9 @@ npm run invoice -- status REQUEST_ID</code></pre>
           </article>
           <article>
             <h3>Give software the ability to pay.</h3>
+            <p class="track-command">
+              <code>npm run agents</code><span>Open the agent rehearsal starter</span>
+            </p>
             <p>
               Build research agents, pay-per-use data, automated procurement or software purchasing
               API access within developer-defined constraints.

@@ -7,10 +7,10 @@ Supervise a local rehearsal and record unverified sandbox evidence.
 From the repository root, run:
 
 ```sh
-npm run web
+npm run agents
 ```
 
-Open http://localhost:8787/template/agentic/. Demo API responses come from memory; no key or external API call is needed. Reloading clears demo records. Use the unconfigured kit for a strictly offline demonstration.
+The command opens http://localhost:8787/template/agentic/. Demo API responses come from memory; no key or external API call is needed. Reloading clears demo records. Use the unconfigured kit for a strictly offline demonstration.
 
 Add `?live` to use the local example server's evidence store. This does not launch pay.sh or connect to SDP.
 

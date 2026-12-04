@@ -30,7 +30,7 @@ export function hint(error: ApiError): string | null {
   if (reason === 'wallet_out_of_scope')
     return 'Edit the API key in the dashboard and select this wallet under Access.';
   if (code === 'TRANSFER_BATCH_RUN_EXISTS')
-    return `This payout run already exists and will not pay again. Check it: npm run payouts -- status ${batchId ?? 'BATCH_ID'}`;
+    return `This payout run already exists and will not pay again. Check it: npm run payouts:cli -- status ${batchId ?? 'BATCH_ID'}`;
   if (code && Object.hasOwn(ADVICE, code)) return ADVICE[code]!;
   if (error.status === 429) {
     const wait = retryAfter === undefined ? 'a minute' : `${retryAfter} seconds`;

@@ -7,8 +7,10 @@ import { run } from '../../tools/cli/common.ts';
 import { createHandler, type WebDeps } from './handler.ts';
 import { createEvidenceStore } from './evidence.ts';
 import { createIntentStore } from './intents.ts';
+import { launchPath, openBrowser } from './launch.ts';
 
 await run(async () => {
+  const startPath = launchPath(process.argv.slice(2));
   const port = Number(process.env.WEB_PORT ?? 8787);
   if (!Number.isInteger(port) || port < 1024 || port > 65535)
     throw new Error('Set WEB_PORT to a whole number from 1024 to 65535');
@@ -48,9 +50,11 @@ await run(async () => {
   });
   for (const track of ['payouts', 'invoices', 'agentic'])
     console.log(`Starter: http://localhost:${port}/template/${track}/`);
+  const startUrl = `http://localhost:${port}${startPath ?? ''}`;
+  if (startPath && process.env.ALFRD_NO_BROWSER !== '1') openBrowser(startUrl);
   console.log(
     payments.wallet
-      ? `Open http://localhost:${port} (devnet, wallet ${payments.wallet.address}). Stop with Ctrl+C.`
-      : `Open http://localhost:${port} (${setupNote}). Stop with Ctrl+C.`,
+      ? `Open ${startUrl} (devnet, wallet ${payments.wallet.address}). Stop with Ctrl+C.`
+      : `Open ${startUrl} (${setupNote}). Stop with Ctrl+C.`,
   );
 });

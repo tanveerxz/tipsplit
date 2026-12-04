@@ -140,7 +140,7 @@ function renderReadiness(panel, readiness) {
       'p',
       { class: 'aside' },
       readiness.restartRequired
-        ? 'Edit .env, then stop and restart the server with npm run web.'
+        ? 'Edit .env, then stop and restart the npm run command you used.'
         : 'No restart is needed. Reload this page once it is fixed.',
     ),
     el(

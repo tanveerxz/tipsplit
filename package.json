@@ -9,7 +9,11 @@
   "scripts": {
     "setup": "node --env-file-if-exists=.env tools/cli/setup.ts",
     "quickstart": "node --env-file-if-exists=.env tools/cli/quickstart.ts",
-    "payouts": "node --env-file-if-exists=.env tools/cli/payouts.ts",
+    "guide": "node --env-file-if-exists=.env examples/stablecoin-ops-desk/server.ts guide",
+    "payouts": "node --env-file-if-exists=.env examples/stablecoin-ops-desk/server.ts payouts",
+    "payments": "node --env-file-if-exists=.env examples/stablecoin-ops-desk/server.ts payments",
+    "agents": "node --env-file-if-exists=.env examples/stablecoin-ops-desk/server.ts agents",
+    "payouts:cli": "node --env-file-if-exists=.env tools/cli/payouts.ts",
     "invoice": "node --env-file-if-exists=.env tools/cli/invoice.ts",
     "subscription": "node --env-file-if-exists=.env tools/cli/subscription.ts",
     "web": "node --env-file-if-exists=.env examples/stablecoin-ops-desk/server.ts",

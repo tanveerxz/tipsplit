@@ -78,10 +78,10 @@ function failureState(error: unknown): ReadinessState {
 }
 
 const COMMANDS: Partial<Record<ReadinessState, string[]>> = {
-  configuration_missing: ['cp .env.example .env', 'npm run setup -- check', 'npm run web'],
-  invalid_credentials: ['npm run setup -- check', 'npm run web'],
-  wallet_not_selected: ['npm run setup -- check', 'npm run web'],
-  wallet_inaccessible: ['npm run setup -- check', 'npm run web'],
+  configuration_missing: ['cp .env.example .env', 'npm run setup -- check', 'npm run guide'],
+  invalid_credentials: ['npm run setup -- check', 'npm run guide'],
+  wallet_not_selected: ['npm run setup -- check', 'npm run guide'],
+  wallet_inaccessible: ['npm run setup -- check', 'npm run guide'],
   insufficient_funds: ['npm run setup -- check'],
   ready: ['npm run quickstart -- demo-001 RECIPIENT_ADDRESS 0.10'],
 };

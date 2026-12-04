@@ -1348,6 +1348,29 @@ select {
   font: 400 clamp(2.4rem, 4vw, 4.5rem)/0.9 var(--serif);
   letter-spacing: -0.045em;
 }
+
+.track-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.track-command code {
+  color: var(--blue);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.track-command span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: right;
+}
 .track-card p {
   line-height: 1.55;
 }

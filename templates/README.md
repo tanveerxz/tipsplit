@@ -2,13 +2,13 @@
 
 Three track-specific browser starters with independent UI code and a shared client, workflow and in-memory demo server.
 
-Run `npm run web` from the kit root, then open one of:
+Run one command from the kit root. It starts the local server and opens the selected starter:
 
-| Track                 | Local page          | Kit implementation                                      |
-| --------------------- | ------------------- | ------------------------------------------------------- |
-| Payouts               | /template/payouts/  | `src/payments/payouts.ts`, `recipients.ts`              |
-| Programmable payments | /template/invoices/ | `src/payments/invoices.ts`, `subscriptions.ts`          |
-| Agentic payments      | /template/agentic/  | `integrations/pay-sh/agentic.ts`, example `evidence.ts` |
+| Track                 | Command            | Kit implementation                                      |
+| --------------------- | ------------------ | ------------------------------------------------------- |
+| Payouts               | `npm run payouts`  | `src/payments/payouts.ts`, `recipients.ts`              |
+| Programmable payments | `npm run payments` | `src/payments/invoices.ts`, `subscriptions.ts`          |
+| Agentic payments      | `npm run agents`   | `integrations/pay-sh/agentic.ts`, example `evidence.ts` |
 
 **Copy the selected app and all of `shared/` together, as siblings.** The selected folder alone is not portable. For live mode, keep the rest of the kit or implement the same server contracts.
 

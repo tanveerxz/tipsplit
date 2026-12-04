@@ -7,10 +7,10 @@ Issue a private invoice or manage an outgoing schedule.
 From the repository root, run:
 
 ```sh
-npm run web
+npm run payments
 ```
 
-Open http://localhost:8787/template/invoices/. Demo API responses come from memory; no key or external API call is needed. Reloading clears demo records. Use the unconfigured kit for a strictly offline demonstration.
+The command opens http://localhost:8787/template/invoices/. Demo API responses come from memory; no key or external API call is needed. Reloading clears demo records. Use the unconfigured kit for a strictly offline demonstration.
 
 After configuring SDP devnet, run `npm run setup -- check` and restart the web server. Add `?live` to the URL to use the real kit routes with test USDC.
 
