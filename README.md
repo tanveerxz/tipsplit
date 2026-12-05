@@ -4,7 +4,7 @@ Weekly tip pooling for UK restaurants, with a record staff can check and a payou
 
 Tracks: Alfrd x Solana "Money That Moves", ElevenLabs "Money Talks", n8n "Flow State".
 
-> **Status at code freeze: payouts are MOCKED.** `TIPSPLIT_MOCK` is on by default. Mock payments move no money, their signatures look like `MOCK-xxxxxx-1` and they have no Explorer link. The live backend (`examples/tipsplit/live.ts`) is a stub that is being wired to the kit's batch payout. See [Mocked](#mocked).
+> **Status:** the live devnet payout backend (`examples/tipsplit/live.ts`) is built and tested offline against a fake SDP. Run it with `TIPSPLIT_MOCK=0`. MOCK mode is still the default for rehearsals: mock payments move no money, their signatures look like `MOCK-xxxxxx-1` and they have no Explorer link. See [Mock mode](#mock-mode).
 
 ## What it does
 
@@ -31,14 +31,20 @@ All data is synthetic: The Lantern, Hackney is a made-up restaurant, with four m
 
 ## Where Solana is used
 
-- **One batch payout per week** through SDP on devnet, using the kit's `src/payments/payouts.ts`.
-- **Token:** test USDC, devnet mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` (from `src/payments/values.ts`). No real money.
-- **Week reference as batch `externalId`:** `tips-<site>-<week>` is the batch's external ID and idempotency key, so the same week cannot be sent twice.
-- **Explorer links:** each confirmed recipient gets a link of the form `https://explorer.solana.com/tx/<signature>?cluster=devnet`.
+TipSplit makes **one batched devnet USDC payout per week** through the Alfrd Solana Kit, which calls the Solana Developer Platform (SDP). Code: `examples/tipsplit/live.ts`, using only the kit's `src/payments/` functions.
 
-**Devnet transaction (TODO, replace before submission):** `SIGNATURE_PLACEHOLDER`, https://explorer.solana.com/tx/SIGNATURE_PLACEHOLDER?cluster=devnet
+- **Payer:** the restaurant's SDP devnet wallet (`SDP_WALLET_ID`). **Recipients:** each staff wallet, registered once as an SDP recipient (`registerRecipient`) and cached in `runs/tipsplit/live-recipients.json`.
+- **Token:** test USDC, devnet mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`. No real money. The kit caps a batch at 10 recipients and 100 test USDC.
+- **Week ID as batch reference:** `tips-<site>-<week>`, for example `tips-lantern-2026-W49`, is the batch `externalId` and the scope of the SDP idempotency key. Each line is `tips-<week>-<staff>`.
+- **Ledger check before sending:** `runs/tipsplit/live-ledger.json` maps each week reference to its batch. Execute is serialised per week, and the ledger is read before any send.
+- **Repeat:** if the week is recorded as `sent`, execute returns the existing batch with `alreadyPaid: true` and sends nothing. SDP's idempotency on the same reference is a second guard.
+- **Insufficient funds:** the wallet balance is checked before sending. If it is short: "Insufficient test USDC", nothing sent, nothing recorded.
+- **Unknown outcome:** a timeout, a dropped connection or a batch response that does not match the plan is never retried and never gets a new reference. The ledger marks the week `check` (with the batch ID if SDP returned one), the page says "check before retrying", and that week stays locked until someone checks it in the SDP dashboard.
+- **Status and proof:** `getPayout` gives per-recipient status and the transaction signature, shown as a devnet Explorer link: `https://explorer.solana.com/tx/<signature>?cluster=devnet`. Check one with `npm run inspect -- <signature>`.
 
-Until this line holds a real signature, no TipSplit payment has been made on-chain.
+**Devnet transaction (TODO, replace after the live run):** `SIGNATURE_PLACEHOLDER`, https://explorer.solana.com/tx/SIGNATURE_PLACEHOLDER?cluster=devnet
+
+Until this line holds a real signature, no TipSplit payment has been confirmed on-chain.
 
 ## How to run
 
@@ -47,7 +53,7 @@ Node 22.18 or newer is recommended. It also works on Node 22.17, because the npm
 ```sh
 npm ci
 npm run tipsplit        # starts on http://localhost:8787, MOCK payouts by default
-npm run test:tipsplit   # tests for the split rule
+npm run test:tipsplit   # split rule, mock and live backend tests (offline, no funds)
 ```
 
 Settings (put them in `.env`, never commit it):
@@ -61,7 +67,7 @@ Settings (put them in `.env`, never commit it):
 | `WEB_PORT`                                       | Port, default `8787`.                                                                                          |
 | `SDP_API_KEY`, `SDP_PROJECT_ID`, `SDP_WALLET_ID` | The kit's SDP settings, needed for live mode only. See the kit guide below.                                    |
 
-Live mode (`TIPSPLIT_MOCK=0`) does not start yet: `live.ts` throws until it is wired.
+Live mode: set `TIPSPLIT_MOCK=0`. It needs the three SDP settings, a wallet with test USDC and a little SOL (`npm run setup -- check` must end with `Next: Ready`), and the seed wallets in `data/tipsplit.json` replaced with devnet wallets you control.
 
 ### Tunnel for n8n and ElevenLabs
 
@@ -137,7 +143,8 @@ Also local only: `GET /api/tipsplit/config` (site, weeks, staff names, mock flag
 - The split rule (`examples/tipsplit/split.js`) and its tests (`tests/tipsplit/`).
 - Synthetic seed data (`data/tipsplit.json`) and sheet CSVs (`data/sheets/`).
 - The TipSplit server (`examples/tipsplit/server.ts`, `tips.ts`): payout contract, voice tool routes, disputes, tunnel key guard.
-- The MOCK payout backend (`examples/tipsplit/mock.ts`).
+- The live devnet payout backend (`examples/tipsplit/live.ts`): ledger, single-use preview tokens, balance check, unknown-outcome lock.
+- The MOCK payout backend (`examples/tipsplit/mock.ts`) for rehearsals.
 - Manager and staff pages (`templates/tipsplit/`).
 - The n8n workflow (`n8n/tipsplit-workflow.json`).
 - The ElevenLabs agent setup (`elevenlabs/`).
@@ -151,7 +158,7 @@ From the [Alfrd Solana Kit](https://github.com/trilltino/alfrd-solana-kit), MIT 
 - `examples/alfrd-kit/` handler for every request TipSplit does not handle itself.
 - `src/payments/` for the SDP client, wallet lookup and batch payout.
 
-## Mocked
+## Mock mode
 
 - **Payout execution.** With `TIPSPLIT_MOCK` on (the default), approving a week records a mock batch in `runs/tipsplit/mock-batches.json`. No SDP call is made and no money or token moves.
 - **Signatures.** Mock signatures look like `MOCK-xxxxxx-1`. They are not Solana transactions and have no Explorer link. The pages and the voice agent label them MOCK.
@@ -159,7 +166,7 @@ From the [Alfrd Solana Kit](https://github.com/trilltino/alfrd-solana-kit), MIT 
 
 What is real in MOCK mode: the split, the week reference, "Already paid" on a repeat, single-use preview tokens, held staff, the voice tools and disputes.
 
-This stays mocked until `examples/tipsplit/live.ts` is wired to `src/payments/payouts.ts`.
+Set `TIPSPLIT_MOCK=0` to use the live devnet backend instead. The live path is tested offline against a fake SDP (`tests/tipsplit/live.test.ts`); a devnet run is confirmed only once the signature above is filled in.
 
 ## Compliance note
 
