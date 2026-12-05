@@ -4,70 +4,61 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>TipSplit · Manager</title>
+    <title>TipSplit · Payouts</title>
     <link rel="stylesheet" href="../shared/base.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header>
-      <div class="brand">
-        <strong>TipSplit</strong>
-        <small id="site">Tip pool</small>
-      </div>
-      <div class="header-end">
-        <nav class="guide-links" aria-label="Pages">
-          <a href="./" data-nav="manager">Manager</a>
-          <a href="staff.html" data-nav="staff">Staff</a>
-        </nav>
-        <span id="mode" class="badge"></span>
-      </div>
-    </header>
-    <main>
-      <div class="hero">
-        <p class="eyebrow">Weekly tip pool</p>
-        <h1>Approve this week's tips.</h1>
-        <p class="lede">
-          Tips are split by hours worked and role points, then paid to every staff wallet in one
-          batch. Each week can only be paid once.
-        </p>
-      </div>
-      <div id="notice" class="notice" role="status" hidden></div>
-      <div class="workspace">
-        <div class="col">
-          <section class="card">
-            <form id="pick" class="pick">
-              <label
-                >Week
-                <select id="week"></select
-              ></label>
-              <button type="submit" class="primary">Preview split</button>
-              <button type="button" id="check">Check payment status</button>
-            </form>
-          </section>
-          <section id="preview" class="card" hidden></section>
-          <section id="result" class="card" hidden></section>
+    <div class="app">
+      <nav class="sidebar" aria-label="TipSplit">
+        <div class="org">
+          <strong>TipSplit</strong>
+          <span id="site">Tip pool</span>
         </div>
-        <aside class="col">
-          <section class="card dark">
-            <p class="eyebrow">How the split works</p>
-            <p>Share = your hours x role points, divided by everyone's, times the pool.</p>
-            <p class="aside">
-              Amounts are exact to 6 decimals. Any rounding remainder goes to the largest share, so
-              the split always adds up to the pool.
-            </p>
-            <p class="aside">Staff without a wallet are held and flagged. Everyone else is paid.</p>
-          </section>
-          <section class="card">
-            <h2>Disputes</h2>
-            <div id="disputes"><p class="aside">Loading</p></div>
-          </section>
-        </aside>
-      </div>
-    </main>
-    <footer>
-      TipSplit demo. Synthetic staff and tips, devnet test USDC only.
-      <button type="button" id="reset" class="link" hidden>Reset MOCK payouts</button>
-    </footer>
+        <a href="./" data-nav="manager">Payouts</a>
+        <a href="staff.html" data-nav="staff">Staff view</a>
+        <div class="sidebar-foot">
+          <span id="mode" class="mode"></span>
+          <span>Synthetic data. Devnet test USDC only.</span>
+          <button type="button" id="reset" class="link" hidden>Reset MOCK payouts</button>
+        </div>
+      </nav>
+      <main class="page">
+        <div class="pagebar">
+          <h1>Tip payouts</h1>
+          <form id="pick" class="toolbar">
+            <label class="inline"
+              >Week
+              <select id="week"></select
+            ></label>
+            <button type="submit" class="primary">Preview split</button>
+            <button type="button" id="check">Check payment status</button>
+          </form>
+        </div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div class="layout">
+          <div class="stack-main">
+            <section id="preview" class="panel" hidden></section>
+            <section id="result" class="panel" hidden></section>
+            <p class="empty" id="empty">Pick a week and preview the split.</p>
+          </div>
+          <div class="stack-side">
+            <section class="panel">
+              <h2>Allocation rule</h2>
+              <p>Share = hours x role points, divided by the team total, times the pool.</p>
+              <p class="muted">
+                Exact to 6 decimals. The rounding remainder goes to the largest share. Staff without
+                a wallet are held, everyone else is paid. One payment per week.
+              </p>
+            </section>
+            <section class="panel">
+              <h2>Disputes</h2>
+              <div id="disputes"><p class="muted">Loading</p></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
     <script type="module" src="manager.js"></script>
   </body>
 </html>

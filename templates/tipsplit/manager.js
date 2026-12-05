@@ -14,6 +14,7 @@ function renderPreview(p) {
   const held = p.recipients.filter((r) => r.status === 'held');
   const box = $('preview');
   box.hidden = false;
+  $('empty').hidden = true;
   box.replaceChildren(
     el(
       'div',
@@ -28,10 +29,11 @@ function renderPreview(p) {
         r.role,
         r.hours,
         r.points,
-        el('strong', {}, usdc(r.amount)),
+        usdc(r.amount),
         r.percent + '%',
         badge(r.status, r.holdReason),
       ]),
+      [2, 3, 4, 5],
     ),
     el(
       'dl',
@@ -88,6 +90,7 @@ function renderPreview(p) {
 function renderBatch(b) {
   const box = $('result');
   box.hidden = false;
+  $('empty').hidden = true;
   const failed = b.recipients.filter((r) => r.status === 'failed');
   box.replaceChildren(
     el('div', { class: 'head' }, el('h2', {}, 'Payout ' + b.week), badge(b.status)),
@@ -99,6 +102,7 @@ function renderBatch(b) {
     table(
       ['Name', 'Amount', 'Status', 'Transaction'],
       b.recipients.map((r) => [r.name, usdc(r.amount), badge(r.status), txCell(r, b.mock)]),
+      [1],
     ),
   );
   for (const h of b.held)

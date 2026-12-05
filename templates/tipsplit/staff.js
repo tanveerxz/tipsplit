@@ -1,56 +1,47 @@
 import { $, el } from '../shared/kit.js';
-import { badge, call, say, setup, txCell, usdc } from './common.js';
+import { badge, call, say, setup, table, txCell, usdc } from './common.js';
 
 const WIDGET_SRC = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
 let config;
 
-function weekCard(name, w, mock) {
+function weekRow(name, w, mock) {
   const row = w.recipients.find((r) => r.name === name);
   const paid = w.batch?.recipients.find((r) => r.name === name);
   const held = w.batch?.held.find((r) => r.name === name);
   const status = paid?.status ?? (held || row.status === 'held' ? 'held' : 'not_paid_yet');
-  return el(
-    'section',
-    { class: 'card week' },
-    el(
-      'div',
-      { class: 'head' },
-      el('h2', {}, w.week),
+  return {
+    cells: [
+      w.week,
+      row.hours,
+      row.points + ' (' + row.role + ')',
+      row.percent + '%',
+      usdc(w.total),
+      usdc(row.amount),
       badge(status, status === 'held' ? row.holdReason : null),
-    ),
-    el('p', { class: 'big' }, usdc(row.amount)),
-    el(
-      'dl',
-      { class: 'totals' },
-      el('div', {}, el('dt', {}, 'Hours'), el('dd', {}, row.hours)),
-      el('div', {}, el('dt', {}, 'Role points'), el('dd', {}, row.points + ' (' + row.role + ')')),
-      el('div', {}, el('dt', {}, 'Share of pool'), el('dd', {}, row.percent + '%')),
-      el('div', {}, el('dt', {}, 'Tip pool'), el('dd', {}, usdc(w.total))),
-    ),
-    ...(row.note ? [el('p', { class: 'build-note' }, 'Rota note: ' + row.note)] : []),
-    el(
-      'p',
-      {},
-      'Payment: ',
       paid ? txCell(paid, mock) : el('span', { class: 'aside' }, 'None yet'),
-    ),
-    el(
-      'p',
-      { class: 'aside' },
-      'Sources: rota sheet hours, staff sheet role points, ' + w.source + '.',
-    ),
-  );
+    ],
+    note: row.note ? w.week + ': ' + row.note : null,
+  };
 }
 
 async function render() {
   const name = $('person').value;
   const { ok, data } = await call('/api/tipsplit/overview');
   if (!ok) return say('error', 'Could not load your tips.');
+  const rows = data.weeks
+    .slice()
+    .reverse()
+    .map((w) => weekRow(name, w, data.mock));
+  const notes = rows.filter((r) => r.note);
   $('weeks').replaceChildren(
-    ...data.weeks
-      .slice()
-      .reverse()
-      .map((w) => weekCard(name, w, data.mock)),
+    table(
+      ['Week', 'Hours', 'Role points', 'Share', 'Pool', 'My tips', 'Status', 'Transaction'],
+      rows.map((r) => r.cells),
+      [1, 2, 3, 4, 5],
+    ),
+    ...(notes.length
+      ? [el('p', { class: 'build-note' }, ...notes.map((r) => 'Rota note, ' + r.note + '. '))]
+      : []),
   );
   const mine = data.disputes.filter((d) => d.name === name);
   $('disputes').replaceChildren(

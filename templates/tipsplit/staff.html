@@ -4,48 +4,51 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <title>TipSplit · My tips</title>
+    <title>TipSplit · Staff view</title>
     <link rel="stylesheet" href="../shared/base.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header>
-      <div class="brand">
-        <strong>TipSplit</strong>
-        <small id="site">Tip pool</small>
-      </div>
-      <div class="header-end">
-        <nav class="guide-links" aria-label="Pages">
-          <a href="./" data-nav="manager">Manager</a>
-          <a href="staff.html" data-nav="staff">Staff</a>
-        </nav>
-        <span id="mode" class="badge"></span>
-      </div>
-    </header>
-    <main>
-      <div class="hero">
-        <p class="eyebrow">My tips</p>
-        <h1>See how your tips were split.</h1>
-        <p class="lede">Your hours, your share of the pool and every payment, week by week.</p>
-      </div>
-      <div id="notice" class="notice" role="status" hidden></div>
-      <section class="card">
-        <form id="pick" class="pick">
-          <label
-            >I am
-            <select id="person"></select
-          ></label>
-          <button type="button" id="ask" class="primary">Ask about my pay</button>
-        </form>
-        <div id="voice" class="voice" hidden></div>
-      </section>
-      <div id="weeks" class="weeks"></div>
-      <section class="card">
-        <h2>My disputes</h2>
-        <div id="disputes"></div>
-      </section>
-    </main>
-    <footer>TipSplit demo. Synthetic staff and tips, devnet test USDC only.</footer>
+    <div class="app">
+      <nav class="sidebar" aria-label="TipSplit">
+        <div class="org">
+          <strong>TipSplit</strong>
+          <span id="site">Tip pool</span>
+        </div>
+        <a href="./" data-nav="manager">Payouts</a>
+        <a href="staff.html" data-nav="staff">Staff view</a>
+        <div class="sidebar-foot">
+          <span id="mode" class="mode"></span>
+          <span>Synthetic data. Devnet test USDC only.</span>
+        </div>
+      </nav>
+      <main class="page">
+        <div class="pagebar">
+          <h1>My tips</h1>
+          <form id="pick" class="toolbar">
+            <label class="inline"
+              >Staff member
+              <select id="person"></select
+            ></label>
+            <button type="button" id="ask" class="primary">Ask about my pay</button>
+          </form>
+        </div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div id="voice" class="panel voice" hidden></div>
+        <section class="panel">
+          <h2>Weekly payouts</h2>
+          <div id="weeks"></div>
+          <p class="muted">
+            Sources: hours from the rota sheet, role points from the staff sheet, pool from the card
+            terminal tips export.
+          </p>
+        </section>
+        <section class="panel">
+          <h2>My disputes</h2>
+          <div id="disputes"></div>
+        </section>
+      </main>
+    </div>
     <script type="module" src="staff.js"></script>
   </body>
 </html>

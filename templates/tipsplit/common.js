@@ -31,7 +31,7 @@ export async function setup(active) {
   if (!ok) throw new Error('The TipSplit server did not answer. Is npm run tipsplit running?');
   $('site').textContent = data.siteName;
   const mode = $('mode');
-  mode.textContent = data.mock ? 'MOCK payouts: no money moves' : 'Live: devnet test USDC';
+  mode.textContent = data.mock ? 'MOCK payouts, no money moves' : 'Live, devnet test USDC';
   mode.dataset.mock = String(data.mock);
   for (const link of document.querySelectorAll('[data-nav]'))
     if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
@@ -76,18 +76,24 @@ export function txCell(recipient, mock) {
   return el('span', { class: 'aside' }, 'No transaction yet');
 }
 
-export function table(headings, rows) {
+// numeric: column indexes to right-align with tabular figures.
+export function table(headings, rows, numeric = []) {
+  const cls = (i) => (numeric.includes(i) ? { class: 'num' } : {});
   return el(
     'div',
     { class: 'table-wrap' },
     el(
       'table',
       {},
-      el('thead', {}, el('tr', {}, ...headings.map((h) => el('th', { scope: 'col' }, h)))),
+      el(
+        'thead',
+        {},
+        el('tr', {}, ...headings.map((h, i) => el('th', { scope: 'col', ...cls(i) }, h))),
+      ),
       el(
         'tbody',
         {},
-        ...rows.map((cells) => el('tr', {}, ...cells.map((c) => el('td', {}, c ?? '')))),
+        ...rows.map((cells) => el('tr', {}, ...cells.map((c, i) => el('td', cls(i), c ?? '')))),
       ),
     ),
   );
