@@ -6,11 +6,11 @@ First time here? Start at the kit root with `npm run guide`. When you have chose
 
 Run one command from the kit root. It starts the local server and opens the selected starter:
 
-| Track                 | Command            | Kit implementation                                      |
-| --------------------- | ------------------ | ------------------------------------------------------- |
-| Payouts               | `npm run payouts`  | `src/payments/payouts.ts`, `recipients.ts`              |
-| Programmable payments | `npm run payments` | `src/payments/invoices.ts`, `subscriptions.ts`          |
-| Agentic payments      | `npm run agents`   | `integrations/pay-sh/agentic.ts`, example `evidence.ts` |
+| Track                 | Command            | Kit implementation                                           |
+| --------------------- | ------------------ | ------------------------------------------------------------ |
+| Payouts               | `npm run payouts`  | `src/payments/payouts.ts`, `recipients.ts`                   |
+| Programmable payments | `npm run payments` | `src/payments/invoices.ts`, `subscriptions.ts`               |
+| Agentic payments      | `npm run agents`   | `integrations/pay-sh/agentic.ts`, `seller.ts`, `evidence.ts` |
 
 The "Guide" and "setup" links in each header point at pages on the example server; delete them when you copy the app into your own project.
 

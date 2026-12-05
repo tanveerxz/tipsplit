@@ -75,7 +75,23 @@ export function mount(root, { say, slip }) {
   });
   async function list() {
     const { imported } = await api('/api/imported-evidence');
+    const { receipts } = await api('/api/seller-receipts').catch(() => ({ receipts: [] }));
     recorded.replaceChildren(
+      el('h3', {}, 'Seller receipts'),
+      ...receipts.map((r) =>
+        el(
+          'article',
+          { class: 'evidence-entry' },
+          el('span', { class: 'status', 'data-progress': 'unknown' }, 'Unverified'),
+          el('p', {}, 'Sample seller saw ' + r.method + ' ' + r.path),
+          el('p', { class: 'charge' }, r.priceUsd + ' sandbox USD'),
+          el('p', { class: 'aside' }, r.observedAt),
+          el('p', { class: 'aside' }, r.provenance),
+        ),
+      ),
+      ...(receipts.length
+        ? []
+        : [el('p', { class: 'aside' }, 'No receipts yet. Run npm run seller and buy once.')]),
       el('h3', {}, 'Imported evidence'),
       ...imported.map((e) =>
         el(
@@ -154,7 +170,7 @@ export function mount(root, { say, slip }) {
         'div',
         {},
         el('h2', {}, 'Payment session'),
-        el('p', {}, 'Actual x402 approvals happen in the official pay.sh CLI, not in this page.'),
+        el('p', {}, 'Charges are approved in the official pay.sh CLI, not in this page.'),
       ),
       el(
         'div',

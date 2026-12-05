@@ -5,6 +5,7 @@ import { ApiError, type Client, type Fetch } from '../../src/payments/client.ts'
 import { formatUnits, record } from '../../src/payments/values.ts';
 import { balance, type Wallet } from '../../src/payments/wallets.ts';
 import { hint } from '../../tools/cli/hints.ts';
+import { createReceiptStore, type ReceiptStore } from '../../integrations/pay-sh/seller.ts';
 import { buildEvidence, createEvidenceStore, type EvidenceStore } from './evidence.ts';
 import { createIntentStore, type IntentStore } from './intents.ts';
 import { createOperations, OperationError } from './operations.ts';
@@ -18,6 +19,7 @@ export interface WebDeps {
   projectId?: string | undefined;
   intents?: IntentStore;
   evidence?: EvidenceStore;
+  sellerReceipts?: ReceiptStore;
   publicDir: URL;
   devReload?: DevReloader;
   fetcher?: Fetch;
@@ -155,6 +157,7 @@ export function createHandler(deps: WebDeps) {
   const newToken = deps.newToken ?? (() => randomBytes(24).toString('hex'));
   const store = deps.intents ?? createIntentStore('runs');
   const evidenceStore = deps.evidence ?? createEvidenceStore('runs');
+  const sellerReceipts = deps.sellerReceipts ?? createReceiptStore('runs');
   const stamp = () => new Date(now()).toISOString();
 
   const operations = createOperations({
@@ -215,6 +218,8 @@ export function createHandler(deps: WebDeps) {
       });
       return json(res, 200, { imported: entry });
     }
+    if (req.method === 'GET' && path === '/api/seller-receipts')
+      return json(res, 200, { receipts: await sellerReceipts.list() });
     if (req.method === 'GET' && path === '/api/imported-evidence')
       return json(res, 200, { imported: await evidenceStore.list() });
     if (path.startsWith('/api/')) sdp();

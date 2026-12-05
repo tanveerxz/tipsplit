@@ -106,8 +106,13 @@
             Some web services charge per request using the x402 protocol. The service answers with
             HTTP 402 and a price. The caller pays, then asks again and gets the answer.
             <code>pay</code> is the official pay.sh command line that does this for an agent. The
-            kit starts it as <code>pay --sandbox --x402 codex</code>, in a hosted sandbox with a
-            temporary wallet of test funds.
+            kit starts it as <code>pay --sandbox codex</code>, in a hosted sandbox with a temporary
+            wallet of test funds. The kit also ships a sample seller, so you can run the whole
+            purchase on your machine: <code>npm run seller</code> in one terminal,
+            <code>npm run agentic</code> in another (add <code>claude</code> to use Claude Code).
+            You need <code>pay</code> 0.17.0 and the <code>codex</code> or <code>claude</code> CLI
+            installed. The seller's receipts are unverified, and a paid call end to end has not yet
+            been confirmed.
           </p>
           <p>
             Do not implement x402 in your project. Your project decides what the agent may buy and
@@ -255,7 +260,7 @@ Per-charge limit: [for example: 0.05 USDC in the sandbox]
 Aggregate budget: [for example: 0.20 USDC for the task]
 Decision rule: [for example: buy only when the report matches the task and the price is within both limits]
 
-Start from templates/agentic/ and templates/shared/. Reuse integrations/pay-sh/agentic.ts and the official pay.sh CLI in its funded x402 sandbox.
+Start from templates/agentic/ and templates/shared/. Reuse integrations/pay-sh/agentic.ts and the official pay.sh CLI in its funded pay.sh sandbox and the sample seller (npm run seller).
 
 Build the task interface, provider allowlist, spending-policy explanation, approval screen and evidence presentation. The operator runs npm run agentic in an interactive terminal and approves every individual charge there.
 

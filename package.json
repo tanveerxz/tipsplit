@@ -19,6 +19,7 @@
     "subscription": "node --env-file-if-exists=.env tools/cli/subscription.ts",
     "web": "node --env-file-if-exists=.env examples/alfrd-kit/server.ts",
     "agentic": "node integrations/pay-sh/agentic.ts",
+    "seller": "node integrations/pay-sh/seller.ts",
     "inspect": "node --env-file-if-exists=.env tools/cli/inspect.ts",
     "test": "node --test \"tests/**/*.test.ts\"",
     "test:coverage": "node --test --experimental-test-coverage \"tests/**/*.test.ts\"",

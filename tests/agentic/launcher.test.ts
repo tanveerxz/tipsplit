@@ -17,11 +17,15 @@ const runtime = (overrides: Partial<AgenticRuntime> = {}): AgenticRuntime => ({
   ...overrides,
 });
 
-test('agentic command is fixed to an interactive x402 sandbox session', () => {
+test('agentic command is fixed to an interactive sandbox session', () => {
   const command = createAgenticCommand(runtime());
   assert.equal(command.file, 'pay');
-  assert.deepEqual(command.args, ['--sandbox', '--x402', 'codex']);
+  assert.deepEqual(command.args, ['--sandbox', 'codex']);
   assert.deepEqual(command.env, { PATH: 'test-path' });
+});
+
+test('agentic command can start Claude Code instead of Codex', () => {
+  assert.deepEqual(createAgenticCommand(runtime(), 'claude').args, ['--sandbox', 'claude']);
 });
 
 test('agentic command refuses non-interactive and automated environments', () => {
@@ -63,7 +67,7 @@ test('agentic launcher reports the boundary and launches exactly once', async ()
   };
   await runAgentic(runtime(), dependencies);
   assert.equal(commands.length, 1);
-  assert.deepEqual(commands[0]?.args, ['--sandbox', '--x402', 'codex']);
+  assert.deepEqual(commands[0]?.args, ['--sandbox', 'codex']);
   assert.match(messages.join(' '), /ephemeral sandbox wallet/);
   assert.match(messages.join(' '), /Real funds: none/);
 });

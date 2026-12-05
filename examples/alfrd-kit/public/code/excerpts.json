@@ -222,12 +222,11 @@
       "label": "Launcher",
       "file": "integrations/pay-sh/agentic.ts",
       "explanation": "This excerpt is cut from the real kit source.",
-      "firstLine": 30,
-      "code": "export function createAgenticCommand(runtime: AgenticRuntime): AgenticCommand {\n  if (!runtime.inputIsTTY || !runtime.outputIsTTY)\n    throw new Error('Run agentic payments in an interactive terminal so pay can ask for approval.');\n\n  const override = Object.entries(runtime.env).find(\n    ([name, value]) =>\n      configured(value) && (name === 'CI' || name === 'NO_DNA' || name.startsWith('PAY_')),\n  );\n  if (override)\n    throw new Error(`Unset ${override[0]} before starting the sandbox payment session.`);\n\n  return {\n    file: 'pay',\n    args: ['--sandbox', '--x402', 'codex'],\n    env: { ...runtime.env },\n  };\n}",
+      "firstLine": 42,
+      "code": "export function createAgenticCommand(\n  runtime: AgenticRuntime,\n  agent: Agent = 'codex',\n): AgenticCommand {\n  if (!runtime.inputIsTTY || !runtime.outputIsTTY)\n    throw new Error('Run agentic payments in an interactive terminal so pay can ask for approval.');\n  refuseOverrides(runtime.env);\n  return { file: 'pay', args: ['--sandbox', agent], env: { ...runtime.env } };\n}",
       "highlight": [
-        2,
-        7,
-        14
+        5,
+        8
       ]
     }
   ],

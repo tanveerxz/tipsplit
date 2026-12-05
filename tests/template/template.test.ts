@@ -289,6 +289,7 @@ test('every route the template calls exists on the real server', async () => {
       '/api/payouts/',
       '/api/payouts/preview',
       '/api/readiness',
+      '/api/seller-receipts',
       '/api/subscription-actions/preview',
       '/api/subscriptions/',
       '/api/subscriptions/preview',

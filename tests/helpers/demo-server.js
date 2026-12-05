@@ -330,6 +330,7 @@ export function createDemoServer({ now = Date.now, newToken = () => crypto.rando
       }),
     ],
     [/^\/api\/imported-evidence$/, () => ({ imported })],
+    [/^\/api\/seller-receipts$/, () => ({ receipts: [] })],
     [
       /^\/api\/(payouts|invoices|subscriptions)\/([A-Za-z0-9_-]+)$/,
       (m) =>

@@ -28,8 +28,9 @@ Copy the entire `shared/` folder, including the generated client, approval workf
 
 - `POST /api/evidence/import`
 - `GET /api/imported-evidence`
+- `GET /api/seller-receipts`
 
-These routes call the example server's evidence.ts. Actual payments use integrations/pay-sh/agentic.ts via npm run agentic in an interactive terminal. The pay.sh hosted Surfpool sandbox is separate from SDP devnet. The page does not need SDP readiness, launch the CLI or approve actual x402 charges.
+These routes call the example server's evidence.ts and the sample seller's receipt file. For a real purchase run `npm run seller` in one terminal and `npm run agentic` in another; both are interactive and every charge is approved by you. Seller receipts are unverified: the seller saw a forwarded request, nothing was checked on-chain. The pay.sh hosted Surfpool sandbox is separate from SDP devnet. The page does not need SDP readiness, launch the CLI or approve actual x402 charges.
 
 The browser uses `../shared/kit.js`, a verbatim copy of the example client. Credentials and signing remain server-side. No new routes are required.
 

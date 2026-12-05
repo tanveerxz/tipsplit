@@ -54,11 +54,11 @@ Paste the returned signature into `npm run inspect -- SIGNATURE`, or open its ex
 
 ## Pick a track
 
-| Track                 | Run                | Start with                                          |
-| --------------------- | ------------------ | --------------------------------------------------- |
-| Payouts               | `npm run payouts`  | Pay several people in one batch                     |
-| Programmable payments | `npm run payments` | Invoices and recurring payments                     |
-| Agentic payments      | `npm run agents`   | An agent buys inside a sandbox with pay.sh and x402 |
+| Track                 | Run                | Start with                                 |
+| --------------------- | ------------------ | ------------------------------------------ |
+| Payouts               | `npm run payouts`  | Pay several people in one batch            |
+| Programmable payments | `npm run payments` | Invoices and recurring payments            |
+| Agentic payments      | `npm run agents`   | An agent buys inside a sandbox with pay.sh |
 
 After using `npm run guide`, stop its server with `Ctrl+C` and run one command from the table. Each command starts the same local server and opens that track's small starter. Payouts and invoices send from your SDP wallet, so finish the SDP setup first. The agent starter reviews proposed purchases and records evidence; actual sandbox purchases still use `npm run agentic` in an interactive terminal. Every operational command is in the reference at the bottom of this page.
 
@@ -144,10 +144,13 @@ Install the official [pay CLI](https://pay.sh/docs/toolchain/install), then star
 
 ```sh
 pay --version
-npm run agentic
+npm run seller      # terminal one: sample paid endpoint, $0.01 per request
+npm run agentic     # terminal two: agent session; you approve each charge
 ```
 
-The launcher is pinned to the tested `pay 0.17.0`. It forces the funded sandbox and x402, and refuses CI, non-interactive terminals, `NO_DNA` and inherited `PAY_*` variables. pay.sh owns a separate ephemeral wallet and shows each payment for approval. Check the service, recipient, amount and network before you approve, and stop if a quote is unclear or changes.
+The seller's gateway answers unpaid requests with HTTP 402 and records a receipt when a request is forwarded. Receipts are unverified (not checked on-chain). Unpaid refusal was checked; a paid call end to end has not been confirmed. Needs the `codex` or `claude` CLI installed.
+
+The launcher is pinned to the tested `pay 0.17.0`. It starts the funded sandbox with `codex` (or `claude`: `npm run agentic claude`) and refuses CI, non-interactive terminals, `NO_DNA` and inherited `PAY_*` variables. pay.sh owns a separate ephemeral wallet and shows each payment for approval. Check the service, recipient, amount and network before you approve, and stop if a quote is unclear or changes.
 
 The launcher keeps the terminal rather than piping `pay` into the web demo, because pay 0.17.0 has no stable quote-binding interface. A browser preview must never imply it authorises a later, different x402 challenge.
 
