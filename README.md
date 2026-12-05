@@ -4,9 +4,11 @@
 
 ## Students: open the hackathon guide first
 
-**`npm run guide` is the front door to the hackathon.** From the kit root, run:
+**`npm run guide` is the front door to the hackathon.** Clone the repository, then run:
 
 ```sh
+git clone https://github.com/trilltino/alfrd-solana-kit.git
+cd alfrd-solana-kit
 npm ci
 npm run guide
 ```
