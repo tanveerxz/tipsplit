@@ -27,7 +27,7 @@ All data is synthetic: The Lantern, Hackney is a made-up restaurant, with four m
 ## Who pays and who receives
 
 - **Pays:** the restaurant's SDP devnet wallet (`SDP_WALLET_ID`), funded with test USDC.
-- **Receives:** each staff member's Solana devnet wallet, listed in the staff sheet. The wallets in the seed data are placeholders. Replace them with devnet wallets you control before a live payout.
+- **Receives:** each staff member's Solana devnet wallet, listed in the staff sheet. In the demo these are four SDP sandbox wallets created for the synthetic staff, so every payout is visible in the SDP dashboard.
 
 ## Where Solana is used
 
@@ -67,7 +67,7 @@ Settings (put them in `.env`, never commit it):
 | `WEB_PORT`                                       | Port, default `8787`.                                                                                          |
 | `SDP_API_KEY`, `SDP_PROJECT_ID`, `SDP_WALLET_ID` | The kit's SDP settings, needed for live mode only. See the kit guide below.                                    |
 
-Live mode: set `TIPSPLIT_MOCK=0`. It needs the three SDP settings, a wallet with test USDC and a little SOL (`npm run setup -- check` must end with `Next: Ready`), and the seed wallets in `data/tipsplit.json` replaced with devnet wallets you control.
+Live mode: set `TIPSPLIT_MOCK=0`. It needs the three SDP settings, a wallet with test USDC and a little SOL (`npm run setup -- check` must end with `Next: Ready`), and staff wallets in `data/tipsplit.json` that are devnet wallets you control.
 
 ### Tunnel for n8n and ElevenLabs
 

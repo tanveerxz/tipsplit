@@ -1,6 +1,6 @@
 {
   "synthetic": true,
-  "note": "Synthetic demo data. Names, hours and tips are invented. Wallets are devnet placeholders; replace them with devnet wallets you control before a live payout.",
+  "note": "Synthetic demo data. Names, hours and tips are invented. Staff wallets are devnet SDP sandbox wallets created for this demo.",
   "site": "lantern",
   "siteName": "The Lantern, Hackney (demo restaurant)",
   "weeks": ["2026-W48", "2026-W49"],
@@ -9,33 +9,63 @@
       "name": "Amara Okafor",
       "role": "Supervisor",
       "points": 12,
-      "wallet": "46WLrJxam93pBKGLQP67nYqv739qXVatodMckKFonQUm"
+      "wallet": "82MNhfMhr2two8GmrBJQk8o49P6gQPBzCuWe6Gq3LBEW"
     },
     {
       "name": "Priya Shah",
       "role": "Server",
       "points": 10,
-      "wallet": "DR2QNMF22HRgYHkzd1ZoD7CJmkjKc2dMS5n91DPTBXAQ"
+      "wallet": "4YpUDNX9MheuqPc2ahjrzQegm4BpGxH2G3SD86cYcPEx"
     },
     {
       "name": "Tom Byrne",
       "role": "Bartender",
       "points": 10,
-      "wallet": "9BnvfDuhxdod9Y9stnneuixMcXUhWWCj8iTttYKeCBHS"
+      "wallet": "D6hS5PBzrqDqNwj42Cma6mP3YjPbL3aSQoE1cCfDt5Y5"
     },
     {
       "name": "Kwame Mensah",
       "role": "Chef",
       "points": 8,
-      "wallet": "ZM3m41g7X6j2cbVsi9sfp6agd4vVUqatMRtRk5Q9Jc6"
+      "wallet": "5CFRhHqfXJ7oh7nF1io9ETcfAv9YAzJZk2DyqiLP6z7Z"
     }
   ],
   "rota": [
-    { "week": "2026-W48", "name": "Amara Okafor", "hours": 38, "shifts": 5, "note": "" },
-    { "week": "2026-W48", "name": "Priya Shah", "hours": 32, "shifts": 4, "note": "" },
-    { "week": "2026-W48", "name": "Tom Byrne", "hours": 30, "shifts": 4, "note": "" },
-    { "week": "2026-W48", "name": "Kwame Mensah", "hours": 40, "shifts": 5, "note": "" },
-    { "week": "2026-W49", "name": "Amara Okafor", "hours": 38, "shifts": 5, "note": "" },
+    {
+      "week": "2026-W48",
+      "name": "Amara Okafor",
+      "hours": 38,
+      "shifts": 5,
+      "note": ""
+    },
+    {
+      "week": "2026-W48",
+      "name": "Priya Shah",
+      "hours": 32,
+      "shifts": 4,
+      "note": ""
+    },
+    {
+      "week": "2026-W48",
+      "name": "Tom Byrne",
+      "hours": 30,
+      "shifts": 4,
+      "note": ""
+    },
+    {
+      "week": "2026-W48",
+      "name": "Kwame Mensah",
+      "hours": 40,
+      "shifts": 5,
+      "note": ""
+    },
+    {
+      "week": "2026-W49",
+      "name": "Amara Okafor",
+      "hours": 38,
+      "shifts": 5,
+      "note": ""
+    },
     {
       "week": "2026-W49",
       "name": "Priya Shah",
@@ -50,7 +80,13 @@
       "shifts": 5,
       "note": "Covered Priya Shah on Friday and Saturday evening"
     },
-    { "week": "2026-W49", "name": "Kwame Mensah", "hours": 40, "shifts": 5, "note": "" }
+    {
+      "week": "2026-W49",
+      "name": "Kwame Mensah",
+      "hours": 40,
+      "shifts": 5,
+      "note": ""
+    }
   ],
   "tips": [
     {
