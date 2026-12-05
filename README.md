@@ -13,6 +13,8 @@ npm ci
 npm run guide
 ```
 
+You need Node.js 22.18 or newer (`node --version`).
+
 Keep that terminal open while you read the guide. When you are ready to build, press `Ctrl+C` to stop the guide server, then run exactly one track command:
 
 ```sh
@@ -63,6 +65,8 @@ Paste the returned signature into `npm run inspect -- SIGNATURE`, or open its ex
 | Agentic payments      | `npm run agents`   | An agent buys inside a sandbox with pay.sh |
 
 After using `npm run guide`, stop its server with `Ctrl+C` and run one command from the table. Each command starts the same local server and opens that track's small starter. Payouts and invoices send from your SDP wallet, so finish the SDP setup first. The agent starter reviews proposed purchases and records evidence; actual sandbox purchases still use `npm run agentic` in an interactive terminal. Every operational command is listed at the bottom of this page.
+
+Words used here: a subscription, a standing order and a recurring payment are the same thing. `npm run agents` opens the agent starter page; `npm run agentic` starts the live sandbox session in your terminal.
 
 ## Where things are
 
@@ -144,9 +148,17 @@ Consider the usual causes: a wallet with no devnet SOL or USDC, the provider wal
 
 ## Submission
 
-A working devnet demo, a public transaction signature, a repository with a README another person can follow, and a credible financial use case. A Loom or YouTube walkthrough, or a document explaining the product, also helps the judges. The judges score real-world importance, prototype quality, originality, technical and research depth, and commercial or deployment potential. See `/guide/quickstart/#submission` for what to show. The frontend templates are provided and are expected to be intuitive and relevant to the product you choose to build, so adapt them rather than submitting them unchanged. Running the starter earns no points on its own.
+To submit, bring:
 
-Building with an AI assistant? Give it [AGENTS.md](AGENTS.md).
+- A working devnet demo.
+- A public transaction signature.
+- A repository with a README another person can follow.
+- A credible financial use case.
+- Optional but helpful: a Loom or YouTube walkthrough, or a document explaining the product.
+
+The judges score real-world importance, prototype quality, originality, technical and research depth, and commercial or deployment potential. See `/guide/quickstart/#submission` for what to show. The frontend templates are provided and are expected to be intuitive and relevant to the product you choose to build, so adapt them rather than submitting them unchanged. Running the starter earns no points on its own.
+
+Building with an AI assistant? Give it [AGENTS.md](AGENTS.md). The repository's `.mcp.json`, `.cursor/mcp.json` and `.codex/config.toml` connect assistants to the public Solana documentation server at `mcp.solana.com`, so questions you ask there go to that service. Delete those files if you do not want that.
 
 Operational commands preview first and only change state or move test USDC with `--execute`. Setup steps and API-key permissions are on the SDP page opened through `npm run guide`.
 
@@ -214,9 +226,9 @@ npm run agentic     # terminal two: agent session; you approve each charge
 
 The seller's gateway answers unpaid requests with HTTP 402 and records a receipt when a request is forwarded. Receipts are unverified (not checked on-chain). Unpaid refusal was checked; a paid call end to end has not been confirmed. Needs the `codex` or `claude` CLI installed.
 
-The launcher is pinned to the tested `pay 0.17.0`. It starts the funded sandbox with `codex` (or `claude`: `npm run agentic claude`) and refuses CI, non-interactive terminals, `NO_DNA` and inherited `PAY_*` variables. pay.sh owns a separate ephemeral wallet and shows each payment for approval. Check the service, recipient, amount and network before you approve, and stop if a quote is unclear or changes.
+The launcher only runs with `pay 0.17.0`, the version its arguments were checked against, and stops on any other. It starts the funded sandbox with `codex` (or `claude`: `npm run agentic claude`) and refuses CI, non-interactive terminals, `NO_DNA` and inherited `PAY_*` variables. pay.sh owns a separate ephemeral wallet and shows each payment for approval. Check the service, recipient, amount and network before you approve, and stop if a quote is unclear or changes.
 
-The launcher keeps the terminal rather than piping `pay` into the web demo, because pay 0.17.0 has no stable quote-binding interface. A browser preview must never imply it authorises a later, different x402 challenge.
+The launcher keeps the terminal rather than piping `pay` into the web demo, because pay 0.17.0 has no stable quote-binding interface. A browser preview must never suggest it approves a later charge, because that charge could have a different price or payee.
 
 ### Retrying safely
 

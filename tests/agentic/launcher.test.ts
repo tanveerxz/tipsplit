@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createAgenticCommand,
+  installedVersion,
+  launchProcess,
   runAgentic,
   TESTED_PAY_VERSION,
   type AgenticCommand,
@@ -80,5 +82,27 @@ test('agentic launcher surfaces a failed pay session', async () => {
       write: () => undefined,
     }),
     /exited with code 7/,
+  );
+});
+
+test('launchProcess runs the command and returns its exit code', async () => {
+  const run = (code: number) =>
+    launchProcess(
+      { file: process.execPath, args: ['-e', `process.exit(${code})`], env: process.env },
+      process.cwd(),
+    );
+  assert.equal(await run(0), 0);
+  assert.equal(await run(3), 3);
+});
+
+test('launchProcess rejects when the command does not exist', async () => {
+  await assert.rejects(
+    launchProcess({ file: 'alfrd-no-such-command', args: [], env: process.env }, process.cwd()),
+  );
+});
+
+test('installedVersion rejects when the command cannot run', () => {
+  assert.throws(() =>
+    installedVersion({ file: 'alfrd-no-such-command', args: [], env: process.env }, process.cwd()),
   );
 });

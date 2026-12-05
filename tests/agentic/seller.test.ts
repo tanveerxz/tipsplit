@@ -12,6 +12,7 @@ import {
   createReceiptStore,
   createSellerCommand,
   createUpstream,
+  describeListenError,
   forwardedPaymentHeaders,
   PRODUCT_PATH,
   runSeller,
@@ -173,4 +174,11 @@ test('the seller runs the gateway and always stops the upstream', async () => {
     /exited with code 3/,
   );
   assert.deepEqual(failed.events, ['upstream up', 'upstream down']);
+});
+
+test('a port clash gets a plain message and other errors pass through', () => {
+  const clash = Object.assign(new Error('listen'), { code: 'EADDRINUSE' });
+  assert.match(describeListenError(clash).message, /Port 4020 is already in use/);
+  const other = Object.assign(new Error('boom'), { code: 'EACCES' });
+  assert.equal(describeListenError(other), other);
 });

@@ -146,12 +146,20 @@ export interface SellerDependencies {
   write(message: string): void;
 }
 
-function listen(handler: ReturnType<typeof createUpstream>): Promise<Server> {
+export function describeListenError(error: NodeJS.ErrnoException): Error {
+  return error.code === 'EADDRINUSE'
+    ? new Error(
+        `Port ${UPSTREAM_PORT} is already in use. Stop the other npm run seller, or whatever is using it, and try again.`,
+      )
+    : error;
+}
+
+export function listen(handler: ReturnType<typeof createUpstream>): Promise<Server> {
   return new Promise((resolveServer, reject) => {
     const server = createServer((req, res) => {
       handler(req, res).catch(() => send(res, 500, { error: 'Seller error' }));
     });
-    server.once('error', reject);
+    server.once('error', (error) => reject(describeListenError(error)));
     server.listen(UPSTREAM_PORT, UPSTREAM_HOST, () => resolveServer(server));
   });
 }
@@ -193,6 +201,9 @@ export async function runSeller(
   const upstream = await dependencies.startUpstream(createUpstream({ store }));
   dependencies.write(
     `Sample seller: GET http://${GATEWAY_ADDRESS}${PRODUCT_PATH} costs $${PRODUCT_PRICE_USD}.`,
+  );
+  dependencies.write(
+    'The pay.sh gateway can take about 30 seconds to start. Wait for it before buying.',
   );
   dependencies.write('Paid requests are recorded in runs/seller-receipts.json. Stop with Ctrl+C.');
   try {
