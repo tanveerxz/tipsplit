@@ -26,17 +26,18 @@
             <span>Guide</span><span class="menu-mark" aria-hidden="true">+</span>
           </button>
           <div class="examples-panel" id="guide-panel" hidden>
+            <a href="/guide/"
+              ><strong>Hackathon guide</strong><small>The event, templates and schedule.</small></a
+            >
             <a href="/guide/quickstart/"
               ><strong>QuickStart</strong
               ><small>Choose a track, then send your first payment.</small></a
             >
-            <a href="/guide/"
-              ><strong>Hackathon guide</strong
-              ><small>The event, challenges, schedule and judging.</small></a
-            >
             <a href="/guide/build/"
-              ><strong>Using the Kit</strong
-              ><small>Find your extension points and reuse the safe payment flow.</small></a
+              ><strong>Using the Kit</strong><small>Prompts to get you started.</small></a
+            >
+            <a href="/guide/submissions/"
+              ><strong>Submissions</strong><small>What to hand in and how it is judged.</small></a
             >
           </div>
         </div>
@@ -240,7 +241,7 @@ This creates one devnet wallet and moves no funds. Do not run anything else.</pr
             <span>the command the agent runs</span>
           </p>
 
-          <h3>5. Fund the wallet with devnet USDC</h3>
+          <h3>5. Fund the wallet with devnet USDC and SOL</h3>
           <p>
             A new wallet is empty, and SDP can only send what the wallet holds. Payouts, transfers
             and standing orders fail until it has test USDC. Test USDC is free and has no real
@@ -265,10 +266,10 @@ This creates one devnet wallet and moves no funds. Do not run anything else.</pr
             only devnet USDC.
           </p>
           <p>
-            The wallet also needs a little <strong>SOL</strong>. Standing orders sign an on-chain
-            approval, and that step fails with <code>TRANSACTION_FAILED</code> while the wallet
-            holds 0 SOL. Open <a href="https://faucet.solana.com">faucet.solana.com</a>, choose
-            <strong>Devnet</strong>, paste the same wallet address and request 1 SOL.
+            <strong>Then add SOL.</strong> The wallet also needs a little SOL. Standing orders sign
+            an on-chain approval, and that step fails with <code>TRANSACTION_FAILED</code> while the
+            wallet holds 0 SOL. Open <a href="https://faucet.solana.com">faucet.solana.com</a>,
+            choose <strong>Devnet</strong>, paste the same wallet address and request 1 SOL.
           </p>
 
           <h3>6. Check the wallet and finish your .env</h3>
@@ -377,11 +378,11 @@ First read the code and tell me your plan. Do not change anything yet.</pre>
           </ul>
           <p>
             <strong>How to add one.</strong> Run the same create command with a different reference,
-            fund the new address from the faucet (one request per token and network every 2 hours,
-            so plan for it), and keep each custody ID under its own name. The example server and the
-            starters read only one <code>SDP_WALLET_ID</code>. A second wallet is something your
-            team builds into its own server. The payment helpers already take the wallet as an
-            argument, so this is a small change. Give your agent this prompt:
+            fund the new address from both faucets (Circle allows one request per token and network
+            every 2 hours, so plan for it), and keep each custody ID under its own name. The example
+            server and the starters read only one <code>SDP_WALLET_ID</code>. A second wallet is
+            something your team builds into its own server. The payment helpers already take the
+            wallet as an argument, so this is a small change. Give your agent this prompt:
           </p>
           <pre class="prompt" id="wallet-multi-prompt">
 My project uses two SDP sandbox wallets with different roles: COLLECTION (receives invoice payments) and PAYOUT (sends payouts). Never open, print or search .env.

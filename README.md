@@ -23,12 +23,13 @@ npm run agents
 
 Use the full `npm run ...` command shown above. Each command opens that track's starter. The guide takes you through this path first:
 
-1. **Landing page:** choose a problem and see exactly what the kit provides versus what your team builds.
+1. **Landing page:** the event, the three track starters and the schedule.
 2. **`/sdp/`:** set up devnet, create a wallet, fund it with test USDC and a little SOL, and use it in your example.
    Agentic teams use **`/pay-sh/`** instead; it covers the separate pay.sh sandbox.
-3. **`/guide/build/`:** choose a starter, study the matching complete example and find the safe extension points for your own product and financial rules.
+3. **`/guide/build/`:** copy starter, frontend and track prompts into your coding assistant so it reads the repo, explains the kit and builds with you.
 4. **Standalone starters:** [`/template/payouts/`](http://localhost:8787/template/payouts/), [`/template/invoices/`](http://localhost:8787/template/invoices/) and [`/template/agentic/`](http://localhost:8787/template/agentic/). Each runs live, so finish setup first. Copy the selected app **and the sibling `templates/shared/` folder** together; see [the template guide](templates/README.md).
 5. **`/guide/quickstart/`:** QuickStart: compare the three tracks, then preview, send and verify one test-USDC payment.
+6. **`/guide/submissions/`:** what to hand in and how the judges score it.
 
 Before you build, copy `.env.example` to `.env` and fill in the three settings it explains: your SDP API key, a project name and your wallet's custody ID. The `/sdp/` page walks through each one. Agentic teams do not need them.
 
@@ -76,7 +77,7 @@ After using `npm run guide`, stop its server with `Ctrl+C` and run one command f
 
 ## Submission
 
-A working devnet demo, a public transaction signature, a repository with a README another person can follow, and a credible financial use case. The judges score real-world importance, prototype quality, originality, technical and research depth, and commercial or deployment potential. See `/guide/quickstart/#submission` for what to show. The frontend templates are provided and are expected to be intuitive and relevant to the product you choose to build, so adapt them rather than submitting them unchanged. Running the starter earns no points on its own.
+A working devnet demo, a public transaction signature, a repository with a README another person can follow, and a credible financial use case. A Loom or YouTube walkthrough, or a document explaining the product, also helps the judges. The judges score real-world importance, prototype quality, originality, technical and research depth, and commercial or deployment potential. See `/guide/quickstart/#submission` for what to show. The frontend templates are provided and are expected to be intuitive and relevant to the product you choose to build, so adapt them rather than submitting them unchanged. Running the starter earns no points on its own.
 
 Building with an AI assistant? Give it [AGENTS.md](AGENTS.md).
 

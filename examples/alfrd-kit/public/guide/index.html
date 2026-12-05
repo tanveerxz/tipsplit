@@ -27,17 +27,18 @@
             <span>Guide</span><span class="menu-mark" aria-hidden="true">+</span>
           </button>
           <div class="examples-panel" id="guide-panel" hidden>
+            <a href="/guide/" aria-current="page"
+              ><strong>Hackathon guide</strong><small>The event, templates and schedule.</small></a
+            >
             <a href="/guide/quickstart/"
               ><strong>QuickStart</strong
               ><small>Choose a track, then send your first payment.</small></a
             >
-            <a href="/guide/" aria-current="page"
-              ><strong>Hackathon guide</strong
-              ><small>The event, challenges, schedule and judging.</small></a
-            >
             <a href="/guide/build/"
-              ><strong>Using the Kit</strong
-              ><small>Find your extension points and reuse the safe payment flow.</small></a
+              ><strong>Using the Kit</strong><small>Prompts to get you started.</small></a
+            >
+            <a href="/guide/submissions/"
+              ><strong>Submissions</strong><small>What to hand in and how it is judged.</small></a
             >
           </div>
         </div>
@@ -88,7 +89,7 @@
       <section class="event-hero" aria-labelledby="event-title">
         <div>
           <h1 id="event-title">Build the future<br />of stablecoins</h1>
-          <p class="event-subtitle">Payments &amp; Money Movement <span>Powered by Solana</span></p>
+          <p class="event-subtitle">Payments &amp; Money Movement</p>
           <p class="event-lede">
             Build a financial product that makes stablecoins practical money for businesses,
             consumers and software agents. Explore how programmable money can improve the way people
@@ -156,8 +157,8 @@
             for the people who have it.
           </p>
           <p>
-            Take one of the three challenges below, or bring your own idea, as long as it fits
-            Payments &amp; Money Movement.
+            Take one of the three tracks (payouts, programmable payments or agentic payments), or
+            bring your own idea, as long as it fits Payments &amp; Money Movement.
           </p>
           <div class="checkpoint">
             <strong>Start here</strong>
@@ -167,107 +168,29 @@
           </div>
         </div>
       </section>
-      <section class="event-section challenge-section" id="challenges">
+      <section class="event-section" id="templates">
         <header>
-          <h2>Three places to start</h2>
-          <p>The kit handles payment plumbing. The product is yours to build.</p>
+          <h2>Build on the templates</h2>
+          <p>
+            Each track has a working starter. Run it, then adapt it into the product you are
+            building.
+          </p>
         </header>
-        <div class="event-tracks">
-          <article>
-            <h3>Distribute money</h3>
-            <p class="track-command">
-              <code>npm run payouts</code><span>Open the payout starter</span>
-            </p>
-            <p>
-              Build contractor payroll, creator royalties, seller payouts, supplier payments, group
-              expenses or remittances across multiple recipients.
-            </p>
-            <h4>Use</h4>
-            <p>
-              <a href="https://platform-devnet.solana.com/docs">Solana Developer Platform</a> for
-              wallets, recipients, transfers, batch estimates, execution and payment status.
-            </p>
-            <pre><code>npm run setup -- check
-npm run setup -- recipient contact-001 ADDRESS --execute
-npm run payouts:cli -- run payout.local.json</code></pre>
-            <p>
-              Copy <code>tools/cli/payout.example.json</code>, review the estimate, then append
-              <code>--execute</code>. A batch settles as individual payments, each with its own
-              result.
-            </p>
-            <p class="build-note">
-              <strong>You decide:</strong> recipients, amount rules, approvals, customer and revenue
-              model.
-            </p>
-          </article>
-          <article>
-            <h3>Make payments programmable</h3>
-            <p class="track-command">
-              <code>npm run payments</code><span>Open the invoice and schedule starter</span>
-            </p>
-            <p>
-              Build invoicing, checkout, approval flows, recurring supplier payments, memberships,
-              subscriptions or milestone payments.
-            </p>
-            <h4>Use</h4>
-            <p>
-              <a href="https://platform-devnet.solana.com/docs">SDP</a>,
-              <a href="https://solana.com/developers/docs/payments">payment references</a>,
-              <a href="https://solana.com/developers/docs/tools/solana-pay">Solana Pay</a> and
-              recurring payment APIs.
-            </p>
-            <pre><code>npm run invoice -- create inv-001 0.10 EXPIRY
-npm run invoice -- status REQUEST_ID</code></pre>
-            <p>
-              Replace <code>EXPIRY</code> with a future timestamp. Preview first;
-              <code>--execute</code> creates a request that still requires payer approval. Kit
-              subscriptions are outgoing schedules from managed wallets.
-            </p>
-            <p>
-              <strong>Create → Review → Activate → Collect → Cancel</strong>, as set out in the
-              <a href="https://github.com/trilltino/alfrd-solana-kit#subscriptions"
-                >subscription commands</a
-              >. Payment references can associate a payment with a record. Token-2022 Memo Transfer
-              and the Solana Memo Program are different mechanisms; an SDP off-chain memo is
-              separate from an on-chain memo.
-            </p>
-            <p class="build-note">
-              <strong>You decide:</strong> what gets requested, who approves it, the payment
-              conditions, the customer workflow and the business case.
-            </p>
-          </article>
-          <article>
-            <h3>Give software the ability to pay</h3>
-            <p class="track-command">
-              <code>npm run agents</code><span>Open the agent rehearsal starter</span>
-            </p>
-            <p>
-              Build research agents, pay-per-use data, automated procurement or software purchasing
-              API access within developer-defined constraints.
-            </p>
-            <h4>Use</h4>
-            <p>
-              <a href="https://pay.sh/">pay.sh</a>, <a href="https://pay.sh/docs">pay.sh docs</a>,
-              <a href="https://docs.x402.org/">x402</a> and
-              <a href="https://solana.ai/">Solana AI</a>. Software requests a paid resource,
-              receives requirements, an operator reviews and authorises, a wallet signs, and the
-              resource follows successful payment.
-            </p>
-            <pre><code>pay --version
-npm run agentic</code></pre>
-            <p>
-              The launcher expects <code>pay 0.17.0</code> and runs
-              <code>pay --sandbox --x402 codex</code> in a real interactive terminal. Its funded
-              sandbox wallet is separate from SDP and public devnet. Use test funds and approve
-              every charge.
-            </p>
-            <p class="build-note">
-              <strong>You decide:</strong> what the software buys and its spending policy. Set your
-              own aggregate budget; the launcher asks you to approve each charge individually.
-              Sandbox receipts are separate from public devnet transactions, so confirm acceptable
-              settlement evidence with the judges.
-            </p>
-          </article>
+        <div class="resource-list">
+          <a href="/template/payouts/"
+            ><strong>Parcel · Contractor payouts</strong
+            ><span>Pay several people in one batch</span></a
+          ><a href="/template/invoices/"
+            ><strong>Inkwell · Invoices and standing orders</strong
+            ><span>Payer links and schedules</span></a
+          ><a href="/template/agentic/"
+            ><strong>Scout · Agent spending desk</strong
+            ><span>Approve each agent purchase, keep the evidence</span></a
+          ><a href="/guide/build/"
+            ><strong>Build guide</strong><span>Extension points and prompts</span></a
+          ><a href="https://github.com/trilltino/alfrd-solana-kit/blob/main/templates/README.md"
+            ><strong>Template guide</strong><span>How to copy a starter ↗</span></a
+          >
         </div>
       </section>
       <section class="event-section" id="getting-started">
@@ -279,63 +202,32 @@ npm run agentic</code></pre>
             Start with no Solana experience. Bring a laptop with Node.js; the kit covers the payment
             plumbing so your time goes into the idea.
           </p>
-          <pre><code>git clone https://github.com/trilltino/alfrd-solana-kit.git
-cd alfrd-solana-kit
-npm ci
-npm test</code></pre>
           <p>
             For payouts and invoices, follow the
             <a href="/sdp/">SDP setup guide</a>. You need an SDP devnet account, wallet, scoped API
-            key and test USDC from the <a href="https://faucet.circle.com/">Circle faucet</a>.
+            key, test USDC from the <a href="https://faucet.circle.com/">Circle faucet</a> (choose
+            Solana Devnet) and a little SOL from the
+            <a href="https://faucet.solana.com/">Solana faucet</a>.
           </p>
           <p>
             Test funds are self-service. Get test SOL from the
             <a href="https://faucet.solana.com/">Solana faucet</a> (choose devnet) and test USDC
-            from the Circle faucet (choose Solana Devnet). Devnet tokens have no value, and the
-            faucets limit each address.
+            from the Circle faucet (choose Solana Devnet).
           </p>
-          <dl class="judging-list">
-            <div>
-              <dt>SDP</dt>
-              <dd>The Solana Developer Platform. It holds wallets and sends your transfers.</dd>
-            </div>
-            <div>
-              <dt>pay.sh and x402</dt>
-              <dd>
-                x402 is the protocol: a server answers HTTP 402 with payment requirements and the
-                client pays before it gets the resource. pay.sh is the official client for it. The
-                kit only launches pay.sh and never implements x402.
-              </dd>
-            </div>
-            <div>
-              <dt>How they relate</dt>
-              <dd>
-                SDP and pay.sh are independent. They use different wallets, different keys and
-                different networks: SDP works on public devnet, while the pay.sh sandbox has its own
-                funded wallet. A payment or receipt in one never appears in the other, so keep their
-                evidence separate.
-              </dd>
-            </div>
-            <div>
-              <dt>src/payments, src/solana</dt>
-              <dd>The reusable kit: SDP calls and read-only transaction inspection.</dd>
-            </div>
-            <div>
-              <dt>Your product</dt>
-              <dd>The idea, the research and the rules for who is paid what are yours.</dd>
-            </div>
-          </dl>
-          <pre><code>npm run setup -- check
-npm run quickstart -- demo-001 ADDRESS 0.10</code></pre>
           <p>
-            This previews a payment. The <a href="/guide/quickstart/">QuickStart</a> walks through
-            it step by step. Add <code>--execute</code> once you have reviewed the preview. Agentic
-            teams use the separate pay.sh setup path.
+            Three pieces fit together. <strong>SDP</strong>, the Solana Developer Platform, holds
+            your wallets and sends your transfers. <strong>x402</strong> is a protocol where a
+            server answers HTTP 402 with payment requirements and the client pays before it gets the
+            resource, and <strong>pay.sh</strong> is the official client for it; the kit only
+            launches pay.sh and never implements x402. SDP and pay.sh are independent, with
+            different wallets, keys and networks: SDP works on public devnet, while the pay.sh
+            sandbox has its own funded wallet, so a payment or receipt in one never appears in the
+            other and their evidence stays separate. The reusable kit lives in
+            <code>src/payments</code> and <code>src/solana</code>, which hold the SDP calls and
+            read-only transaction inspection. Your product is yours: the idea, the research and the
+            rules for who is paid what. When you are ready to try a payment, the
+            <a href="/guide/quickstart/">QuickStart</a> walks through it step by step.
           </p>
-          <a class="workspace-callout" href="/examples/approval-workspace/"
-            ><span>Interactive example</span><strong>Configure → Review → Approve → Track</strong
-            ><small>Open the approval workspace ↗</small></a
-          >
         </div>
       </section>
       <section class="event-section" id="schedule">
@@ -347,7 +239,6 @@ npm run quickstart -- demo-001 ADDRESS 0.10</code></pre>
             <li><time>09:50</time><span>Solana track briefing with the judges.</span></li>
             <li><time>10:30</time><span>Building begins.</span></li>
             <li><time>16:00</time><span>Building ends.</span></li>
-            <li><time>5.5 hours</time><span>Total development window.</span></li>
           </ol>
           <p>The judges will be available during the day to help participants.</p>
         </div>
@@ -355,7 +246,6 @@ npm run quickstart -- demo-001 ADDRESS 0.10</code></pre>
       <section class="event-section" id="resources">
         <header>
           <h2>Keep building</h2>
-          <p>Inspired by Solana’s “Build the future of stablecoins” initiative.</p>
         </header>
         <div class="resource-list">
           <a href="https://payments.org/"

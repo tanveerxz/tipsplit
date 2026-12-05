@@ -1,6 +1,6 @@
 # Agent review
 
-Supervise a local rehearsal and record unverified sandbox evidence.
+Keep notes on what your agent proposes to buy and record unverified sandbox evidence.
 
 ## Run from the kit
 
@@ -47,6 +47,6 @@ A payment with an unknown outcome stays reserved, so retries cannot exceed the c
 
 Adapt the track HTML, CSS and `agentic.js`; put business policy, payment validation, signing and idempotency on your server using the existing kit.
 
-Approve or decline a proposed local rehearsal, then import separately observed sandbox evidence. Every entry remains Unverified.
+Mark a proposed purchase as reviewed or decline it, then import separately observed sandbox evidence. Every entry remains Unverified.
 
 Provider status is distinct from on-chain success and payment attribution.

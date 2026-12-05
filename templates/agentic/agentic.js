@@ -1,7 +1,7 @@
 import { api, copyButton, el, hideSlip, showSlip } from '../shared/kit.js';
 import { decimalUnits } from '../shared/workflow.js';
 
-// Local supervision rehearsal only. Actual approval belongs to the terminal CLI.
+// Local review notes only. Actual approval belongs to the terminal CLI.
 export function mount(root, { say, slip }) {
   const field = (name, label, props = {}) =>
     el('label', {}, label, el('input', { name, autocomplete: 'off', ...props }));
@@ -65,7 +65,7 @@ export function mount(root, { say, slip }) {
       el(
         'button',
         { type: 'button', class: 'primary', onclick: () => decide(true) },
-        'Approve rehearsal',
+        'Mark as reviewed',
       ),
       el('button', { type: 'button', onclick: () => decide(false) }, 'Decline'),
     );
@@ -170,11 +170,7 @@ export function mount(root, { say, slip }) {
         'section',
         { class: 'feed-panel' },
         el('h2', {}, 'Purchase proposals'),
-        el(
-          'p',
-          { class: 'aside' },
-          'Local rehearsal only. No agent process or payment is started here.',
-        ),
+        el('p', { class: 'aside' }, 'Notes only. This page starts no agent and makes no payment.'),
         proposed,
         feed,
       ),

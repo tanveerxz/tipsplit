@@ -39,12 +39,9 @@ test('the standalone guide is allowlisted, linked and complete', async () => {
     assert.match(String(guide.headers['content-security-policy']), /default-src 'none'/);
     assert.match((await web.call('GET', '/')).text, /href="\/guide\/"/);
     assert.match((await web.call('GET', '/examples/approval-workspace/')).text, /href="\/guide\/"/);
-    for (const heading of [
-      'Distribute money',
-      'Make payments programmable',
-      'Give software the ability to pay',
-    ])
-      assert.match(guide.text, new RegExp(heading.replace('.', '\\.')));
+    assert.match(guide.text, /Build on the templates/);
+    for (const href of ['/template/payouts/', '/template/invoices/', '/template/agentic/'])
+      assert.ok(guide.text.includes('href="' + href + '"'), href);
     for (const command of [
       'npm run guide',
       'npm run payouts',
@@ -67,7 +64,6 @@ test('the standalone guide is allowlisted, linked and complete', async () => {
       'Build a programmable-payments application using the Alfrd Solana Kit.',
       'Build an agentic-payments application using the Alfrd Solana Kit.',
       'Judge-ready finishing prompt',
-      'Never paste API keys, tokens, hosted payment links, wallet credentials',
       'npm run agentic',
     ])
       assert.ok(quick.text.includes(text), text);
@@ -75,6 +71,20 @@ test('the standalone guide is allowlisted, linked and complete', async () => {
       (match) => match[1] ?? '',
     );
     assert.deepEqual(copyTargets, [
+      'starter-explain-prompt',
+      'starter-ideas-prompt',
+      'starter-walkthrough-prompt',
+      'starter-sdp-prompt',
+      'starter-paysh-prompt',
+      'starter-setup-prompt',
+      'starter-status-prompt',
+      'starter-blockers-prompt',
+      'starter-review-prompt',
+      'frontend-style-prompt',
+      'frontend-motion-prompt',
+      'frontend-states-prompt',
+      'frontend-responsive-prompt',
+      'fullstack-feature-prompt',
       'payouts-build-prompt',
       'payments-build-prompt',
       'agentic-build-prompt',
@@ -100,9 +110,10 @@ test('guide navigation resolves, marks the current page and uses no inline code'
     const hrefs = [...nav.matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1] ?? '');
     assert.deepEqual(hrefs, [
       '/',
-      '/guide/quickstart/',
       '/guide/',
+      '/guide/quickstart/',
       '/guide/build/',
+      '/guide/submissions/',
       '/sdp/',
       '/pay-sh/',
       '/template/payouts/',
@@ -158,7 +169,7 @@ test('the build guide makes the starter boundary and extension points explicit',
     const landing = await web.call('GET', '/');
     const page = await web.call('GET', '/guide/build/');
     assert.equal(page.status, 200);
-    assert.match(page.text, /Your product/);
+    assert.match(page.text, /Choose\. Fill\. Copy\. Build/);
     assert.doesNotMatch(page.text, /data-code-view/);
     assert.match(landing.text, /What the kit gives you/);
     assert.match(landing.text, /What your team builds/);

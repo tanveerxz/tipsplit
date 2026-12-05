@@ -27,17 +27,18 @@
             <span>Guide</span><span class="menu-mark" aria-hidden="true">+</span>
           </button>
           <div class="examples-panel" id="guide-panel" hidden>
+            <a href="/guide/"
+              ><strong>Hackathon guide</strong><small>The event, templates and schedule.</small></a
+            >
             <a href="/guide/quickstart/"
               ><strong>QuickStart</strong
               ><small>Choose a track, then send your first payment.</small></a
             >
-            <a href="/guide/"
-              ><strong>Hackathon guide</strong
-              ><small>The event, challenges, schedule and judging.</small></a
-            >
             <a href="/guide/build/" aria-current="page"
-              ><strong>Using the Kit</strong
-              ><small>Find your extension points and reuse the safe payment flow.</small></a
+              ><strong>Using the Kit</strong><small>Prompts to get you started.</small></a
+            >
+            <a href="/guide/submissions/"
+              ><strong>Submissions</strong><small>What to hand in and how it is judged.</small></a
             >
           </div>
         </div>
@@ -90,14 +91,7 @@
         <div>
           <p class="eyebrow">Step 4 of 5 · Make it yours</p>
           <h1 id="build-title">Using<br />the Kit</h1>
-          <p class="event-lede">
-            Your first payment proves the rails. Now build the customer experience, financial rule
-            and business case around it. Reuse the small payment modules instead of replacing them.
-          </p>
-          <div class="event-actions">
-            <a href="#map">Find your files</a><a href="#tracks">Choose extension points</a
-            ><a href="#failure">Plan an unhappy path</a>
-          </div>
+          <p class="event-lede">Prompts to get you started.</p>
         </div>
         <dl class="event-facts">
           <div>
@@ -112,289 +106,334 @@
             <dt>Keep</dt>
             <dd>One stable reference</dd>
           </div>
-          <div class="fact-prize">
-            <dt>Your advantage</dt>
-            <dd>More time on the product</dd>
-          </div>
         </dl>
       </section>
 
-      <section class="event-section" id="kit-vs-yours">
+      <section class="event-section prompt-workshop" id="starter-prompts">
         <header>
-          <h2>Kit or yours, by track</h2>
-        </header>
-        <div class="event-copy">
-          <table class="permission-table">
-            <thead>
-              <tr>
-                <th>Track</th>
-                <th>Kit gives you</th>
-                <th>You build</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Payouts</td>
-                <td>
-                  <code>payouts.ts</code>, <code>recipients.ts</code>, <code>transfers.ts</code>,
-                  status and evidence handling, the starter and the Ops Desk example.
-                </td>
-                <td>Who is paid, the allocation rule, recipient journey, approvals policy.</td>
-              </tr>
-              <tr>
-                <td>Invoices and subscriptions</td>
-                <td>
-                  <code>invoices.ts</code>, <code>subscriptions.ts</code>, payment link handling,
-                  the starter.
-                </td>
-                <td>Payer journey, pricing, schedule policy, notifications, cancellation rules.</td>
-              </tr>
-              <tr>
-                <td>Agentic payments</td>
-                <td>
-                  <code>integrations/pay-sh/agentic.ts</code>, the official pay.sh sandbox launcher,
-                  the starter.
-                </td>
-                <td>
-                  The delegated task, provider allowlist and spending policy. Operator approval of
-                  every charge stays interactive.
-                </td>
-              </tr>
-              <tr>
-                <td>All tracks</td>
-                <td>Read-only transaction inspection in <code>src/solana/</code>.</td>
-                <td>The idea, market research, and the financial rules that make it original.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="event-section" id="map">
-        <header>
-          <p class="eyebrow">02 · Repository map</p>
-          <h2>Change the product layer</h2>
-          <p>Keep protocol details small, typed and shared.</p>
-        </header>
-        <div class="event-copy">
-          <ul class="file-map">
-            <li>
-              <code>templates/{track}/</code
-              ><span>Copyable track UI. Start here when you want the smallest surface.</span>
-            </li>
-            <li>
-              <code>templates/shared/</code
-              ><span>Browser client and workflow shared by all starters.</span>
-            </li>
-            <li>
-              <code>src/payments/</code
-              ><span>Wallets, recipients, transfers, payouts, invoices and subscriptions.</span>
-            </li>
-            <li>
-              <code>src/solana/</code
-              ><span>Read-only transaction evidence. It never signs or sends.</span>
-            </li>
-            <li>
-              <code>examples/alfrd-kit/</code
-              ><span>Complete approval, intent, policy, status and evidence patterns.</span>
-            </li>
-            <li>
-              <code>integrations/pay-sh/</code
-              ><span
-                >The only agentic payment integration. Keep x402 inside the official sandbox
-                CLI.</span
-              >
-            </li>
-            <li>
-              <code>tools/cli/</code
-              ><span
-                >Operational examples that preview by default and require
-                <code>--execute</code>.</span
-              >
-            </li>
-          </ul>
-          <p class="build-note">
-            Do not add a framework, database, smart contract, reconciliation engine or custom x402
-            implementation to the starter. Those consume the build window without improving the
-            product proof.
-          </p>
-        </div>
-      </section>
-
-      <section class="event-section" id="lifecycle">
-        <header>
-          <p class="eyebrow">03 · Safe lifecycle</p>
-          <h2>Record first. Send once</h2>
-          <p>A payment flow is reliable because its states stay explicit.</p>
-        </header>
-        <div class="event-copy">
-          <ol class="flow">
-            <li>
-              <strong>Parse</strong
-              ><small>Validate references, addresses, exact amounts and product rules.</small>
-            </li>
-            <li>
-              <strong>Preview</strong
-              ><small>Show the operator the exact recipient, asset, amount and network.</small>
-            </li>
-            <li>
-              <strong>Approve</strong><small>Bind a short-lived token to those exact terms.</small>
-            </li>
-            <li>
-              <strong>Save intent</strong
-              ><small>Persist the operation before the external call.</small>
-            </li>
-            <li>
-              <strong>Execute</strong
-              ><small>Use the stable kind-and-reference operation key.</small>
-            </li>
-            <li>
-              <strong>Track</strong
-              ><small>Keep processing, confirmed, finalized and failed distinct.</small>
-            </li>
-            <li>
-              <strong>Verify</strong
-              ><small>Inspect chain evidence and establish attribution separately.</small>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="event-section challenge-section" id="tracks">
-        <header>
-          <p class="eyebrow">04 · Pick extension points</p>
-          <h2>Build where the idea lives</h2>
-          <p>Each track already has a safe integration boundary.</p>
-        </header>
-        <div class="event-tracks">
-          <article>
-            <h3>Payouts</h3>
-            <h4>Reuse</h4>
-            <p><code>recipients.ts</code>, <code>payouts.ts</code> and the payout intent flow.</p>
-            <h4>You add</h4>
-            <p>
-              Recipient onboarding, allocation logic, approval roles, finance-owner records and a
-              customer story.
-            </p>
-            <div class="guide-actions">
-              <a href="/template/payouts/">Open starter</a
-              ><a href="/guide/quickstart/#payouts">Study example</a>
-            </div>
-          </article>
-          <article>
-            <h3>Programmable payments</h3>
-            <h4>Reuse</h4>
-            <p>
-              <code>invoices.ts</code>, <code>subscriptions.ts</code>, recipient registration and
-              reviewed-term checks.
-            </p>
-            <h4>You add</h4>
-            <p>
-              Pricing, payer journey, late-payment rules, schedule policy, notifications and an
-              attribution view.
-            </p>
-            <div class="guide-actions">
-              <a href="/template/invoices/">Open starter</a
-              ><a href="/guide/quickstart/#invoices">Study example</a>
-            </div>
-          </article>
-          <article>
-            <h3>Agentic payments</h3>
-            <h4>Reuse</h4>
-            <p>
-              <code>integrations/pay-sh/agentic.ts</code> and the official interactive pay.sh
-              sandbox.
-            </p>
-            <h4>You add</h4>
-            <p>
-              The agent task, provider allowlist, spending policy, explanation and sandbox evidence
-              presentation.
-            </p>
-            <div class="guide-actions">
-              <a href="/template/agentic/">Open starter</a
-              ><a href="/guide/quickstart/#agentic">Study example</a>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="event-section" id="failure">
-        <header>
-          <p class="eyebrow">05 · Test the uncertainty</p>
-          <h2>Show one unhappy path</h2>
+          <p class="section-label">Start here</p>
+          <h2>Starter prompts</h2>
           <p>
-            A credible prototype explains what happens when the answer is late, partial or rejected.
+            Paste one into your coding assistant at the repository root. It reads the repo for you.
           </p>
         </header>
-        <div class="event-copy">
-          <ul class="done-list">
-            <li>
-              <strong>Unknown transfer outcome</strong
-              ><span
-                >Keep the original reference and check provider and chain state before doing
-                anything else.</span
-              >
-            </li>
-            <li>
-              <strong>Partial payout</strong
-              ><span
-                >Show each recipient. Never replay the whole batch after some recipients were
-                paid.</span
-              >
-            </li>
-            <li>
-              <strong>Changed recurring terms</strong
-              ><span
-                >Refuse activation or collection until the operator reviews the new
-                <code>updatedAt</code>.</span
-              >
-            </li>
-            <li>
-              <strong>Rejected agent charge</strong
-              ><span>Stop cleanly. A policy must not bypass the terminal approval gate.</span>
-            </li>
-          </ul>
-          <p class="build-note">
-            Do not claim exactly-once delivery. Stable operation keys make retries safer; they do
-            not turn an unknown external outcome into certainty.
-          </p>
-          <div class="checkpoint">
-            <strong>Build milestone</strong>
-            Your product has one complete happy path, one visible unhappy path and a clear
-            explanation of what your team added.
-          </div>
+        <div class="prompt-library">
+          <article class="build-prompt" aria-labelledby="starter-explain-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Understand the repository</p>
+                <h3 id="starter-explain-prompt-title">Explain this kit</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="starter-explain-prompt"
+              tabindex="0"
+            ><code>Read AGENTS.md and README.md, then look through src/payments/, src/solana/, templates/, tools/cli/ and integrations/pay-sh/.
+
+Explain in plain language what this kit gives me, what my team builds ourselves and how the pieces fit together. Finish with a short map: which folder to open first for payouts, for programmable payments and for agentic payments.
+
+Do not change anything yet.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="starter-explain-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="starter-ideas-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Find an idea</p>
+                <h3 id="starter-ideas-prompt-title">What can I build for this track?</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="starter-ideas-prompt"
+              tabindex="0"
+            ><code>I am working on the [payouts / programmable payments / agentic payments] track at a five-and-a-half-hour hackathon.
+
+Read AGENTS.md and the matching starter in templates/. Suggest five product ideas my team could build in the time using what this kit already provides.
+
+For each idea give me: the customer, the payment problem, what the kit supplies, what my team adds and a demo we could show on devnet. Then recommend the one with the best chance of a working end-to-end demo.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="starter-ideas-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="starter-walkthrough-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Read the template</p>
+                <h3 id="starter-walkthrough-prompt-title">Walk me through the starter</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="starter-walkthrough-prompt"
+              tabindex="0"
+            ><code>Read templates/[payouts / invoices / agentic]/ and templates/shared/.
+
+Explain what each file does, what a person can do on the page, which server routes it calls and where each route ends up in src/payments/ or integrations/pay-sh/. Then show me the three places I would change first to fit my idea: [for example: a creator royalty distributor].
+
+Do not change anything yet.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="starter-walkthrough-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="starter-sdp-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Understand the platform</p>
+                <h3 id="starter-sdp-prompt-title">Explain how SDP fits here</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="starter-sdp-prompt"
+              tabindex="0"
+            ><code>My product idea: [for example: a creator royalty distributor]
+
+Read src/payments/client.ts, src/payments/wallets.ts and the module for my track in src/payments/.
+
+Explain how the Solana Developer Platform fits into my product: what SDP holds (wallets and recipients), what it executes (transfers, batches, invoices and recurring payments), what stays on my own server and what my product decides. Explain the difference between the custody ID and the provider wallet ID.
+
+Trace one payment from my screen to SDP and back, naming the file at each step and the status my screen should show at each step.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="starter-sdp-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="starter-paysh-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Understand agentic payments</p>
+                <h3 id="starter-paysh-prompt-title">Explain how pay.sh works</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="starter-paysh-prompt"
+              tabindex="0"
+            ><code>My product idea: [for example: a research agent that buys paid market data]
+
+Read integrations/pay-sh/agentic.ts, integrations/pay-sh/SKILL.md and templates/agentic/.
+
+Explain how pay.sh and x402 work in this kit: what happens from the agent request, to the 402 response with payment requirements, to the payment, to the delivered resource. Say who approves each charge and where, why the sandbox wallet is separate from SDP, what the kit launches and what my team builds.
+
+Finish with how my idea would use this flow and which spending policy it needs.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="starter-paysh-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="starter-setup-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Get ready to build</p>
+                <h3 id="starter-setup-prompt-title">Check my setup</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="starter-setup-prompt"
+              tabindex="0"
+            ><code>Run npm run setup -- check and explain the result in plain language.
+
+Tell me the next thing to fix, one step at a time, and how to fix it. Use only the command output; the .env file stays closed. Wait for me to confirm each step before moving to the next.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="starter-setup-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="starter-status-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Understand the money states</p>
+                <h3 id="starter-status-prompt-title">Explain payment statuses</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="starter-status-prompt"
+              tabindex="0"
+            ><code>Read src/payments/transfers.ts, src/payments/payouts.ts and src/solana/transactions.ts.
+
+Explain the difference between processing, confirmed, finalized and failed, and between provider status, on-chain success and payment attribution. Show where this kit checks each one and what my app should display for each state. Finish with one example of a screen that shows these states clearly.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="starter-status-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="starter-blockers-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Get unstuck</p>
+                <h3 id="starter-blockers-prompt-title">Explain my blockers</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="starter-blockers-prompt"
+              tabindex="0"
+            ><code>I am stuck here: [paste the error message or describe the step that fails]
+
+Read AGENTS.md and run npm run setup -- check. Explain in plain language what is blocking me, the most likely cause and the smallest next step.
+
+Consider the usual causes: a wallet with no devnet SOL or USDC, the provider wallet ID used in place of the custody ID, a server that needs a restart after a .env change, and a payment whose outcome is still unknown. Show me how to confirm the cause before changing anything.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="starter-blockers-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="starter-review-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Sharpen the pitch</p>
+                <h3 id="starter-review-prompt-title">Test my idea</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="starter-review-prompt"
+              tabindex="0"
+            ><code>My idea: [what it does, in one or two sentences]
+Track: [payouts / programmable payments / agentic payments]
+
+Act as a judge for a Payments &amp; Money Movement hackathon. Score the idea on real-world importance, quality of prototype, originality, technical and research depth, and commercial potential. Name the strongest part, the weakest part and the three questions I should be ready to answer. Suggest what to build first so the demo works end to end.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="starter-review-prompt">
+              Copy prompt
+            </button>
+          </article>
         </div>
       </section>
 
-      <section class="event-section" id="product">
+      <section class="event-section prompt-workshop" id="frontend-prompts">
         <header>
-          <p class="eyebrow">06 · Make it a product</p>
-          <h2>Code is only half the entry</h2>
+          <p class="section-label">Look and feel</p>
+          <h2>Frontend prompts</h2>
+          <p>Style, motion and full-stack changes that make the starter your own product.</p>
         </header>
-        <div class="event-copy">
-          <ul class="done-list">
-            <li><strong>User</strong><span>Name the person or business with the problem.</span></li>
-            <li>
-              <strong>Current pain</strong
-              ><span>Quantify the delay, fee, risk or manual work.</span>
-            </li>
-            <li>
-              <strong>Your rule</strong
-              ><span>Explain the allocation, approval, schedule or spending logic you own.</span>
-            </li>
-            <li>
-              <strong>Trust model</strong
-              ><span>Say who approves, who holds keys and what evidence proves.</span>
-            </li>
-            <li>
-              <strong>Commercial path</strong
-              ><span>Name the first customer and why they would switch.</span>
-            </li>
-          </ul>
-          <div class="guide-actions">
-            <a href="/guide/quickstart/#submission">Prepare the submission</a
-            ><a href="/guide/quickstart/#judging">Review judging criteria</a>
-          </div>
+        <div class="prompt-library">
+          <article class="build-prompt" aria-labelledby="frontend-style-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Style</p>
+                <h3 id="frontend-style-prompt-title">Give it a visual identity</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="frontend-style-prompt"
+              tabindex="0"
+            ><code>Read AGENTS.md, then templates/[payouts / invoices / agentic]/ (index.html and styles.css) and templates/shared/base.css.
+
+Give my product a distinct visual identity: [for example: a calm, trustworthy payouts app for freelancers].
+
+- Choose a palette, type scale and spacing set, and express them as CSS custom properties in the track styles.css.
+- Use system font stacks and plain CSS. The server content security policy allows only same-origin files, so keep styles in the stylesheet.
+- Restyle the header, hero, form, review slip and status badges so they read as one product.
+- Keep the review slip, status wording and approval flow as they are.
+
+Describe the direction in three sentences, then make the change.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="frontend-style-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="frontend-motion-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Animation</p>
+                <h3 id="frontend-motion-prompt-title">Add motion and animation</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="frontend-motion-prompt"
+              tabindex="0"
+            ><code>Read templates/[payouts / invoices / agentic]/styles.css and templates/shared/base.css.
+
+Add tasteful motion to my product using CSS transitions and keyframes:
+- a short entrance for cards and the review slip
+- hover and press feedback on buttons
+- a calm progress animation while a payment is processing
+- a distinct, restrained treatment for confirmed, finalized and failed
+
+Animate transform and opacity, keep each effect under 300ms apart from loading states, and honour prefers-reduced-motion. Show the success treatment only once the status is finalized, so the animation never promises more than the payment has achieved.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="frontend-motion-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="frontend-states-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">States</p>
+                <h3 id="frontend-states-prompt-title">Design every state</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="frontend-states-prompt"
+              tabindex="0"
+            ><code>Read templates/[payouts / invoices / agentic]/ and templates/shared/workflow.js.
+
+List every state a person can see in my product: empty, loading, readiness problems, review, processing, confirmed, finalized, failed and outcome unknown. For each, write the headline, the supporting line and the next action in the voice of my product: [for example: friendly and plain-spoken].
+
+Then implement them so each state is visually distinct. Show amounts as decimal strings, keep the original reference visible while an outcome is unknown and offer a check-status action in that state.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="frontend-states-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="frontend-responsive-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Quality</p>
+                <h3 id="frontend-responsive-prompt-title">Make it responsive and accessible</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="frontend-responsive-prompt"
+              tabindex="0"
+            ><code>Read templates/[payouts / invoices / agentic]/.
+
+Make the page work well from 360px wide to a large desktop: no horizontal scrolling, comfortable tap targets and readable tables. Add visible keyboard focus, sufficient colour contrast, labels for every input and aria-live announcements for status changes.
+
+Check the result at 360px, 768px and 1280px, and tell me what you changed at each size.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="frontend-responsive-prompt">
+              Copy prompt
+            </button>
+          </article>
+
+          <article class="build-prompt" aria-labelledby="fullstack-feature-prompt-title">
+            <header>
+              <div>
+                <p class="prompt-track">Full stack</p>
+                <h3 id="fullstack-feature-prompt-title">Add a feature across front and back</h3>
+              </div>
+            </header>
+            <pre
+              class="prompt"
+              id="fullstack-feature-prompt"
+              tabindex="0"
+            ><code>Feature: [for example: add a memo field to every payout]
+Track: [payouts / programmable payments / agentic payments]
+
+Read examples/alfrd-kit/operations.ts, examples/alfrd-kit/intents.ts, examples/alfrd-kit/handler.ts and the matching template.
+
+Implement the feature end to end:
+1. Backend: parse and validate the input in operations.ts, include it in the preview, bind it to the approval token, save the intent, then execute under the lock.
+2. Frontend: add the field to the form in the template script, show it on the review slip and in the result.
+3. Tests: add an offline test with an injected fetch, so no test funds move.
+
+templates/shared/kit.js is generated, so run npm run build:web after changing shared code. Finish with npm run format:check, npm run typecheck and npm test.</code></pre>
+            <button type="button" class="prompt-copy" data-copy-target="fullstack-feature-prompt">
+              Copy prompt
+            </button>
+          </article>
         </div>
       </section>
 
@@ -402,35 +441,14 @@
         <header>
           <p class="section-label">AI field manual</p>
           <h2>Choose. Fill. Copy. Build</h2>
-          <p>Four prompts to take your idea from a blank page to a judge-ready prototype.</p>
         </header>
         <div class="prompt-library">
           <div class="prompt-intro">
             <p>
-              Open the repository root in your coding assistant, choose one track and replace every
-              bracketed field with your product details. The kit owns the payment plumbing; your
-              team owns the customer, rules and product experience.
+              The kit owns the payment plumbing; your team owns the customer, rules and product
+              experience.
             </p>
-            <aside class="prompt-safety" aria-labelledby="prompt-safety-title">
-              <strong id="prompt-safety-title">Keep secrets out of prompts</strong>
-              Never paste API keys, tokens, hosted payment links, wallet credentials or
-              <code>.env</code> contents into a coding assistant.
-            </aside>
           </div>
-
-          <ol class="prompt-steps" aria-label="How to use the build prompts">
-            <li>
-              <span>01</span><strong>Choose and open</strong><small>Run one track launcher.</small>
-            </li>
-            <li>
-              <span>02</span><strong>Fill the brackets</strong
-              ><small>Add your product rules.</small>
-            </li>
-            <li>
-              <span>03</span><strong>Copy and build</strong
-              ><small>Paste into your assistant.</small>
-            </li>
-          </ol>
 
           <article class="build-prompt build-prompt-payouts" aria-labelledby="payouts-prompt-title">
             <header>

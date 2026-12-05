@@ -44,6 +44,7 @@ const PAGE_FILES = new Map<string, [file: string, type: string]>([
   ['/pay-sh/', ['pay-sh/index.html', 'text/html; charset=utf-8']],
   ['/guide/build/', ['guide/build/index.html', 'text/html; charset=utf-8']],
   ['/guide/quickstart/', ['guide/quickstart/index.html', 'text/html; charset=utf-8']],
+  ['/guide/submissions/', ['guide/submissions/index.html', 'text/html; charset=utf-8']],
   ['/lib.js', ['lib.js', 'text/javascript; charset=utf-8']],
   ['/code-view.js', ['code-view.js', 'text/javascript; charset=utf-8']],
   ['/code/excerpts.json', ['code/excerpts.json', 'application/json; charset=utf-8']],

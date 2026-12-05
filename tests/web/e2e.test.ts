@@ -96,6 +96,7 @@ test('every page and script a browser loads is served', async () => {
       '/pay-sh/',
       '/guide/build/',
       '/guide/quickstart/',
+      '/guide/submissions/',
       '/examples/approval-workspace/',
       '/template/payouts/',
       '/template/invoices/',

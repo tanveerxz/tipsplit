@@ -26,17 +26,18 @@
             <span>Guide</span><span class="menu-mark" aria-hidden="true">+</span>
           </button>
           <div class="examples-panel" id="guide-panel" hidden>
+            <a href="/guide/"
+              ><strong>Hackathon guide</strong><small>The event, templates and schedule.</small></a
+            >
             <a href="/guide/quickstart/"
               ><strong>QuickStart</strong
               ><small>Choose a track, then send your first payment.</small></a
             >
-            <a href="/guide/"
-              ><strong>Hackathon guide</strong
-              ><small>The event, challenges, schedule and judging.</small></a
-            >
             <a href="/guide/build/"
-              ><strong>Using the Kit</strong
-              ><small>Find your extension points and reuse the safe payment flow.</small></a
+              ><strong>Using the Kit</strong><small>Prompts to get you started.</small></a
+            >
+            <a href="/guide/submissions/"
+              ><strong>Submissions</strong><small>What to hand in and how it is judged.</small></a
             >
           </div>
         </div>
@@ -143,7 +144,6 @@
               </tr>
             </tbody>
           </table>
-          <p>A sandbox payment is not an SDP payment. Do not mix their keys or addresses.</p>
         </div>
       </section>
 
@@ -171,10 +171,6 @@
               this for you.
             </li>
           </ol>
-          <p>
-            If it stops at start-up, unset <code>CI</code>, <code>NO_DNA</code> or any
-            <code>PAY_*</code> variable. Stay in the sandbox and never top up with real funds.
-          </p>
         </div>
       </section>
 
@@ -224,8 +220,7 @@
               rel="noopener noreferrer"
               >solana-agentic-payment-sandbox</a
             >
-            is a starter, not part of this kit. Its README describes a scripted agent that buys from
-            its own paid endpoint on Solana devnet using x402.
+            is another starter to read.
           </p>
           <p>Ideas worth borrowing:</p>
           <ul>
