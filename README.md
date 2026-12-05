@@ -12,15 +12,19 @@ Many UK restaurants pool card tips each week and split them in a spreadsheet tha
 
 TipSplit does this:
 
-1. **n8n** pulls the week's card tips and staff hours, computes the split and sends it to the manager for approval.
-2. The manager approves. **One Solana devnet batch payout** sends test USDC to every staff wallet.
+1. **n8n** reads the week's card tips and staff hours from a Google Sheet, computes the split, sends the week to TipSplit and checks TipSplit gets the same split. It never sends money.
+2. The manager reviews the split on the Payouts page and approves. **One Solana devnet batch payout** sends test USDC to every staff wallet. A paid week is locked.
 3. The week reference, `tips-<site>-<week>` (for example `tips-lantern-2026-W49`), is the batch reference and idempotency key. A week can never be paid twice.
 4. Staff ask an **ElevenLabs** voice agent "why did I get less this week?". It answers with its sources (rota hours, role points, tip total, transaction) and can log a dispute for the manager.
 
 Pages:
 
-- Manager: http://localhost:8787/template/tipsplit/
-- Staff: http://localhost:8787/template/tipsplit/staff.html
+- Payouts (manager): http://localhost:8787/template/tipsplit/ : preview and approve a week, every week's status and records CSV, payout wallet balance, accept or reject disputes.
+- Rota and tips (manager): http://localhost:8787/template/tipsplit/setup.html : add a week's hours, notes and tip pool; edit staff, role points and wallets. Paid weeks are read-only.
+- Staff: http://localhost:8787/template/tipsplit/staff.html : my weeks, amounts, transactions, my disputes and their outcome, and the voice agent.
+- Product and pricing: http://localhost:8787/template/tipsplit/home.html : flat price per site, never a cut of tips. Billing is not live in this build.
+
+Working data starts as a copy of `data/tipsplit.json` and is saved in `runs/tipsplit/data.json` (gitignored) as the manager or n8n edits it. A paid week keeps the staff list and rota it was paid with, so its record cannot be rewritten.
 
 All data is synthetic: The Lantern, Hackney is a made-up restaurant, with four made-up staff and two weeks (2026-W48, 2026-W49) in `data/tipsplit.json` and `data/sheets/*.csv`.
 
@@ -82,20 +86,20 @@ n8n and ElevenLabs need a public URL. For example:
 cloudflared tunnel --url http://localhost:8787
 ```
 
-Through the tunnel, only `/api/tips/*` and `/api/voice/*` answer, and only when the request has the header `X-TipSplit-Key: <your TIPSPLIT_TOOL_KEY>`. Everything else returns 403. Open the manager and staff pages on `localhost`, not through the tunnel. A quick tunnel gets a new URL each time it starts, so update n8n and ElevenLabs when it changes.
+Through the tunnel, only `/api/tips/*`, `/api/voice/*` and `POST /api/tipsplit/weeks` answer, and only when the request has the header `X-TipSplit-Key: <your TIPSPLIT_TOOL_KEY>`. Everything else returns 403. Open the manager and staff pages on `localhost`, not through the tunnel. A quick tunnel gets a new URL each time it starts, so update n8n and ElevenLabs when it changes.
 
 ### n8n
 
-1. In n8n, import `n8n/tipsplit-workflow.json` (Workflows, Import from file).
-2. Set the TipSplit base URL to your tunnel URL.
-3. Add a Header Auth credential with name `X-TipSplit-Key` and your key as the value, and select it on the HTTP Request nodes.
-4. Connect the approval step (Slack) to your workspace, then run the workflow.
+1. In n8n, import `n8n/tipsplit-workflow.json` (Workflows, Import from file, or paste the JSON on an empty canvas). `node n8n/build-workflow.cjs . SHEET_ID TUNNEL_URL` writes a filled copy to `n8n/tipsplit-workflow.local.json` (gitignored).
+2. On the **Week** node set `week`, `baseUrl` (your tunnel URL) and `managerUrl`.
+3. Add a Header Auth credential with name `X-TipSplit-Key` and your key as the value, and select it on the three HTTP Request nodes. Add a Google Sheets credential to the four Sheets nodes.
+4. Run it. For an unpaid week it sends the week to TipSplit, checks the split matches and ends at **Approve in TipSplit** with a link to the Payouts page. For a paid week TipSplit refuses the update and the workflow writes each payment to the sheet's Payouts tab.
 
-The split rule in the n8n Code node is the same source as `examples/tipsplit/split.js`.
+Slack is optional: two Slack notification nodes ship switched off. Staff and wallets can only change on the Rota and tips page, never from n8n, so a leaked key cannot redirect a payout. The split rule in the n8n Code node is the same source as `examples/tipsplit/split.js`.
 
 ### ElevenLabs voice agent
 
-Follow [`elevenlabs/agent.md`](elevenlabs/agent.md): first message, system prompt and the three server tools. Tool schemas for copy and paste are in [`elevenlabs/tools.json`](elevenlabs/tools.json). Store the key as an ElevenLabs secret, then put the agent ID in `TIPSPLIT_AGENT_ID`.
+Follow [`elevenlabs/agent.md`](elevenlabs/agent.md): first message, system prompt, dynamic variables (`staff_name`, `latest_week`, `previous_week`, filled in by the staff page) and the three server tools. Tool JSON in the dashboard's **Edit as JSON** layout is in [`elevenlabs/tools.json`](elevenlabs/tools.json); `node elevenlabs/build-tools.cjs TUNNEL_URL SECRET_ID` fills it in. Store the key as an ElevenLabs secret, then put the agent ID in `TIPSPLIT_AGENT_ID`.
 
 ## The split rule
 
@@ -116,7 +120,8 @@ In 2026-W49 her Friday and Saturday evening shifts were covered by Tom Byrne, so
 ## What happens on a repeat payment
 
 - Paying the same week again returns the existing batch marked **"Already paid"**. No second payment is sent.
-- The week reference is the idempotency key, so this holds even if n8n retries or the manager clicks twice.
+- The week reference is the idempotency key, so this holds even if the manager clicks twice or two tabs approve at once.
+- A paid week is locked: its rota, tip pool and staff list cannot be edited, from the page or from n8n.
 - A preview token is **single use** and **expires after 10 minutes**. Approving needs a fresh preview, so an old approval cannot be replayed.
 
 ## What happens on a failed payment
@@ -131,28 +136,35 @@ In 2026-W49 her Friday and Saturday evening shifts were covered by Tom Byrne, so
 
 The pages call these on localhost. n8n and ElevenLabs call `/api/tips/*` and `/api/voice/*` through the tunnel with the `X-TipSplit-Key` header. All POST bodies are JSON.
 
-| Method and path                 | Body                                            | Returns                                                                                                                 |
-| ------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/tips/preview`        | `{ "week": "2026-W49" }`                        | The split, payable and held totals, a single-use `previewToken` (10 minutes), and `alreadyPaid` if the week ran before. |
-| `POST /api/tips/execute`        | `{ "previewToken": "..." }`                     | The batch. If the week reference already ran: the existing batch with `alreadyPaid: true`, nothing sent.                |
-| `GET /api/tips/:week`           |                                                 | The batch for that week with per-recipient status, signature and Explorer link, or 404 "Not paid yet".                  |
-| `POST /api/voice/get_payout`    | `{ "name", "week" }`                            | Hours, role points, amount, share, pool, payout status, and a `sources` block for each number.                          |
-| `POST /api/voice/compare_weeks` | `{ "name", "week_a", "week_b" }`                | Both weeks, the change in amount and hours, and a plain explanation.                                                    |
-| `POST /api/voice/raise_dispute` | `{ "name", "week", "claimed_hours", "reason" }` | The logged dispute. No money moves.                                                                                     |
-| `GET /api/tipsplit/overview`    |                                                 | Localhost only. Both weeks, splits, batches and disputes for the manager page.                                          |
+| Method and path                 | Body                                                                   | Returns                                                                                                                 |
+| ------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/tips/preview`        | `{ "week": "2026-W49" }`                                               | The split, payable and held totals, a single-use `previewToken` (10 minutes), and `alreadyPaid` if the week ran before. |
+| `POST /api/tips/execute`        | `{ "previewToken": "..." }`                                            | The batch. If the week reference already ran: the existing batch with `alreadyPaid: true`, nothing sent.                |
+| `GET /api/tips/:week`           |                                                                        | The batch for that week with per-recipient status, signature and Explorer link, or 404 "Not paid yet".                  |
+| `POST /api/voice/get_payout`    | `{ "name", "week" }`                                                   | Hours, role points, amount, share, pool, payout status, and a `sources` block for each number.                          |
+| `POST /api/voice/compare_weeks` | `{ "name", "week_a", "week_b" }`                                       | Both weeks, the change in amount and hours, and a plain explanation.                                                    |
+| `POST /api/voice/raise_dispute` | `{ "name", "week", "claimed_hours", "reason" }`                        | The logged dispute. No money moves.                                                                                     |
+| `POST /api/tipsplit/weeks`      | `{ "week", "total", "source", "rota": [{ "name", "hours", "note" }] }` | Adds or updates an unpaid week. A paid week returns 409. Used by the Rota and tips page and by n8n.                     |
 
-Also local only: `GET /api/tipsplit/config` (site, weeks, staff names, mock flag, agent ID) and, in MOCK mode, `POST /api/tipsplit/mock/reset` to clear mock batches between demo takes.
+Local only (pages on localhost, never through the tunnel):
+
+- `GET /api/tipsplit/overview`: every week with its split, batch and lock, staff and disputes.
+- `GET /api/tipsplit/config`: site, weeks, staff names, mock flag, agent ID and the payout wallet's address and test USDC balance.
+- `GET /api/tipsplit/records.csv?week=`: the allocation record for one week, or all weeks without `week`. Cells that start like a formula are prefixed with `'`.
+- `POST /api/tipsplit/staff` with `{ "staff": [{ "name", "role", "points", "wallet" }] }`: at most 10, unique names and wallets.
+- `POST /api/tipsplit/disputes/:id` with `{ "decision": "accepted" | "rejected", "note" }`. Accepting on an unpaid week sets the rota hours to the claimed hours; on a paid week it is recorded to settle in a later pool. No money moves.
+- In MOCK mode, `POST /api/tipsplit/mock/reset` clears mock batches between demo takes.
 
 ## Built today
 
 - The split rule (`examples/tipsplit/split.js`) and its tests (`tests/tipsplit/`).
 - Synthetic seed data (`data/tipsplit.json`) and sheet CSVs (`data/sheets/`).
-- The TipSplit server (`examples/tipsplit/server.ts`, `tips.ts`): payout contract, voice tool routes, disputes, tunnel key guard.
+- The TipSplit server: `server.ts` (wiring), `app.ts` (routes, tunnel key guard, records CSV), `data.ts` (editable weeks and staff, paid weeks locked), `disputes.ts` (raise, accept, reject), `tips.ts` (payout contract and voice answers).
 - The live devnet payout backend (`examples/tipsplit/live.ts`): ledger, single-use preview tokens, balance check, unknown-outcome lock.
 - The MOCK payout backend (`examples/tipsplit/mock.ts`) for rehearsals.
-- Manager and staff pages (`templates/tipsplit/`).
-- The n8n workflow (`n8n/tipsplit-workflow.json`).
-- The ElevenLabs agent setup (`elevenlabs/`).
+- Payouts, Rota and tips, Staff and Product pages (`templates/tipsplit/`).
+- The n8n workflow and its generator (`n8n/`).
+- The ElevenLabs agent setup and tool generator (`elevenlabs/`).
 
 ## Reused
 
