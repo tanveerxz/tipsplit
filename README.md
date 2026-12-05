@@ -1,8 +1,177 @@
-# Alfrd Solana Kit
+# TipSplit
+
+Weekly tip pooling for UK restaurants, with a record staff can check and a payout they can trace.
+
+Tracks: Alfrd x Solana "Money That Moves", ElevenLabs "Money Talks", n8n "Flow State".
+
+> **Status at code freeze: payouts are MOCKED.** `TIPSPLIT_MOCK` is on by default. Mock payments move no money, their signatures look like `MOCK-xxxxxx-1` and they have no Explorer link. The live backend (`examples/tipsplit/live.ts`) is a stub that is being wired to the kit's batch payout. See [Mocked](#mocked).
+
+## What it does
+
+Many UK restaurants pool card tips each week and split them in a spreadsheet that staff cannot check. The Employment (Allocation of Tips) Act 2023 expects fair allocation, written records, and that staff can see how tips were split.
+
+TipSplit does this:
+
+1. **n8n** pulls the week's card tips and staff hours, computes the split and sends it to the manager for approval.
+2. The manager approves. **One Solana devnet batch payout** sends test USDC to every staff wallet.
+3. The week reference, `tips-<site>-<week>` (for example `tips-lantern-2026-W49`), is the batch reference and idempotency key. A week can never be paid twice.
+4. Staff ask an **ElevenLabs** voice agent "why did I get less this week?". It answers with its sources (rota hours, role points, tip total, transaction) and can log a dispute for the manager.
+
+Pages:
+
+- Manager: http://localhost:8787/template/tipsplit/
+- Staff: http://localhost:8787/template/tipsplit/staff.html
+
+All data is synthetic: The Lantern, Hackney is a made-up restaurant, with four made-up staff and two weeks (2026-W48, 2026-W49) in `data/tipsplit.json` and `data/sheets/*.csv`.
+
+## Who pays and who receives
+
+- **Pays:** the restaurant's SDP devnet wallet (`SDP_WALLET_ID`), funded with test USDC.
+- **Receives:** each staff member's Solana devnet wallet, listed in the staff sheet. The wallets in the seed data are placeholders. Replace them with devnet wallets you control before a live payout.
+
+## Where Solana is used
+
+- **One batch payout per week** through SDP on devnet, using the kit's `src/payments/payouts.ts`.
+- **Token:** test USDC, devnet mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` (from `src/payments/values.ts`). No real money.
+- **Week reference as batch `externalId`:** `tips-<site>-<week>` is the batch's external ID and idempotency key, so the same week cannot be sent twice.
+- **Explorer links:** each confirmed recipient gets a link of the form `https://explorer.solana.com/tx/<signature>?cluster=devnet`.
+
+**Devnet transaction (TODO, replace before submission):** `SIGNATURE_PLACEHOLDER`, https://explorer.solana.com/tx/SIGNATURE_PLACEHOLDER?cluster=devnet
+
+Until this line holds a real signature, no TipSplit payment has been made on-chain.
+
+## How to run
+
+Node 22.18 or newer is recommended. It also works on Node 22.17, because the npm scripts pass `--experimental-strip-types`.
+
+```sh
+npm ci
+npm run tipsplit        # starts on http://localhost:8787, MOCK payouts by default
+npm run test:tipsplit   # tests for the split rule
+```
+
+Settings (put them in `.env`, never commit it):
+
+| Variable | What it does |
+| --- | --- |
+| `TIPSPLIT_MOCK` | Mock payouts. On unless set to `0`. |
+| `TIPSPLIT_TOOL_KEY` | Shared key that n8n and ElevenLabs send in the `X-TipSplit-Key` header. Tunnel routes are off until it is set. |
+| `TIPSPLIT_AGENT_ID` | Public ElevenLabs agent ID for the widget on the staff page. |
+| `TIPSPLIT_MOCK_FAIL` | Name of a staff member whose MOCK payment fails, to demo the failure state, for example `Tom Byrne`. |
+| `WEB_PORT` | Port, default `8787`. |
+| `SDP_API_KEY`, `SDP_PROJECT_ID`, `SDP_WALLET_ID` | The kit's SDP settings, needed for live mode only. See the kit guide below. |
+
+Live mode (`TIPSPLIT_MOCK=0`) does not start yet: `live.ts` throws until it is wired.
+
+### Tunnel for n8n and ElevenLabs
+
+n8n and ElevenLabs need a public URL. For example:
+
+```sh
+cloudflared tunnel --url http://localhost:8787
+```
+
+Through the tunnel, only `/api/tips/*` and `/api/voice/*` answer, and only when the request has the header `X-TipSplit-Key: <your TIPSPLIT_TOOL_KEY>`. Everything else returns 403. Open the manager and staff pages on `localhost`, not through the tunnel. A quick tunnel gets a new URL each time it starts, so update n8n and ElevenLabs when it changes.
+
+### n8n
+
+1. In n8n, import `n8n/tipsplit-workflow.json` (Workflows, Import from file).
+2. Set the TipSplit base URL to your tunnel URL.
+3. Add a Header Auth credential with name `X-TipSplit-Key` and your key as the value, and select it on the HTTP Request nodes.
+4. Connect the approval step (Slack) to your workspace, then run the workflow.
+
+The split rule in the n8n Code node is the same source as `examples/tipsplit/split.js`.
+
+### ElevenLabs voice agent
+
+Follow [`elevenlabs/agent.md`](elevenlabs/agent.md): first message, system prompt and the three server tools. Tool schemas for copy and paste are in [`elevenlabs/tools.json`](elevenlabs/tools.json). Store the key as an ElevenLabs secret, then put the agent ID in `TIPSPLIT_AGENT_ID`.
+
+## The split rule
+
+- Each person's weight is **hours x role points**. Share = their weight / everyone's weight x the pool.
+- Money is handled in whole USDC base units (**6 decimals**), with no floating point. Each share is rounded down, and the **rounding remainder goes to the largest share**, so the split adds up exactly to the pool.
+- At most **10 recipients** per week, and at most **100 test USDC** per week.
+- Staff with a missing or invalid wallet keep their share, but it is **held**, not paid.
+
+Example from the seed data, Priya Shah (Server, 10 points):
+
+| Week | Hours | Pool | Share | Amount |
+| --- | --- | --- | --- | --- |
+| 2026-W48 | 32 | 84.00 USDC | 22.9% | 19.255014 USDC |
+| 2026-W49 | 20 | 90.00 USDC | 15.0% | 13.473053 USDC |
+
+In 2026-W49 her Friday and Saturday evening shifts were covered by Tom Byrne, so the pool went up but her share went down.
+
+## What happens on a repeat payment
+
+- Paying the same week again returns the existing batch marked **"Already paid"**. No second payment is sent.
+- The week reference is the idempotency key, so this holds even if n8n retries or the manager clicks twice.
+- A preview token is **single use** and **expires after 10 minutes**. Approving needs a fresh preview, so an old approval cannot be replayed.
+
+## What happens on a failed payment
+
+- Each recipient has their own status. The batch shows `confirmed`, `failed` or `partially_failed`.
+- A failed recipient is shown with the error and the message **"check before retrying"**.
+- If the outcome is unknown (for example a timeout), TipSplit never sends again automatically and never makes a new reference. Check the existing batch first.
+- Staff with a missing wallet are **held and flagged** for the manager. Everyone else is paid.
+- To see the failure state in MOCK mode, start with `TIPSPLIT_MOCK_FAIL="Tom Byrne"`.
+
+## API
+
+The pages call these on localhost. n8n and ElevenLabs call `/api/tips/*` and `/api/voice/*` through the tunnel with the `X-TipSplit-Key` header. All POST bodies are JSON.
+
+| Method and path | Body | Returns |
+| --- | --- | --- |
+| `POST /api/tips/preview` | `{ "week": "2026-W49" }` | The split, payable and held totals, a single-use `previewToken` (10 minutes), and `alreadyPaid` if the week ran before. |
+| `POST /api/tips/execute` | `{ "previewToken": "..." }` | The batch. If the week reference already ran: the existing batch with `alreadyPaid: true`, nothing sent. |
+| `GET /api/tips/:week` | | The batch for that week with per-recipient status, signature and Explorer link, or 404 "Not paid yet". |
+| `POST /api/voice/get_payout` | `{ "name", "week" }` | Hours, role points, amount, share, pool, payout status, and a `sources` block for each number. |
+| `POST /api/voice/compare_weeks` | `{ "name", "week_a", "week_b" }` | Both weeks, the change in amount and hours, and a plain explanation. |
+| `POST /api/voice/raise_dispute` | `{ "name", "week", "claimed_hours", "reason" }` | The logged dispute. No money moves. |
+| `GET /api/tipsplit/overview` | | Localhost only. Both weeks, splits, batches and disputes for the manager page. |
+
+Also local only: `GET /api/tipsplit/config` (site, weeks, staff names, mock flag, agent ID) and, in MOCK mode, `POST /api/tipsplit/mock/reset` to clear mock batches between demo takes.
+
+## Built today
+
+- The split rule (`examples/tipsplit/split.js`) and its tests (`tests/tipsplit/`).
+- Synthetic seed data (`data/tipsplit.json`) and sheet CSVs (`data/sheets/`).
+- The TipSplit server (`examples/tipsplit/server.ts`, `tips.ts`): payout contract, voice tool routes, disputes, tunnel key guard.
+- The MOCK payout backend (`examples/tipsplit/mock.ts`).
+- Manager and staff pages (`templates/tipsplit/`).
+- The n8n workflow (`n8n/tipsplit-workflow.json`).
+- The ElevenLabs agent setup (`elevenlabs/`).
+
+## Reused
+
+From the [Alfrd Solana Kit](https://github.com/trilltino/alfrd-solana-kit), MIT licence, copyright (c) 2026 trilltino. Thank you.
+
+- `templates/shared/` (`kit.js`, `workflow.js`, `base.css`), unchanged.
+- `templates/payouts/` as the base for `templates/tipsplit/`.
+- `examples/alfrd-kit/` handler for every request TipSplit does not handle itself.
+- `src/payments/` for the SDP client, wallet lookup and batch payout.
+
+## Mocked
+
+- **Payout execution.** With `TIPSPLIT_MOCK` on (the default), approving a week records a mock batch in `runs/tipsplit/mock-batches.json`. No SDP call is made and no money or token moves.
+- **Signatures.** Mock signatures look like `MOCK-xxxxxx-1`. They are not Solana transactions and have no Explorer link. The pages and the voice agent label them MOCK.
+- **Status.** A mock batch shows `processing` for about 4 seconds, then `confirmed`, or `failed` for the name in `TIPSPLIT_MOCK_FAIL`.
+
+What is real in MOCK mode: the split, the week reference, "Already paid" on a repeat, single-use preview tokens, held staff, the voice tools and disputes.
+
+This stays mocked until `examples/tipsplit/live.ts` is wired to `src/payments/payouts.ts`.
+
+## Compliance note
+
+This is a hackathon demo, not legal advice and not a payroll product. It shows how allocation, records and payout could be joined up. Real tips in the UK also go through payroll and tax rules. Check the Act and its statutory code of practice before relying on any of this.
+
+---
+
+## About the Alfrd Solana Kit (the starter we built on)
 
 **Build the future of stablecoins.** A TypeScript starter for Alfrd's Payments & Money Movement track. It sends test USDC on Solana devnet and keeps the risky parts safe. You decide what to build.
 
-## Students: open the hackathon guide first
+### Students: open the hackathon guide first
 
 **`npm run guide` is the front door to the hackathon.** Clone the repository, then run:
 
@@ -45,7 +214,7 @@ npm run setup -- check
 
 You are ready when the last line starts with `Next: Ready`. Until then it names the next thing to fix.
 
-## Send your first payment
+### Send your first payment
 
 Use the address of a second devnet wallet as `ADDRESS`. The first command only previews. Add `--execute` to send.
 
@@ -56,7 +225,7 @@ npm run quickstart -- demo-001 ADDRESS 0.10 --execute
 
 Paste the returned signature into `npm run inspect -- SIGNATURE`, or open its explorer link. If the result is unclear, check before sending again. Never send a replacement payment while an outcome is unknown.
 
-## Pick a track
+### Pick a track
 
 | Track                 | Run                | Start with                                 |
 | --------------------- | ------------------ | ------------------------------------------ |
@@ -68,7 +237,7 @@ After using `npm run guide`, stop its server with `Ctrl+C` and run one command f
 
 Words used here: a subscription, a standing order and a recurring payment are the same thing. `npm run agents` opens the agent starter page; `npm run agentic` starts the live sandbox session in your terminal.
 
-## Where things are
+### Where things are
 
 | Path                   | What it is                                                 |
 | ---------------------- | ---------------------------------------------------------- |
@@ -79,7 +248,7 @@ Words used here: a subscription, a standing order and a recurring payment are th
 | `examples/alfrd-kit/`  | The local web demo, with a policy file for your own rules. |
 | `templates/`           | Three track apps; copy an app and its shared sibling.      |
 
-## Ideas to build
+### Ideas to build
 
 - **Best first pick: creator royalty splitter (payouts).** One sale is divided among writers, producers and a label by percentage, previewed, approved and paid as one batch. The batch payout path is the one confirmed live on devnet, so this has the best chance of a working end-to-end demo. Show the failed-recipient retry as your unhappy path.
 - **Group bill (invoices).** One bill is split into several private pay links, and the page shows who has paid, who has not and what has expired.
@@ -89,11 +258,11 @@ Words used here: a subscription, a standing order and a recurring payment are th
 
 More starter ideas are in the guide at `/guide/build/`, or ask your assistant with the prompts below.
 
-## FAQ: starter prompts
+### FAQ: starter prompts
 
 Paste any of these into your coding assistant from the repository root. Replace the bracketed parts. The guide at `/guide/build/` has more, each with a copy button.
 
-### What is in this kit, and what do I build?
+#### What is in this kit, and what do I build?
 
 ```text
 Read AGENTS.md and README.md, then look through src/payments/, src/solana/, templates/, tools/cli/ and integrations/pay-sh/.
@@ -103,7 +272,7 @@ Explain in plain language what this kit gives me, what my team builds ourselves 
 Do not change anything yet.
 ```
 
-### What can I build for my track?
+#### What can I build for my track?
 
 ```text
 I am working on the [payouts / programmable payments / agentic payments] track at a five-and-a-half-hour hackathon.
@@ -113,7 +282,7 @@ Read AGENTS.md and the matching starter in templates/. Suggest five product idea
 For each idea give me: the customer, the payment problem, what the kit supplies, what my team adds and a demo we could show on devnet. Then recommend the one with the best chance of a working end-to-end demo.
 ```
 
-### How does SDP fit into my product?
+#### How does SDP fit into my product?
 
 ```text
 My product idea: [for example: a creator royalty distributor]
@@ -122,7 +291,7 @@ Explain how the Solana Developer Platform fits into my product: what SDP holds (
 Trace one payment from my screen to SDP and back, naming the file at each step and the status my screen should show at each step.
 ```
 
-### How does pay.sh work?
+#### How does pay.sh work?
 
 ```text
 My product idea: [for example: a research agent that buys paid market data]
@@ -131,14 +300,14 @@ Explain how pay.sh works in this kit: what happens from the agent request, to th
 Finish with how my idea would use this flow and which spending policy it needs.
 ```
 
-### Is my setup working?
+#### Is my setup working?
 
 ```text
 Run npm run setup -- check and explain the result in plain language.
 Tell me the next thing to fix, one step at a time, and how to fix it. Use only the command output; the .env file stays closed. Wait for me to confirm each step before moving to the next.
 ```
 
-### I am stuck. What is blocking me?
+#### I am stuck. What is blocking me?
 
 ```text
 I am stuck here: [paste the error message or describe the step that fails]
@@ -146,7 +315,7 @@ Read AGENTS.md and run npm run setup -- check. Explain in plain language what is
 Consider the usual causes: a wallet with no devnet SOL or USDC, the provider wallet ID used in place of the custody ID, a server that needs a restart after a .env change, and a payment whose outcome is still unknown. Show me how to confirm the cause before changing anything.
 ```
 
-## Submission
+### Submission
 
 To submit, bring:
 
@@ -162,13 +331,13 @@ Building with an AI assistant? Give it [AGENTS.md](AGENTS.md). The repository's 
 
 Operational commands preview first and only change state or move test USDC with `--execute`. Setup steps and API-key permissions are on the SDP page opened through `npm run guide`.
 
-### Setup
+#### Setup
 
 - `npm run setup -- check` lists your wallets and balances and says what to do next.
 - `npm run setup -- wallet PROVIDER REFERENCE` creates a wallet, such as `privy`. Use it for your first wallet or for another. It needs the Wallets **Manage** permission, and you must then add the new wallet to your key under **Access**.
 - `npm run setup -- recipient REFERENCE ADDRESS` registers a beneficiary.
 
-### First payment and inspection
+#### First payment and inspection
 
 ```sh
 npm run quickstart -- demo-001 ADDRESS 0.10
@@ -180,7 +349,7 @@ npm run inspect -- SIGNATURE ADDRESS 0.10 REFERENCE
 
 With an address and amount, `inspect` also checks the recipient's net credit and that an SPL Token transfer of exactly that amount went into one of their token accounts. The optional reference must appear in the transaction. The output has `matchesExpected` and a `rejections` list; each entry has a code (`wrong_recipient`, `wrong_mint`, `wrong_amount`, `wrong_reference`, `not_token_transfer` or `tx_failed`) and a reason. A match is chain evidence only, not proof of who paid. A missing finalised RPC result is not evidence that a payment failed.
 
-### Payouts
+#### Payouts
 
 1. Register each recipient: `npm run setup -- recipient contact-001 ADDRESS --execute`.
 2. Copy the returned IDs and address into a local JSON file shaped like `tools/cli/payout.example.json`.
@@ -190,7 +359,7 @@ With an address and amount, `inspect` also checks the recipient's net credit and
 
 A batch may settle in several transactions, and each failed recipient shows its reason. A run reference never pays twice, so retry failed recipients from the dashboard.
 
-### Invoices
+#### Invoices
 
 - `npm run invoice -- create inv-001 0.10 EXPIRY` previews a request. Replace `EXPIRY` with a future time such as `2027-01-31T18:00:00Z`.
 - Append `--execute` to create it, then send the hosted link to the payer privately. Do not publish link tokens.
@@ -198,7 +367,7 @@ A batch may settle in several transactions, and each failed recipient shows its 
 
 The payer needs their own devnet wallet with test USDC. Record invoice IDs in your application.
 
-### Subscriptions
+#### Subscriptions
 
 These are outgoing schedules from a managed wallet, not charges against external wallets. The wallet needs a little devnet SOL as well as USDC, or activation fails. Copy `tools/cli/subscription.example.json` to `subscription.local.json` and fill in a registered recipient.
 
@@ -214,7 +383,7 @@ npm run subscription -- cancel ID cancellation-001 --execute
 - The first collection is due on activation by default. Check whether it was already collected before trying `collect`, which only requests a due collection.
 - Cancelling also works before activation. `status` then shows `tokenApproval`. Check it ends up `revoked`, or `kept` only because another schedule still uses it. A paused schedule shows `pausedReason`.
 
-### Agentic payments
+#### Agentic payments
 
 Install the official [pay CLI](https://pay.sh/docs/toolchain/install), then start a session from a real terminal:
 
@@ -230,12 +399,12 @@ The launcher only runs with `pay 0.17.0`, the version its arguments were checked
 
 The launcher keeps the terminal rather than piping `pay` into the web demo, because pay 0.17.0 has no stable quote-binding interface. A browser preview must never suggest it approves a later charge, because that charge could have a different price or payee.
 
-### Retrying safely
+#### Retrying safely
 
 - Repeat an operation with the same reference and the same inputs. Never choose a new reference while the outcome is unknown.
 - SDP keeps idempotency keys for 24 hours. Transfers, payout batches and subscriptions still recognise their reference after that. Invoices and recipient registrations do not, so repeating `invoice create` a day later makes a second invoice.
 - A new or rotated API key does not inherit this protection. Check the original record before repeating anything sent with the old key.
 
-## Licence
+### Licence
 
 [MIT](LICENSE).
