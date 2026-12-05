@@ -59,10 +59,10 @@ export class TipsError extends Error {
   }
 }
 
-// Amounts read aloud: two decimals, no trailing base-unit zeros.
+// Amounts read aloud: rounded half up to two decimals.
 export const spoken = (amount: string) => {
-  const [whole, fraction = ''] = amount.split('.');
-  return whole + '.' + fraction.padEnd(2, '0').slice(0, 2);
+  const cents = (toUnits(amount) + 5_000n) / 10_000n;
+  return `${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`;
 };
 
 export const explorerUrl = (signature: string) =>
@@ -126,7 +126,10 @@ function payoutFor(batch: BatchView | null, name: string) {
 
 export async function getPayout(seed: Seed, backend: TipsBackend, name: unknown, week: unknown) {
   const person = findStaff(seed, name);
-  const w = checkWeek(seed, week ?? seed.weeks[seed.weeks.length - 1]);
+  const w = checkWeek(
+    seed,
+    typeof week === 'string' && week.trim() ? week.trim() : seed.weeks[seed.weeks.length - 1],
+  );
   const split = weekSplit(seed, w);
   const row = split.recipients.find((r) => r.name === person.name)!;
   const payout = payoutFor(await backend.status(w), person.name);

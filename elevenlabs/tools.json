@@ -1,0 +1,98 @@
+[
+  {
+    "type": "webhook",
+    "name": "get_payout",
+    "description": "Get one staff member's tip share and payment for one week: hours, role points, amount, share of the pool, pool total, payment status, rota note, and the source of each number.",
+    "api_schema": {
+      "url": "https://REPLACE-TUNNEL-URL/api/voice/get_payout",
+      "method": "POST",
+      "request_headers": {
+        "Content-Type": "application/json",
+        "X-TipSplit-Key": { "secret_id": "REPLACE-WITH-ELEVENLABS-SECRET-ID" }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "description": "Which staff member and which week to look up.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Staff member's full name. Use {{staff_name}}."
+          },
+          "week": {
+            "type": "string",
+            "description": "ISO week, formatted like 2026-W49."
+          }
+        },
+        "required": ["name", "week"]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "compare_weeks",
+    "description": "Compare one staff member's tips across two weeks. Returns both weeks, the change in amount and hours, and a plain explanation. Use it for 'why did I get less (or more) this week'.",
+    "api_schema": {
+      "url": "https://REPLACE-TUNNEL-URL/api/voice/compare_weeks",
+      "method": "POST",
+      "request_headers": {
+        "Content-Type": "application/json",
+        "X-TipSplit-Key": { "secret_id": "REPLACE-WITH-ELEVENLABS-SECRET-ID" }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "description": "Which staff member and which two weeks to compare.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Staff member's full name. Use {{staff_name}}."
+          },
+          "week_a": {
+            "type": "string",
+            "description": "The earlier week, formatted like 2026-W48."
+          },
+          "week_b": {
+            "type": "string",
+            "description": "The later week, formatted like 2026-W49."
+          }
+        },
+        "required": ["name", "week_a", "week_b"]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "raise_dispute",
+    "description": "Log a dispute about recorded hours for the manager to review. Moves no money. Only call after reading back name, week, claimed hours and reason, and getting an explicit yes.",
+    "api_schema": {
+      "url": "https://REPLACE-TUNNEL-URL/api/voice/raise_dispute",
+      "method": "POST",
+      "request_headers": {
+        "Content-Type": "application/json",
+        "X-TipSplit-Key": { "secret_id": "REPLACE-WITH-ELEVENLABS-SECRET-ID" }
+      },
+      "request_body_schema": {
+        "type": "object",
+        "description": "The confirmed dispute details.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Staff member's full name. Use {{staff_name}}."
+          },
+          "week": {
+            "type": "string",
+            "description": "The week in dispute, formatted like 2026-W49."
+          },
+          "claimed_hours": {
+            "type": "number",
+            "description": "Hours the staff member says they worked that week, as confirmed by them. From 0 to 100."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Short reason in the staff member's words, for example 'rota is missing my Saturday shift'."
+          }
+        },
+        "required": ["name", "week", "claimed_hours", "reason"]
+      }
+    }
+  }
+]

@@ -52,14 +52,14 @@ npm run test:tipsplit   # tests for the split rule
 
 Settings (put them in `.env`, never commit it):
 
-| Variable | What it does |
-| --- | --- |
-| `TIPSPLIT_MOCK` | Mock payouts. On unless set to `0`. |
-| `TIPSPLIT_TOOL_KEY` | Shared key that n8n and ElevenLabs send in the `X-TipSplit-Key` header. Tunnel routes are off until it is set. |
-| `TIPSPLIT_AGENT_ID` | Public ElevenLabs agent ID for the widget on the staff page. |
-| `TIPSPLIT_MOCK_FAIL` | Name of a staff member whose MOCK payment fails, to demo the failure state, for example `Tom Byrne`. |
-| `WEB_PORT` | Port, default `8787`. |
-| `SDP_API_KEY`, `SDP_PROJECT_ID`, `SDP_WALLET_ID` | The kit's SDP settings, needed for live mode only. See the kit guide below. |
+| Variable                                         | What it does                                                                                                   |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `TIPSPLIT_MOCK`                                  | Mock payouts. On unless set to `0`.                                                                            |
+| `TIPSPLIT_TOOL_KEY`                              | Shared key that n8n and ElevenLabs send in the `X-TipSplit-Key` header. Tunnel routes are off until it is set. |
+| `TIPSPLIT_AGENT_ID`                              | Public ElevenLabs agent ID for the widget on the staff page.                                                   |
+| `TIPSPLIT_MOCK_FAIL`                             | Name of a staff member whose MOCK payment fails, to demo the failure state, for example `Tom Byrne`.           |
+| `WEB_PORT`                                       | Port, default `8787`.                                                                                          |
+| `SDP_API_KEY`, `SDP_PROJECT_ID`, `SDP_WALLET_ID` | The kit's SDP settings, needed for live mode only. See the kit guide below.                                    |
 
 Live mode (`TIPSPLIT_MOCK=0`) does not start yet: `live.ts` throws until it is wired.
 
@@ -95,10 +95,10 @@ Follow [`elevenlabs/agent.md`](elevenlabs/agent.md): first message, system promp
 
 Example from the seed data, Priya Shah (Server, 10 points):
 
-| Week | Hours | Pool | Share | Amount |
-| --- | --- | --- | --- | --- |
-| 2026-W48 | 32 | 84.00 USDC | 22.9% | 19.255014 USDC |
-| 2026-W49 | 20 | 90.00 USDC | 15.0% | 13.473053 USDC |
+| Week     | Hours | Pool       | Share | Amount         |
+| -------- | ----- | ---------- | ----- | -------------- |
+| 2026-W48 | 32    | 84.00 USDC | 22.9% | 19.255014 USDC |
+| 2026-W49 | 20    | 90.00 USDC | 15.0% | 13.473053 USDC |
 
 In 2026-W49 her Friday and Saturday evening shifts were covered by Tom Byrne, so the pool went up but her share went down.
 
@@ -120,15 +120,15 @@ In 2026-W49 her Friday and Saturday evening shifts were covered by Tom Byrne, so
 
 The pages call these on localhost. n8n and ElevenLabs call `/api/tips/*` and `/api/voice/*` through the tunnel with the `X-TipSplit-Key` header. All POST bodies are JSON.
 
-| Method and path | Body | Returns |
-| --- | --- | --- |
-| `POST /api/tips/preview` | `{ "week": "2026-W49" }` | The split, payable and held totals, a single-use `previewToken` (10 minutes), and `alreadyPaid` if the week ran before. |
-| `POST /api/tips/execute` | `{ "previewToken": "..." }` | The batch. If the week reference already ran: the existing batch with `alreadyPaid: true`, nothing sent. |
-| `GET /api/tips/:week` | | The batch for that week with per-recipient status, signature and Explorer link, or 404 "Not paid yet". |
-| `POST /api/voice/get_payout` | `{ "name", "week" }` | Hours, role points, amount, share, pool, payout status, and a `sources` block for each number. |
-| `POST /api/voice/compare_weeks` | `{ "name", "week_a", "week_b" }` | Both weeks, the change in amount and hours, and a plain explanation. |
-| `POST /api/voice/raise_dispute` | `{ "name", "week", "claimed_hours", "reason" }` | The logged dispute. No money moves. |
-| `GET /api/tipsplit/overview` | | Localhost only. Both weeks, splits, batches and disputes for the manager page. |
+| Method and path                 | Body                                            | Returns                                                                                                                 |
+| ------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/tips/preview`        | `{ "week": "2026-W49" }`                        | The split, payable and held totals, a single-use `previewToken` (10 minutes), and `alreadyPaid` if the week ran before. |
+| `POST /api/tips/execute`        | `{ "previewToken": "..." }`                     | The batch. If the week reference already ran: the existing batch with `alreadyPaid: true`, nothing sent.                |
+| `GET /api/tips/:week`           |                                                 | The batch for that week with per-recipient status, signature and Explorer link, or 404 "Not paid yet".                  |
+| `POST /api/voice/get_payout`    | `{ "name", "week" }`                            | Hours, role points, amount, share, pool, payout status, and a `sources` block for each number.                          |
+| `POST /api/voice/compare_weeks` | `{ "name", "week_a", "week_b" }`                | Both weeks, the change in amount and hours, and a plain explanation.                                                    |
+| `POST /api/voice/raise_dispute` | `{ "name", "week", "claimed_hours", "reason" }` | The logged dispute. No money moves.                                                                                     |
+| `GET /api/tipsplit/overview`    |                                                 | Localhost only. Both weeks, splits, batches and disputes for the manager page.                                          |
 
 Also local only: `GET /api/tipsplit/config` (site, weeks, staff names, mock flag, agent ID) and, in MOCK mode, `POST /api/tipsplit/mock/reset` to clear mock batches between demo takes.
 

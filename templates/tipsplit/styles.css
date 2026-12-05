@@ -11,8 +11,7 @@
 }
 body {
   background:
-    radial-gradient(60rem 22rem at 85% -4rem, rgba(154, 52, 18, 0.1), transparent 70%),
-    var(--paper);
+    radial-gradient(60rem 22rem at 85% -4rem, rgba(154, 52, 18, 0.1), transparent 70%), var(--paper);
 }
 main {
   max-width: 78rem;

@@ -26,7 +26,9 @@ test('participant launch scripts keep the payout CLI and agent sandbox separate'
 });
 
 test('README puts the hackathon guide before the track launchers', async () => {
-  const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
+  // README.md leads with the TipSplit product; the kit's student README follows it.
+  const full = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
+  const readme = full.slice(full.indexOf('## About the Alfrd Solana Kit'));
   const guideIndex = readme.indexOf('npm run guide');
   const firstTrackIndex = readme.indexOf('npm run payouts');
 
