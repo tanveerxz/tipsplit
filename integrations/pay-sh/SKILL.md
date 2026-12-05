@@ -30,6 +30,10 @@ Never mix them. A sandbox payment is not an SDP payment, and the sandbox wallet 
 
 The seller writes a receipt to `runs/seller-receipts.json` when a request reaches the paid route. The gateway answers unpaid requests with HTTP 402 and forwards only after it verifies payment, so a receipt means the seller saw a forwarded request. It is **unverified**: it is not checked on-chain. Each run puts a random secret in the upstream path, so a request that skips the gateway is refused and not recorded. Someone who can read this run's temporary spec file could still forge one.
 
+## If a purchase is refused for balance
+
+If `pay` says the wallet "does not have enough balance" although the sandbox funded it, the balance lookup on pay.sh's side timed out (HTTP 504). Wait and try again; do not top up. The sandbox funds its own wallet with test money.
+
 ## Rules for the agent
 
 - Never implement x402 in this package. Use the official `pay` CLI.

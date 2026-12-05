@@ -112,7 +112,8 @@
             <code>npm run agentic</code> in another (add <code>claude</code> to use Claude Code).
             You need <code>pay</code> 0.17.0 and the <code>codex</code> or <code>claude</code> CLI
             installed. The seller's receipts are unverified, and a paid call end to end has not yet
-            been confirmed.
+            been confirmed. If <code>pay</code> reports not enough balance, pay.sh's balance lookup
+            timed out; wait and retry, and do not top up.
           </p>
           <p>
             Do not implement x402 in your project. Your project decides what the agent may buy and

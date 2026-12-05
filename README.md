@@ -224,7 +224,7 @@ npm run seller      # terminal one: sample paid endpoint, $0.01 per request
 npm run agentic     # terminal two: agent session; you approve each charge
 ```
 
-The seller's gateway answers unpaid requests with HTTP 402 and records a receipt when a request is forwarded. Receipts are unverified (not checked on-chain). Unpaid refusal was checked; a paid call end to end has not been confirmed. Needs the `codex` or `claude` CLI installed.
+The seller's gateway answers unpaid requests with HTTP 402 and records a receipt when a request is forwarded. Receipts are unverified (not checked on-chain). Unpaid refusal was checked; a paid call end to end has not been confirmed. Needs the `codex` or `claude` CLI installed. If `pay` says the wallet "does not have enough balance" although the sandbox funded it, the balance lookup on pay.sh's side timed out (HTTP 504). Wait and try again; do not top up. The sandbox funds its own wallet with test money.
 
 The launcher only runs with `pay 0.17.0`, the version its arguments were checked against, and stops on any other. It starts the funded sandbox with `codex` (or `claude`: `npm run agentic claude`) and refuses CI, non-interactive terminals, `NO_DNA` and inherited `PAY_*` variables. pay.sh owns a separate ephemeral wallet and shows each payment for approval. Check the service, recipient, amount and network before you approve, and stop if a quote is unclear or changes.
 
