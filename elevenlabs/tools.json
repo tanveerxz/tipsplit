@@ -2,97 +2,265 @@
   {
     "type": "webhook",
     "name": "get_payout",
-    "description": "Get one staff member's tip share and payment for one week: hours, role points, amount, share of the pool, pool total, payment status, rota note, and the source of each number.",
+    "description": "Get one staff member's tip share and payment for one week: hours, role points, amount, share of the pool, pool total, payment status, rota note, their disputes, and the source of each number.",
+    "disable_interruptions": false,
+    "interruption_mode": "allow",
+    "force_pre_tool_speech": false,
+    "pre_tool_speech": "auto",
+    "tool_call_sound": null,
+    "tool_call_sound_behavior": "auto",
+    "tool_error_handling_mode": "auto",
+    "execution_mode": "immediate",
+    "follow_redirects": false,
+    "follow_redirects_allowed_domains": [],
     "api_schema": {
       "url": "https://REPLACE-TUNNEL-URL/api/voice/get_payout",
       "method": "POST",
-      "request_headers": {
-        "Content-Type": "application/json",
-        "X-TipSplit-Key": { "secret_id": "REPLACE-WITH-ELEVENLABS-SECRET-ID" }
-      },
+      "path_params_schema": [],
+      "query_params_schema": [],
       "request_body_schema": {
+        "id": "body",
         "type": "object",
         "description": "Which staff member and which week to look up.",
-        "properties": {
-          "name": {
+        "properties": [
+          {
+            "id": "name",
             "type": "string",
-            "description": "Staff member's full name. Use {{staff_name}}."
+            "value_type": "llm_prompt",
+            "description": "Staff member's full name. Use {{staff_name}}.",
+            "dynamic_variable": "",
+            "constant_value": "",
+            "enum": null,
+            "is_system_provided": false,
+            "required": true
           },
-          "week": {
+          {
+            "id": "week",
             "type": "string",
-            "description": "ISO week, formatted like 2026-W49."
+            "value_type": "llm_prompt",
+            "description": "ISO week, formatted like 2026-W49.",
+            "dynamic_variable": "",
+            "constant_value": "",
+            "enum": null,
+            "is_system_provided": false,
+            "required": true
           }
+        ],
+        "additional_properties": null,
+        "required": false,
+        "dynamic_variable": "",
+        "value_type": "llm_prompt"
+      },
+      "request_headers": [
+        {
+          "type": "value",
+          "name": "Content-Type",
+          "value": "application/json"
         },
-        "required": ["name", "week"]
-      }
-    }
+        {
+          "type": "secret",
+          "name": "X-TipSplit-Key",
+          "secret_id": "REPLACE-WITH-ELEVENLABS-SECRET-ID"
+        }
+      ],
+      "content_type": "application/json",
+      "auth_connection": null,
+      "mtls_auth_connection": null,
+      "mtls_on_token_request": false,
+      "response_filter": null
+    },
+    "assignments": [],
+    "response_timeout_secs": 20,
+    "dynamic_variables": {
+      "dynamic_variable_placeholders": {}
+    },
+    "response_mocks": []
   },
   {
     "type": "webhook",
     "name": "compare_weeks",
     "description": "Compare one staff member's tips across two weeks. Returns both weeks, the change in amount and hours, and a plain explanation. Use it for 'why did I get less (or more) this week'.",
+    "disable_interruptions": false,
+    "interruption_mode": "allow",
+    "force_pre_tool_speech": false,
+    "pre_tool_speech": "auto",
+    "tool_call_sound": null,
+    "tool_call_sound_behavior": "auto",
+    "tool_error_handling_mode": "auto",
+    "execution_mode": "immediate",
+    "follow_redirects": false,
+    "follow_redirects_allowed_domains": [],
     "api_schema": {
       "url": "https://REPLACE-TUNNEL-URL/api/voice/compare_weeks",
       "method": "POST",
-      "request_headers": {
-        "Content-Type": "application/json",
-        "X-TipSplit-Key": { "secret_id": "REPLACE-WITH-ELEVENLABS-SECRET-ID" }
-      },
+      "path_params_schema": [],
+      "query_params_schema": [],
       "request_body_schema": {
+        "id": "body",
         "type": "object",
         "description": "Which staff member and which two weeks to compare.",
-        "properties": {
-          "name": {
+        "properties": [
+          {
+            "id": "name",
             "type": "string",
-            "description": "Staff member's full name. Use {{staff_name}}."
+            "value_type": "llm_prompt",
+            "description": "Staff member's full name. Use {{staff_name}}.",
+            "dynamic_variable": "",
+            "constant_value": "",
+            "enum": null,
+            "is_system_provided": false,
+            "required": true
           },
-          "week_a": {
+          {
+            "id": "week_a",
             "type": "string",
-            "description": "The earlier week, formatted like 2026-W48."
+            "value_type": "llm_prompt",
+            "description": "The earlier week, formatted like 2026-W48.",
+            "dynamic_variable": "",
+            "constant_value": "",
+            "enum": null,
+            "is_system_provided": false,
+            "required": true
           },
-          "week_b": {
+          {
+            "id": "week_b",
             "type": "string",
-            "description": "The later week, formatted like 2026-W49."
+            "value_type": "llm_prompt",
+            "description": "The later week, formatted like 2026-W49.",
+            "dynamic_variable": "",
+            "constant_value": "",
+            "enum": null,
+            "is_system_provided": false,
+            "required": true
           }
+        ],
+        "additional_properties": null,
+        "required": false,
+        "dynamic_variable": "",
+        "value_type": "llm_prompt"
+      },
+      "request_headers": [
+        {
+          "type": "value",
+          "name": "Content-Type",
+          "value": "application/json"
         },
-        "required": ["name", "week_a", "week_b"]
-      }
-    }
+        {
+          "type": "secret",
+          "name": "X-TipSplit-Key",
+          "secret_id": "REPLACE-WITH-ELEVENLABS-SECRET-ID"
+        }
+      ],
+      "content_type": "application/json",
+      "auth_connection": null,
+      "mtls_auth_connection": null,
+      "mtls_on_token_request": false,
+      "response_filter": null
+    },
+    "assignments": [],
+    "response_timeout_secs": 20,
+    "dynamic_variables": {
+      "dynamic_variable_placeholders": {}
+    },
+    "response_mocks": []
   },
   {
     "type": "webhook",
     "name": "raise_dispute",
     "description": "Log a dispute about recorded hours for the manager to review. Moves no money. Only call after reading back name, week, claimed hours and reason, and getting an explicit yes.",
+    "disable_interruptions": false,
+    "interruption_mode": "allow",
+    "force_pre_tool_speech": false,
+    "pre_tool_speech": "auto",
+    "tool_call_sound": null,
+    "tool_call_sound_behavior": "auto",
+    "tool_error_handling_mode": "auto",
+    "execution_mode": "immediate",
+    "follow_redirects": false,
+    "follow_redirects_allowed_domains": [],
     "api_schema": {
       "url": "https://REPLACE-TUNNEL-URL/api/voice/raise_dispute",
       "method": "POST",
-      "request_headers": {
-        "Content-Type": "application/json",
-        "X-TipSplit-Key": { "secret_id": "REPLACE-WITH-ELEVENLABS-SECRET-ID" }
-      },
+      "path_params_schema": [],
+      "query_params_schema": [],
       "request_body_schema": {
+        "id": "body",
         "type": "object",
-        "description": "The confirmed dispute details.",
-        "properties": {
-          "name": {
+        "description": "The dispute to log, exactly as the staff member confirmed it.",
+        "properties": [
+          {
+            "id": "name",
             "type": "string",
-            "description": "Staff member's full name. Use {{staff_name}}."
+            "value_type": "llm_prompt",
+            "description": "Staff member's full name. Use {{staff_name}}.",
+            "dynamic_variable": "",
+            "constant_value": "",
+            "enum": null,
+            "is_system_provided": false,
+            "required": true
           },
-          "week": {
+          {
+            "id": "week",
             "type": "string",
-            "description": "The week in dispute, formatted like 2026-W49."
+            "value_type": "llm_prompt",
+            "description": "The week in dispute, formatted like 2026-W49.",
+            "dynamic_variable": "",
+            "constant_value": "",
+            "enum": null,
+            "is_system_provided": false,
+            "required": true
           },
-          "claimed_hours": {
+          {
+            "id": "claimed_hours",
             "type": "number",
-            "description": "Hours the staff member says they worked that week, as confirmed by them. From 0 to 100."
+            "value_type": "llm_prompt",
+            "description": "Hours the staff member says they worked that week, as confirmed by them. From 0 to 100.",
+            "dynamic_variable": "",
+            "constant_value": "",
+            "enum": null,
+            "is_system_provided": false,
+            "required": true
           },
-          "reason": {
+          {
+            "id": "reason",
             "type": "string",
-            "description": "Short reason in the staff member's words, for example 'rota is missing my Saturday shift'."
+            "value_type": "llm_prompt",
+            "description": "Short reason in the staff member's words, for example \"rota is missing my Saturday shift\".",
+            "dynamic_variable": "",
+            "constant_value": "",
+            "enum": null,
+            "is_system_provided": false,
+            "required": true
           }
+        ],
+        "additional_properties": null,
+        "required": false,
+        "dynamic_variable": "",
+        "value_type": "llm_prompt"
+      },
+      "request_headers": [
+        {
+          "type": "value",
+          "name": "Content-Type",
+          "value": "application/json"
         },
-        "required": ["name", "week", "claimed_hours", "reason"]
-      }
-    }
+        {
+          "type": "secret",
+          "name": "X-TipSplit-Key",
+          "secret_id": "REPLACE-WITH-ELEVENLABS-SECRET-ID"
+        }
+      ],
+      "content_type": "application/json",
+      "auth_connection": null,
+      "mtls_auth_connection": null,
+      "mtls_on_token_request": false,
+      "response_filter": null
+    },
+    "assignments": [],
+    "response_timeout_secs": 20,
+    "dynamic_variables": {
+      "dynamic_variable_placeholders": {}
+    },
+    "response_mocks": []
   }
 ]
