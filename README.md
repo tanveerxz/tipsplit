@@ -4,7 +4,7 @@ Weekly tip pooling for UK restaurants, with a record staff can check and a payou
 
 Tracks: Alfrd x Solana "Money That Moves", ElevenLabs "Money Talks", n8n "Flow State".
 
-> **Status:** the live devnet payout backend (`examples/tipsplit/live.ts`) is built and tested offline against a fake SDP. Run it with `TIPSPLIT_MOCK=0`. MOCK mode is still the default for rehearsals: mock payments move no money, their signatures look like `MOCK-xxxxxx-1` and they have no Explorer link. See [Mock mode](#mock-mode).
+> **Status:** live devnet payouts work. Week 2026-W49 was paid to all four staff wallets in one batch, finalized on Solana devnet ([transaction](https://explorer.solana.com/tx/46zc6PdCxKiaXa5aXguuHHKaSxX239QoWGZCB1umPofwVUX5ba7NXtny92dPkpDaiep9NR9ydy85yQNQkZu4xofk?cluster=devnet)). MOCK mode (`TIPSPLIT_MOCK` unset) is kept for rehearsals: mock payments move no money and are labelled MOCK. See [Mock mode](#mock-mode).
 
 ## What it does
 
@@ -42,9 +42,14 @@ TipSplit makes **one batched devnet USDC payout per week** through the Alfrd Sol
 - **Unknown outcome:** a timeout, a dropped connection or a batch response that does not match the plan is never retried and never gets a new reference. The ledger marks the week `check` (with the batch ID if SDP returned one), the page says "check before retrying", and that week stays locked until someone checks it in the SDP dashboard.
 - **Status and proof:** `getPayout` gives per-recipient status and the transaction signature, shown as a devnet Explorer link: `https://explorer.solana.com/tx/<signature>?cluster=devnet`. Check one with `npm run inspect -- <signature>`.
 
-**Devnet transaction (TODO, replace after the live run):** `SIGNATURE_PLACEHOLDER`, https://explorer.solana.com/tx/SIGNATURE_PLACEHOLDER?cluster=devnet
+**Devnet transaction, week 2026-W49:** [`46zc6PdC...`](https://explorer.solana.com/tx/46zc6PdCxKiaXa5aXguuHHKaSxX239QoWGZCB1umPofwVUX5ba7NXtny92dPkpDaiep9NR9ydy85yQNQkZu4xofk?cluster=devnet)
 
-Until this line holds a real signature, no TipSplit payment has been confirmed on-chain.
+- Full signature: `46zc6PdCxKiaXa5aXguuHHKaSxX239QoWGZCB1umPofwVUX5ba7NXtny92dPkpDaiep9NR9ydy85yQNQkZu4xofk`
+- Batch `xbatch_c1696d42-bfed-41be-9e54-b264551e5aba`, reference `tips-lantern-2026-W49`, 9.000000 test USDC.
+- One transaction, four recipients: Amara 3.071858, Priya 1.347305, Tom 2.425149, Kwame 2.155688 test USDC.
+- Checked with `npm run inspect -- <signature> <address> <amount>` for each recipient: `finalized-success`, `matchesExpected: true`.
+
+A second approval of 2026-W49 returns this batch as "Already paid" and sends nothing.
 
 ## How to run
 
@@ -166,7 +171,7 @@ From the [Alfrd Solana Kit](https://github.com/trilltino/alfrd-solana-kit), MIT 
 
 What is real in MOCK mode: the split, the week reference, "Already paid" on a repeat, single-use preview tokens, held staff, the voice tools and disputes.
 
-Set `TIPSPLIT_MOCK=0` to use the live devnet backend instead. The live path is tested offline against a fake SDP (`tests/tipsplit/live.test.ts`); a devnet run is confirmed only once the signature above is filled in.
+Set `TIPSPLIT_MOCK=0` to use the live devnet backend instead. The live path is tested offline against a fake SDP (`tests/tipsplit/live.test.ts`) and was run on devnet for week 2026-W49 (see the transaction above).
 
 ## Compliance note
 
