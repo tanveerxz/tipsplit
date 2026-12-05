@@ -1,14 +1,24 @@
 import { readFile } from 'node:fs/promises';
 import { computeSplit, fromUnits, toUnits, type Split } from './split.js';
 
+export interface StaffMember {
+  name: string;
+  role: string;
+  points: number;
+  wallet: string;
+}
 export interface Seed {
   site: string;
   siteName: string;
   weeks: string[];
-  staff: { name: string; role: string; points: number; wallet: string }[];
+  staff: StaffMember[];
   rota: { week: string; name: string; hours: number; shifts: number; note: string }[];
   tips: { week: string; total: string; covers: number; source: string }[];
+  // Staff as they were when a paid week was locked; see data.ts.
+  snapshots?: Record<string, StaffMember[]>;
 }
+
+export const staffFor = (seed: Seed, week: string) => seed.snapshots?.[week] ?? seed.staff;
 
 export interface PayoutRecipient {
   name: string;
@@ -84,7 +94,7 @@ export const referenceFor = (seed: Seed, week: string) => `tips-${seed.site}-${w
 export function weekSplit(seed: Seed, week: string) {
   const tips = seed.tips.find((t) => t.week === week);
   if (!tips) throw new TipsError(404, 'No tips recorded for ' + week);
-  const rows = seed.staff.map((s) => {
+  const rows = staffFor(seed, week).map((s) => {
     const shift = seed.rota.find((r) => r.week === week && r.name === s.name);
     return { ...s, hours: shift?.hours ?? 0, note: shift?.note ?? '' };
   });
@@ -131,7 +141,8 @@ export async function getPayout(seed: Seed, backend: TipsBackend, name: unknown,
     typeof week === 'string' && week.trim() ? week.trim() : seed.weeks[seed.weeks.length - 1],
   );
   const split = weekSplit(seed, w);
-  const row = split.recipients.find((r) => r.name === person.name)!;
+  const row = split.recipients.find((r) => r.name === person.name);
+  if (!row) throw new TipsError(404, `${person.name} was not on the team in ${w}`);
   const payout = payoutFor(await backend.status(w), person.name);
   return {
     mock: backend.mock,
