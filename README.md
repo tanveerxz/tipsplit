@@ -75,6 +75,16 @@ After using `npm run guide`, stop its server with `Ctrl+C` and run one command f
 | `examples/alfrd-kit/`  | The local web demo, with a policy file for your own rules. |
 | `templates/`           | Three track apps; copy an app and its shared sibling.      |
 
+## Ideas to build
+
+- **Best first pick: creator royalty splitter (payouts).** One sale is divided among writers, producers and a label by percentage, previewed, approved and paid as one batch. The batch payout path is the one confirmed live on devnet, so this has the best chance of a working end-to-end demo. Show the failed-recipient retry as your unhappy path.
+- **Group bill (invoices).** One bill is split into several private pay links, and the page shows who has paid, who has not and what has expired.
+- **Creator subscription (recurring payments).** Fans start a monthly standing order, the creator sees active and cancelled plans, and every demo order is cancelled afterwards.
+- **Research agent that buys data (agentic payments).** The agent buys the sample market brief from `npm run seller`, and you approve each charge. The page shows what was bought and why, with seller receipts labelled unverified.
+- **Payout failure console (any track).** One screen that groups payments as processing, confirmed, finalized and failed, and says which guarantee you actually have for each.
+
+More starter ideas are in the guide at `/guide/build/`, or ask your assistant with the prompts below.
+
 ## FAQ: starter prompts
 
 Paste any of these into your coding assistant from the repository root. Replace the bracketed parts. The guide at `/guide/build/` has more, each with a copy button.
