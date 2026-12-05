@@ -1,0 +1,69 @@
+{
+  "synthetic": true,
+  "note": "Synthetic demo data. Names, hours and tips are invented. Wallets are devnet placeholders; replace them with devnet wallets you control before a live payout.",
+  "site": "lantern",
+  "siteName": "The Lantern, Hackney (demo restaurant)",
+  "weeks": ["2026-W48", "2026-W49"],
+  "staff": [
+    {
+      "name": "Amara Okafor",
+      "role": "Supervisor",
+      "points": 12,
+      "wallet": "46WLrJxam93pBKGLQP67nYqv739qXVatodMckKFonQUm"
+    },
+    {
+      "name": "Priya Shah",
+      "role": "Server",
+      "points": 10,
+      "wallet": "DR2QNMF22HRgYHkzd1ZoD7CJmkjKc2dMS5n91DPTBXAQ"
+    },
+    {
+      "name": "Tom Byrne",
+      "role": "Bartender",
+      "points": 10,
+      "wallet": "9BnvfDuhxdod9Y9stnneuixMcXUhWWCj8iTttYKeCBHS"
+    },
+    {
+      "name": "Kwame Mensah",
+      "role": "Chef",
+      "points": 8,
+      "wallet": "ZM3m41g7X6j2cbVsi9sfp6agd4vVUqatMRtRk5Q9Jc6"
+    }
+  ],
+  "rota": [
+    { "week": "2026-W48", "name": "Amara Okafor", "hours": 38, "shifts": 5, "note": "" },
+    { "week": "2026-W48", "name": "Priya Shah", "hours": 32, "shifts": 4, "note": "" },
+    { "week": "2026-W48", "name": "Tom Byrne", "hours": 30, "shifts": 4, "note": "" },
+    { "week": "2026-W48", "name": "Kwame Mensah", "hours": 40, "shifts": 5, "note": "" },
+    { "week": "2026-W49", "name": "Amara Okafor", "hours": 38, "shifts": 5, "note": "" },
+    {
+      "week": "2026-W49",
+      "name": "Priya Shah",
+      "hours": 20,
+      "shifts": 3,
+      "note": "Friday and Saturday evening shifts covered by Tom Byrne"
+    },
+    {
+      "week": "2026-W49",
+      "name": "Tom Byrne",
+      "hours": 36,
+      "shifts": 5,
+      "note": "Covered Priya Shah on Friday and Saturday evening"
+    },
+    { "week": "2026-W49", "name": "Kwame Mensah", "hours": 40, "shifts": 5, "note": "" }
+  ],
+  "tips": [
+    {
+      "week": "2026-W48",
+      "total": "84.00",
+      "covers": 612,
+      "source": "Card terminal tips export, Mon to Sun"
+    },
+    {
+      "week": "2026-W49",
+      "total": "90.00",
+      "covers": 655,
+      "source": "Card terminal tips export, Mon to Sun"
+    }
+  ]
+}
