@@ -8,7 +8,7 @@
         "width": 900,
         "color": 4
       },
-      "id": "00c8f41e-d1fd-4625-95ed-d89c1bec2d60",
+      "id": "b96eaaac-a290-459d-b4c9-6ecf988c6e72",
       "name": "Note: how it works",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -16,12 +16,12 @@
     },
     {
       "parameters": {
-        "content": "## Set up after import\nEnv vars on the n8n host:\n- **TIPSPLIT_URL**: the payout server tunnel URL, no trailing slash\n- **TIPSPLIT_TOOL_KEY**: the shared key sent as X-TipSplit-Key\n\nCredentials are stripped from this file. Add them after import:\n- Google Sheets on the four Sheets nodes, and swap REPLACE_WITH_SHEET_ID for the sheet ID\n- Slack on every Slack node\n\nNever paste the key into a node. Keep it in the env var.",
+        "content": "## Set up after import\n- **Week node**: set baseUrl to the TipSplit tunnel URL, no trailing slash\n- **Header Auth credential** named TipSplit key: Name X-TipSplit-Key, Value your TIPSPLIT_TOOL_KEY. Select it on the four HTTP Request nodes\n\nCredentials are stripped from this file. Add them after import:\n- Google Sheets on the four Sheets nodes, and swap REPLACE_WITH_SHEET_ID for the sheet ID\n- Slack on every Slack node\n\nNever paste the key into a node. Keep it in the credential.",
         "height": 300,
         "width": 620,
         "color": 6
       },
-      "id": "f67b82ce-a399-418b-a313-036de97376af",
+      "id": "47caf7c2-9059-4e57-9420-76e286807fbb",
       "name": "Note: setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -29,7 +29,7 @@
     },
     {
       "parameters": {},
-      "id": "f0939474-d785-4b84-8a36-bdc72fac84c9",
+      "id": "e0cde480-ba5b-4d0e-b313-23974080bcc4",
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -49,7 +49,7 @@
           ]
         }
       },
-      "id": "c550ce4a-9bc5-450d-a3cd-622d67588580",
+      "id": "9e861a51-144c-4d86-a2e7-8ee79dd2615f",
       "name": "Every Monday 09:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -60,16 +60,22 @@
         "assignments": {
           "assignments": [
             {
-              "id": "ea92901f-f8ed-456f-85b3-ed43610f3cc5",
+              "id": "93642d27-322b-4ac9-923e-0bb4160d7bf9",
               "name": "week",
               "value": "2026-W49",
+              "type": "string"
+            },
+            {
+              "id": "d5bfe428-b7c5-491a-ae1b-642e07acdba6",
+              "name": "baseUrl",
+              "value": "https://REPLACE-TUNNEL-URL",
               "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "e2eb73b4-2022-4acb-a071-72e6c80936e1",
+      "id": "57ea7168-b497-4332-8d7f-4293c6c0681c",
       "name": "Week",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -92,7 +98,7 @@
         },
         "options": {}
       },
-      "id": "518ab6f2-6110-4e3d-9a0e-14fd2105c8cf",
+      "id": "d191c186-04bd-4291-9eec-ab107f3c9678",
       "name": "Read Staff",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -115,7 +121,7 @@
         },
         "options": {}
       },
-      "id": "2017a9c6-488c-4c20-999c-ba2167ac0e67",
+      "id": "abe0945c-eb79-4356-af51-dcbde7e62566",
       "name": "Read Rota",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -138,7 +144,7 @@
         },
         "options": {}
       },
-      "id": "848113e2-9f5f-4eb1-8c3b-f519debdaa8c",
+      "id": "41beebdb-484f-4a0a-96a9-9fdf638aa0b2",
       "name": "Read Tips",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -152,7 +158,7 @@
         "language": "javaScript",
         "jsCode": "// ---- TipSplit split rule: examples/tipsplit/split.js, verbatim except the export keywords ----\n// TipSplit allocation rule. Pure, no dependencies, no floating point for money.\n// The same source is embedded in the n8n Code node (n8n/tipsplit-workflow.json), so keep it\n// self-contained: no imports, only top-level function and const declarations.\n\nconst USDC_DECIMALS = 6;\nconst MAX_RECIPIENTS = 10;\nconst MAX_TOTAL_UNITS = 100_000_000n;\nconst UNIT = 1_000_000n;\nconst WALLET = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;\n\nclass SplitError extends Error {}\n\n// Decimal string or number to a bigint scaled by 10^places. Rejects anything ambiguous.\nfunction scaled(value, places, label) {\n  const s = typeof value === 'number' ? String(value) : String(value ?? '').trim();\n  const match = /^(\\d{1,9})(?:\\.(\\d+))?$/.exec(s);\n  if (!match || (match[2] && match[2].length > places))\n    throw new SplitError(label + ' must be a number with up to ' + places + ' decimals');\n  return BigInt(match[1]) * 10n ** BigInt(places) + BigInt((match[2] || '').padEnd(places, '0'));\n}\n\nfunction toUnits(value) {\n  return scaled(value, USDC_DECIMALS, 'Tip total');\n}\n\nfunction fromUnits(units) {\n  const whole = units / UNIT;\n  const fraction = String(units % UNIT).padStart(USDC_DECIMALS, '0');\n  return whole + '.' + fraction;\n}\n\n// share = hours x role points / sum(hours x role points) x pool, floored to 6 decimals.\n// The rounding remainder goes to the largest share so the split sums exactly to the pool.\n// Staff without a usable wallet keep their share but are held, not paid.\nfunction computeSplit(input) {\n  const staff = Array.isArray(input?.staff) ? input.staff : [];\n  if (staff.length < 1) throw new SplitError('No staff on the rota');\n  if (staff.length > MAX_RECIPIENTS)\n    throw new SplitError('At most ' + MAX_RECIPIENTS + ' staff per split');\n  const totalUnits = toUnits(input.total);\n  if (totalUnits <= 0n) throw new SplitError('Tip total must be more than 0');\n  if (totalUnits > MAX_TOTAL_UNITS) throw new SplitError('Tip total must be 100 USDC or less');\n\n  const names = new Set();\n  const wallets = new Set();\n  const rows = staff.map((person) => {\n    const name = String(person?.name ?? '').trim();\n    if (!name) throw new SplitError('Every staff member needs a name');\n    if (names.has(name.toLowerCase())) throw new SplitError('Duplicate staff name: ' + name);\n    names.add(name.toLowerCase());\n    const wallet = String(person.wallet ?? '').trim();\n    if (wallet && wallets.has(wallet)) throw new SplitError('Two staff share a wallet: ' + name);\n    if (wallet) wallets.add(wallet);\n    const hours = scaled(person.hours, 2, 'Hours for ' + name);\n    const points = scaled(person.points, 2, 'Role points for ' + name);\n    let holdReason = null;\n    if (!wallet) holdReason = 'Missing wallet';\n    else if (!WALLET.test(wallet)) holdReason = 'Wallet address looks wrong';\n    return {\n      name,\n      role: String(person.role ?? ''),\n      wallet,\n      hours: fromScaled(hours, 2),\n      points: fromScaled(points, 2),\n      weight: hours * points,\n      holdReason,\n    };\n  });\n\n  const weightSum = rows.reduce((sum, r) => sum + r.weight, 0n);\n  if (weightSum === 0n) throw new SplitError('Nobody has hours this week');\n\n  const shares = rows.map((r) => (totalUnits * r.weight) / weightSum);\n  let largest = 0;\n  for (let i = 1; i < shares.length; i++) if (shares[i] > shares[largest]) largest = i;\n  shares[largest] += totalUnits - shares.reduce((sum, v) => sum + v, 0n);\n\n  const recipients = rows.map((r, i) => {\n    const units = shares[i];\n    const held = r.holdReason !== null && units > 0n;\n    return {\n      name: r.name,\n      role: r.role,\n      wallet: r.wallet,\n      hours: r.hours,\n      points: r.points,\n      amount: fromUnits(units),\n      percent: percent(units, totalUnits),\n      status: units === 0n ? 'no_share' : held ? 'held' : 'payable',\n      holdReason: held ? r.holdReason : null,\n    };\n  });\n  const sumWhere = (status) =>\n    fromUnits(\n      recipients.filter((r) => r.status === status).reduce((sum, r) => sum + toUnits(r.amount), 0n),\n    );\n  return {\n    total: fromUnits(totalUnits),\n    recipients,\n    payableTotal: sumWhere('payable'),\n    heldTotal: sumWhere('held'),\n  };\n}\n\nfunction fromScaled(value, places) {\n  const base = 10n ** BigInt(places);\n  const fraction = String(value % base)\n    .padStart(places, '0')\n    .replace(/0+$/, '');\n  return String(value / base) + (fraction ? '.' + fraction : '');\n}\n\n// One decimal place, rounded half up, for display only.\nfunction percent(units, total) {\n  const tenths = (units * 2000n + total) / (total * 2n);\n  return String(tenths / 10n) + '.' + String(tenths % 10n);\n}\n\n// ---- end of split rule ----\n\nconst week = String($('Week').first().json.week).trim();\nconst reference = 'tips-lantern-' + week;\nconst clean = (v) => String(v ?? '').trim();\ntry {\n  const staffRows = $('Read Staff').all().map((i) => i.json).filter((r) => clean(r.name));\n  const rotaRows = $('Read Rota').all().map((i) => i.json).filter((r) => clean(r.week) === week);\n  const tipRow = $('Read Tips').all().map((i) => i.json).find((r) => clean(r.week) === week);\n  if (!tipRow) throw new SplitError('No tips recorded for ' + week);\n  if (rotaRows.length === 0) throw new SplitError('No rota rows for ' + week);\n  const staff = staffRows.map((s) => {\n    const shift = rotaRows.find((r) => clean(r.name).toLowerCase() === clean(s.name).toLowerCase());\n    return {\n      name: clean(s.name),\n      role: clean(s.role),\n      points: clean(s.points),\n      wallet: clean(s.wallet),\n      hours: shift ? clean(shift.hours) : '0',\n    };\n  });\n  const split = computeSplit({ total: clean(tipRow.total), staff });\n  const lines = split.recipients.map((r) => {\n    let line = r.name + ' (' + r.role + '): ' + r.hours + ' h x ' + r.points + ' pts = ' +\n      r.amount + ' USDC, ' + r.percent + '% of pool';\n    if (r.status === 'held') line += '. HELD: ' + r.holdReason;\n    if (r.status === 'no_share') line += '. No share this week';\n    return line;\n  });\n  const summaryText = [\n    'TipSplit ' + week + ' (' + reference + ')',\n    'Pool: ' + split.total + ' USDC. To pay: ' + split.payableTotal + ' USDC. Held: ' + split.heldTotal + ' USDC.',\n    '',\n    ...lines,\n  ].join('\\n');\n  return [{\n    json: {\n      week,\n      reference,\n      total: split.total,\n      payableTotal: split.payableTotal,\n      heldTotal: split.heldTotal,\n      recipients: split.recipients,\n      summaryText,\n    },\n  }];\n} catch (err) {\n  if (err instanceof SplitError) return [{ json: { week, reference, error: err.message } }];\n  throw err;\n}"
       },
-      "id": "1f6f16f9-505b-4999-bfd4-6e822832e75d",
+      "id": "1d2af6fb-d25f-4e33-904c-4921ffa95695",
       "name": "Compute split",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -168,7 +174,7 @@
           },
           "conditions": [
             {
-              "id": "1b3335a9-f270-48f1-98be-c5f42b458390",
+              "id": "6eb56c5c-1651-48a9-b16c-35368a357dab",
               "leftValue": "={{ $json.error }}",
               "rightValue": "",
               "operator": {
@@ -182,7 +188,7 @@
         },
         "options": {}
       },
-      "id": "b9c1f36c-2761-4d00-80f1-d9eeecda6a62",
+      "id": "422647f6-1467-42fe-96e9-8b5614528f7c",
       "name": "Split OK?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -199,7 +205,7 @@
         "text": "={{ 'TipSplit could not work out the split for ' + $json.week + ': ' + $json.error + '. Nothing sent.' }}",
         "otherOptions": {}
       },
-      "id": "9ef57cde-2b5e-43ab-a600-ba7a51c8b522",
+      "id": "57b79fef-00af-4a12-be74-bc952c0e802a",
       "name": "Notify error",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
@@ -208,23 +214,16 @@
     },
     {
       "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
-        "url": "={{ ($env.TIPSPLIT_URL || 'https://REPLACE-TUNNEL-URL').replace(/\\/+$/, '') + '/api/tips/preview' }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-TipSplit-Key",
-              "value": "={{ $env.TIPSPLIT_TOOL_KEY }}"
-            }
-          ]
-        },
+        "url": "={{ String($('Week').first().json.baseUrl).replace(/\\/+$/, '') + '/api/tips/preview' }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ week: $('Week').first().json.week }) }}",
         "options": {}
       },
-      "id": "cba7672b-b36d-4b88-95d9-07197810518a",
+      "id": "fdb7ecb7-0f40-4354-a5bb-c0a6c62e67c5",
       "name": "Server preview",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -240,7 +239,7 @@
           },
           "conditions": [
             {
-              "id": "898e3ba3-511a-4911-a4c6-61790e445328",
+              "id": "fc4aa998-a95d-4408-9059-3adfb1d4fc54",
               "leftValue": "={{ $json.alreadyPaid !== null && $json.alreadyPaid !== undefined }}",
               "rightValue": "",
               "operator": {
@@ -254,7 +253,7 @@
         },
         "options": {}
       },
-      "id": "e3f1b7cd-1b56-4acc-848e-3b654830c2d3",
+      "id": "2efef772-5f42-4929-bba3-23255aad404d",
       "name": "Already paid?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -271,7 +270,7 @@
         "text": "={{ 'Week ' + $json.week + ' already paid (batch ' + $json.alreadyPaid.batchId + '). Nothing sent.' }}",
         "otherOptions": {}
       },
-      "id": "2cd77a53-19c7-4774-bc55-ad3b0954f7ab",
+      "id": "070dcd97-d23e-4cba-bb75-5a361e8afa52",
       "name": "Week already paid",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
@@ -284,7 +283,7 @@
         "language": "javaScript",
         "jsCode": "// Compare the sheet split (Compute split) with the server preview, payable recipients only.\n// If anything differs, stop: nothing is sent.\nconst sheet = $('Compute split').first().json;\nconst preview = $input.first().json;\nconst payable = (list) =>\n  (list || []).filter((r) => r.status === 'payable').map((r) => r.name + '=' + r.amount).sort();\nconst a = payable(sheet.recipients);\nconst b = payable(preview.recipients);\nif (\n  String(sheet.week) !== String(preview.week) ||\n  a.length !== b.length ||\n  a.some((v, i) => v !== b[i]) ||\n  sheet.payableTotal !== preview.payableTotal\n) {\n  throw new Error('Sheet and server split differ. Nothing sent.');\n}\nconst header = preview.mock ? 'MOCK payout (no real transaction)\\n' : '';\nreturn [{\n  json: {\n    week: preview.week,\n    reference: preview.reference,\n    mock: preview.mock === true,\n    payableTotal: preview.payableTotal,\n    heldTotal: preview.heldTotal,\n    previewToken: preview.previewToken,\n    approvalText: header + sheet.summaryText + '\\n\\nApprove to send ' + preview.payableTotal +\n      ' test USDC on Solana devnet as one batch.',\n  },\n}];"
       },
-      "id": "5ca45e27-548a-4801-a00e-f8054e64b704",
+      "id": "cdbcebcd-d50d-4a7e-b6df-a1ef1a2df245",
       "name": "Check match",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -309,7 +308,7 @@
         },
         "options": {}
       },
-      "id": "cee457ef-f2a7-49d0-bb3a-7214fbd73e2a",
+      "id": "855c3d70-079b-44e8-bbab-ae993898a4f6",
       "name": "Ask manager",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
@@ -325,7 +324,7 @@
           },
           "conditions": [
             {
-              "id": "6905305a-3a23-4df0-bf36-5e3dce939397",
+              "id": "83af435e-a035-40ce-aec1-191c15df8281",
               "leftValue": "={{ $json.data.approved }}",
               "rightValue": "",
               "operator": {
@@ -339,7 +338,7 @@
         },
         "options": {}
       },
-      "id": "e51ee208-8655-4e6f-84db-80e4e9675e8e",
+      "id": "9313e5f2-fda1-4e84-b470-52175c7e7446",
       "name": "Approved?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
@@ -356,7 +355,7 @@
         "text": "={{ 'Rejected, nothing sent for ' + $('Check match').first().json.reference + '.' }}",
         "otherOptions": {}
       },
-      "id": "15b62f66-3fd2-473b-8072-1b9664831a53",
+      "id": "da982915-6bd6-4ebd-8ead-9b58e2fae6bf",
       "name": "Rejected, nothing sent",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
@@ -365,23 +364,16 @@
     },
     {
       "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
-        "url": "={{ ($env.TIPSPLIT_URL || 'https://REPLACE-TUNNEL-URL').replace(/\\/+$/, '') + '/api/tips/preview' }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-TipSplit-Key",
-              "value": "={{ $env.TIPSPLIT_TOOL_KEY }}"
-            }
-          ]
-        },
+        "url": "={{ String($('Week').first().json.baseUrl).replace(/\\/+$/, '') + '/api/tips/preview' }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ week: $('Week').first().json.week }) }}",
         "options": {}
       },
-      "id": "5108c395-f831-41a8-b979-263fbbfe65d3",
+      "id": "5beaa20a-1c51-4978-972e-bd968de7f0ed",
       "name": "Server preview (fresh)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -393,7 +385,7 @@
         "language": "javaScript",
         "jsCode": "// Compare the sheet split (Compute split) with the server preview, payable recipients only.\n// If anything differs, stop: nothing is sent.\nconst sheet = $('Compute split').first().json;\nconst preview = $input.first().json;\nif (preview.alreadyPaid) {\n  throw new Error('Week already paid (batch ' + preview.alreadyPaid.batchId + '). Nothing sent.');\n}\nconst payable = (list) =>\n  (list || []).filter((r) => r.status === 'payable').map((r) => r.name + '=' + r.amount).sort();\nconst a = payable(sheet.recipients);\nconst b = payable(preview.recipients);\nif (\n  String(sheet.week) !== String(preview.week) ||\n  a.length !== b.length ||\n  a.some((v, i) => v !== b[i]) ||\n  sheet.payableTotal !== preview.payableTotal\n) {\n  throw new Error('Sheet and server split differ. Nothing sent.');\n}\nconst header = preview.mock ? 'MOCK payout (no real transaction)\\n' : '';\nreturn [{\n  json: {\n    week: preview.week,\n    reference: preview.reference,\n    mock: preview.mock === true,\n    payableTotal: preview.payableTotal,\n    heldTotal: preview.heldTotal,\n    previewToken: preview.previewToken,\n    approvalText: header + sheet.summaryText + '\\n\\nApprove to send ' + preview.payableTotal +\n      ' test USDC on Solana devnet as one batch.',\n  },\n}];"
       },
-      "id": "e05737ab-03ba-4815-b5fb-f59c1362bd0a",
+      "id": "08f94be2-5271-4dc2-8590-1a5164ddaf23",
       "name": "Check match again",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -401,23 +393,16 @@
     },
     {
       "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
-        "url": "={{ ($env.TIPSPLIT_URL || 'https://REPLACE-TUNNEL-URL').replace(/\\/+$/, '') + '/api/tips/execute' }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-TipSplit-Key",
-              "value": "={{ $env.TIPSPLIT_TOOL_KEY }}"
-            }
-          ]
-        },
+        "url": "={{ String($('Week').first().json.baseUrl).replace(/\\/+$/, '') + '/api/tips/execute' }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ previewToken: $json.previewToken }) }}",
         "options": {}
       },
-      "id": "1b8a80e5-55f5-4c9f-bf57-3b5ca8771b6d",
+      "id": "ce349f84-31ba-4eb1-9c3b-477c925ed5cf",
       "name": "Execute payout",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -438,7 +423,7 @@
         "text": "={{ 'Payout call for ' + $('Check match again').first().json.reference + ' failed or timed out. The outcome is unknown. Check the batch status for week ' + $('Check match again').first().json.week + ' before retrying. Do not resend blind.' }}",
         "otherOptions": {}
       },
-      "id": "f1135544-1727-45ca-a929-564910d60414",
+      "id": "907a108e-440c-4c6b-8f75-a8682170691d",
       "name": "Check before retrying",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
@@ -450,7 +435,7 @@
         "amount": 10,
         "unit": "seconds"
       },
-      "id": "dbb67b61-73a7-4c29-bb17-b312ddb76699",
+      "id": "39240dd0-6a59-40ac-bad4-92a422286565",
       "name": "Wait 10s",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -458,20 +443,13 @@
     },
     {
       "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "method": "GET",
-        "url": "={{ ($env.TIPSPLIT_URL || 'https://REPLACE-TUNNEL-URL').replace(/\\/+$/, '') + '/api/tips/' + $('Week').first().json.week }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-TipSplit-Key",
-              "value": "={{ $env.TIPSPLIT_TOOL_KEY }}"
-            }
-          ]
-        },
+        "url": "={{ String($('Week').first().json.baseUrl).replace(/\\/+$/, '') + '/api/tips/' + $('Week').first().json.week }}",
         "options": {}
       },
-      "id": "fd8d82e5-d21e-4d69-993e-fe4358f8208b",
+      "id": "fe4cb214-e4af-4874-9467-52fb62beb08b",
       "name": "Get batch status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -483,7 +461,7 @@
         "language": "javaScript",
         "jsCode": "// Flatten the batch status into one row per person for the Payouts tab.\nconst res = $input.first().json;\nconst exec = $('Execute payout').first().json;\nconst mock = res.mock === true || exec.mock === true;\nconst alreadyPaid = res.alreadyPaid === true || exec.alreadyPaid === true;\nconst updatedAt = new Date().toISOString();\nconst base = { week: res.week, reference: res.reference, batchId: res.batchId || '', updatedAt };\nconst rows = [];\nfor (const r of res.recipients || []) {\n  rows.push({\n    ...base,\n    name: r.name,\n    amount: r.amount,\n    status: r.status,\n    signature: r.signature ? (mock ? 'MOCK ' + r.signature : r.signature) : '',\n    explorer: mock ? 'MOCK, no transaction' : r.explorer || '',\n  });\n}\nfor (const h of res.held || []) {\n  rows.push({\n    ...base,\n    name: h.name,\n    amount: h.amount,\n    status: 'held',\n    signature: '',\n    explorer: h.holdReason ? 'Held: ' + h.holdReason : 'Held',\n  });\n}\nconst lines = rows.map((r) =>\n  r.name + ': ' + r.amount + ' USDC, ' + r.status + (r.explorer ? ', ' + r.explorer : ''),\n);\nconst managerText = [\n  alreadyPaid ? 'Already paid. No second payment was made.' : 'TipSplit payout ' + res.status + '.',\n  (mock ? 'MOCK payout. ' : '') + 'Week ' + res.week + ', ' + res.reference + ', batch ' + res.batchId + '.',\n  '',\n  ...lines,\n].join('\\n');\nreturn rows.map((r) => ({ json: { ...r, managerText } }));"
       },
-      "id": "a10722e9-02ef-4287-bebc-9b15889cd5d4",
+      "id": "4f2930b7-44fb-4ab1-8616-0a28849b0a70",
       "name": "Payout rows",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -602,7 +580,7 @@
         },
         "options": {}
       },
-      "id": "e8fe441b-c66e-4326-b1db-0d6190df9293",
+      "id": "c3b1cff0-ccb1-497c-811b-4dffaad64d67",
       "name": "Write Payouts",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -619,7 +597,7 @@
         "text": "={{ $('Payout rows').first().json.managerText }}",
         "otherOptions": {}
       },
-      "id": "a25e7717-7f1e-470a-b882-e4df740630f4",
+      "id": "34f04a4d-1b3c-4842-9c28-e6364ba7e8bc",
       "name": "Payout summary",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.3,
@@ -633,7 +611,7 @@
         "width": 420,
         "color": 5
       },
-      "id": "5f6d93a6-b9ff-4a2f-8e46-6855a2e576eb",
+      "id": "b7fcc9a0-0803-422e-b023-210d3c756edf",
       "name": "Note: approval",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -646,7 +624,7 @@
         "width": 460,
         "color": 7
       },
-      "id": "3bb1cb06-4cfc-484d-92c1-c504a5036e7f",
+      "id": "b7d40d8a-76a8-4231-b9c3-ec8b4d0c2d8c",
       "name": "Note: fresh preview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,

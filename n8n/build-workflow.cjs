@@ -27,7 +27,9 @@ function sticky(name, position, width, height, content, color) {
     ...(color ? { color } : {}),
   });
 }
-const BASE = "={{ ($env.TIPSPLIT_URL || 'https://REPLACE-TUNNEL-URL').replace(/\\/+$/, '') }}";
+// The server URL lives on the Week node and the key in a Header Auth credential, so the
+// workflow also works on n8n Cloud, where $env is blocked.
+const BASE = "={{ String($('Week').first().json.baseUrl).replace(/\\/+$/, '') }}";
 const headers = {
   parameters: [{ name: 'X-TipSplit-Key', value: '={{ $env.TIPSPLIT_TOOL_KEY }}' }],
 };
@@ -234,15 +236,14 @@ sticky(
   620,
   300,
   `## Set up after import
-Env vars on the n8n host:
-- **TIPSPLIT_URL**: the payout server tunnel URL, no trailing slash
-- **TIPSPLIT_TOOL_KEY**: the shared key sent as X-TipSplit-Key
+- **Week node**: set baseUrl to the TipSplit tunnel URL, no trailing slash
+- **Header Auth credential** named TipSplit key: Name X-TipSplit-Key, Value your TIPSPLIT_TOOL_KEY. Select it on the four HTTP Request nodes
 
 Credentials are stripped from this file. Add them after import:
 - Google Sheets on the four Sheets nodes, and swap REPLACE_WITH_SHEET_ID for the sheet ID
 - Slack on every Slack node
 
-Never paste the key into a node. Keep it in the env var.`,
+Never paste the key into a node. Keep it in the credential.`,
   6,
 );
 
@@ -262,7 +263,12 @@ node(
   3.4,
   [220, Y],
   {
-    assignments: { assignments: [{ id: id(), name: 'week', value: '2026-W49', type: 'string' }] },
+    assignments: {
+      assignments: [
+        { id: id(), name: 'week', value: '2026-W49', type: 'string' },
+        { id: id(), name: 'baseUrl', value: 'https://REPLACE-TUNNEL-URL', type: 'string' },
+      ],
+    },
     options: {},
   },
   {
@@ -467,5 +473,28 @@ for (const [from, c] of Object.entries(connections)) {
     for (const t of out)
       if (!nodes.find((n) => n.name === t.node)) throw new Error('bad to ' + t.node);
 }
-fs.writeFileSync(path.join(root, 'n8n/tipsplit-workflow.json'), JSON.stringify(wf, null, 2) + '\n');
+for (const n of nodes)
+  if (n.type === 'n8n-nodes-base.httpRequest') {
+    delete n.parameters.sendHeaders;
+    delete n.parameters.headerParameters;
+    n.parameters = {
+      authentication: 'genericCredentialType',
+      genericAuthType: 'httpHeaderAuth',
+      ...n.parameters,
+    };
+  }
+// Optional: node build-workflow.cjs ROOT SHEET_ID BASE_URL writes a filled local copy to
+// n8n/tipsplit-workflow.local.json (gitignored). The committed file keeps placeholders.
+const [, , , sheetId, baseUrl] = process.argv;
+let out = JSON.stringify(wf, null, 2) + '\n';
+let file = 'n8n/tipsplit-workflow.json';
+if (sheetId && baseUrl) {
+  out = out
+    .split('REPLACE_WITH_SHEET_ID')
+    .join(sheetId)
+    .split('https://REPLACE-TUNNEL-URL')
+    .join(baseUrl);
+  file = 'n8n/tipsplit-workflow.local.json';
+}
+fs.writeFileSync(path.join(root, file), out);
 console.log('nodes', nodes.length);
