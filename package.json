@@ -14,6 +14,8 @@
     "payouts": "node --env-file-if-exists=.env examples/alfrd-kit/server.ts payouts",
     "payments": "node --env-file-if-exists=.env examples/alfrd-kit/server.ts payments",
     "agents": "node --env-file-if-exists=.env examples/alfrd-kit/server.ts agents",
+    "tipsplit": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file-if-exists=.env examples/tipsplit/server.ts",
+    "test:tipsplit": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"tests/tipsplit/*.test.ts\"",
     "payouts:cli": "node --env-file-if-exists=.env tools/cli/payouts.ts",
     "invoice": "node --env-file-if-exists=.env tools/cli/invoice.ts",
     "subscription": "node --env-file-if-exists=.env tools/cli/subscription.ts",
