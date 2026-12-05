@@ -62,7 +62,7 @@ Paste the returned signature into `npm run inspect -- SIGNATURE`, or open its ex
 | Programmable payments | `npm run payments` | Invoices and recurring payments            |
 | Agentic payments      | `npm run agents`   | An agent buys inside a sandbox with pay.sh |
 
-After using `npm run guide`, stop its server with `Ctrl+C` and run one command from the table. Each command starts the same local server and opens that track's small starter. Payouts and invoices send from your SDP wallet, so finish the SDP setup first. The agent starter reviews proposed purchases and records evidence; actual sandbox purchases still use `npm run agentic` in an interactive terminal. Every operational command is in the reference at the bottom of this page.
+After using `npm run guide`, stop its server with `Ctrl+C` and run one command from the table. Each command starts the same local server and opens that track's small starter. Payouts and invoices send from your SDP wallet, so finish the SDP setup first. The agent starter reviews proposed purchases and records evidence; actual sandbox purchases still use `npm run agentic` in an interactive terminal. Every operational command is listed at the bottom of this page.
 
 ## Where things are
 
@@ -137,11 +137,6 @@ Consider the usual causes: a wallet with no devnet SOL or USDC, the provider wal
 A working devnet demo, a public transaction signature, a repository with a README another person can follow, and a credible financial use case. A Loom or YouTube walkthrough, or a document explaining the product, also helps the judges. The judges score real-world importance, prototype quality, originality, technical and research depth, and commercial or deployment potential. See `/guide/quickstart/#submission` for what to show. The frontend templates are provided and are expected to be intuitive and relevant to the product you choose to build, so adapt them rather than submitting them unchanged. Running the starter earns no points on its own.
 
 Building with an AI assistant? Give it [AGENTS.md](AGENTS.md).
-
-## Command reference
-
-<details>
-<summary>Every command, by track</summary>
 
 Operational commands preview first and only change state or move test USDC with `--execute`. Setup steps and API-key permissions are on the SDP page opened through `npm run guide`.
 
@@ -218,8 +213,6 @@ The launcher keeps the terminal rather than piping `pay` into the web demo, beca
 - Repeat an operation with the same reference and the same inputs. Never choose a new reference while the outcome is unknown.
 - SDP keeps idempotency keys for 24 hours. Transfers, payout batches and subscriptions still recognise their reference after that. Invoices and recipient registrations do not, so repeating `invoice create` a day later makes a second invoice.
 - A new or rotated API key does not inherit this protection. Check the original record before repeating anything sent with the old key.
-
-</details>
 
 ## Licence
 
