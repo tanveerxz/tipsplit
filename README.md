@@ -55,6 +55,8 @@ TipSplit makes **one batched devnet USDC payout per week** through the Alfrd Sol
 
 A second approval of 2026-W49 returns this batch as "Already paid" and sends nothing.
 
+**Devnet transaction, week 2026-W48:** [`51fdeeZU...`](https://explorer.solana.com/tx/51fdeeZUywbymrki4NMcZLcCveS1MUgxGjbdhKG4rJWJ261Fa51nhuS97dkSnnMTqQ5Xm46YE93L6c6ZYPL4gMK3?cluster=devnet), batch `xbatch_39774e94-839a-46fb-a7c0-c068d7a35a69`, reference `tips-lantern-2026-W48`, 8.400000 test USDC to the same four wallets, approved on the Payouts page after the n8n sync.
+
 ## How to run
 
 Node 22.18 or newer is recommended. It also works on Node 22.17, because the npm scripts pass `--experimental-strip-types`.
