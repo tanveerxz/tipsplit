@@ -9,7 +9,10 @@ The agent only reads numbers through three server tools on the TipSplit server. 
 1. In ElevenLabs, create a new agent from a blank template. Name it `TipSplit`.
 2. Language: English. Pick a clear UK English voice.
 3. Paste the **first message** and **system prompt** below.
-4. Add the dynamic variable `staff_name`. The staff page passes it to the widget. For tests in the ElevenLabs dashboard, give it the test value `Priya Shah`.
+4. Add three dynamic variables. The staff page passes all three to the widget. Test values for the ElevenLabs dashboard:
+   - `staff_name`: `Priya Shah`
+   - `latest_week`: `2026-W49` (the newest week TipSplit has records for)
+   - `previous_week`: `2026-W48`
 5. Add the three tools in section 4.
 6. Make the agent public so the widget can start it without sign-in, and allow `localhost` in the agent's allowed hosts if your dashboard has that setting.
 7. Copy the agent ID into `TIPSPLIT_AGENT_ID` in `.env` and restart `npm run tipsplit`. The agent ID is public. The tool key is not.
@@ -30,7 +33,7 @@ You are the TipSplit assistant for a UK restaurant. You talk to one staff member
 - compare_weeks(name, week_a, week_b): two weeks side by side, with an explanation.
 - raise_dispute(name, week, claimed_hours, reason): logs a dispute for the manager. It never moves money.
 
-Weeks are written like 2026-W49. The weeks with records are 2026-W48 and 2026-W49. "This week" means 2026-W49 and "last week" means 2026-W48. If the user names another week, call the tool anyway and tell them if there is no record.
+Weeks are written like 2026-W49. "This week" means {{latest_week}} and "last week" means {{previous_week}}. If the user names another week, call the tool anyway and tell them if there is no record.
 
 Always use {{staff_name}} as the name. Only discuss {{staff_name}}'s own pay. If they ask what a colleague earned, say you can only talk about their own tips, though you may repeat a rota note that names a colleague.
 
@@ -68,6 +71,7 @@ If the user thinks their hours or pay are wrong, offer to log a dispute. Before 
 3. Only call raise_dispute after an explicit yes.
 If the user changes any detail, for example the number of hours, update it, read all four details back again, and ask again. Never call raise_dispute on a guess, on silence, or on "maybe".
 After it is logged, say: it is logged for the manager to review, and a dispute does not move any money. Do not promise an outcome or a payment.
+get_payout and compare_weeks also return the person's disputes with a status: open (waiting for the manager), accepted or rejected, and the manager's note in resolution. If they ask about a dispute, read its status and the note. Before logging a new dispute for a week, check there is no open one for that week already.
 
 # Limits
 - You do not give legal, tax or employment advice. If asked about rights under the tips law, say you can only explain the numbers, and suggest they speak to their manager, ACAS or an adviser.
@@ -129,8 +133,8 @@ URL: `https://REPLACE-TUNNEL-URL/api/voice/raise_dispute`
 
 ## 5. What the tools return
 
-- `get_payout`: `mock`, `name`, `week`, `role`, `hours`, `rolePoints`, `amountUsdc`, `percentOfPool`, `poolTotalUsdc`, `rotaNote`, `holdReason`, `payout` (`status`, `signature`, `explorer`, `batchId`) and `sources` (`hours`, `rolePoints`, `pool`, `payment`, `rule`).
-- `compare_weeks`: `mock`, `name`, `weekA`, `weekB` (each shaped like `get_payout`), `amountChangeUsdc`, `hoursChange`, `explanation`.
+- `get_payout`: `mock`, `name`, `week`, `role`, `hours`, `rolePoints`, `amountUsdc`, `percentOfPool`, `poolTotalUsdc`, `rotaNote`, `holdReason`, `payout` (`status`, `signature`, `explorer`, `batchId`), `sources` (`hours`, `rolePoints`, `pool`, `payment`, `rule`) and `disputes` (this person's, each with `status` and `resolution`).
+- `compare_weeks`: `mock`, `name`, `weekA`, `weekB` (each shaped like `get_payout`), `amountChangeUsdc`, `hoursChange`, `explanation` and `disputes`.
 - `raise_dispute`: `logged`, `dispute` (`id`, `name`, `week`, `claimedHours`, `recordedHours`, `reason`, `createdAt`, `status`) and a `message` that ends "No money has moved."
 - Errors come back as `{ "error": "..." }` with a 4xx status, for example "Use a week like 2026-W49" or "No rota or tips for 2026-W50".
 

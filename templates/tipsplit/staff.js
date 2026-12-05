@@ -3,9 +3,17 @@ import { badge, call, say, setup, table, txCell, usdc } from './common.js';
 
 const WIDGET_SRC = 'https://unpkg.com/@elevenlabs/convai-widget-embed';
 let config;
+let weeks = [];
+
+const DISPUTE_WORDS = {
+  open: ['With your manager', 'pending'],
+  accepted: ['Accepted', 'done'],
+  rejected: ['Not accepted', 'failed'],
+};
 
 function weekRow(name, w, mock) {
   const row = w.recipients.find((r) => r.name === name);
+  if (!row) return null;
   const paid = w.batch?.recipients.find((r) => r.name === name);
   const held = w.batch?.held.find((r) => r.name === name);
   const status = paid?.status ?? (held || row.status === 'held' ? 'held' : 'not_paid_yet');
@@ -28,17 +36,21 @@ async function render() {
   const name = $('person').value;
   const { ok, data } = await call('/api/tipsplit/overview');
   if (!ok) return say('error', 'Could not load your tips.');
+  weeks = data.weeks.map((w) => w.week);
   const rows = data.weeks
     .slice()
     .reverse()
-    .map((w) => weekRow(name, w, data.mock));
+    .map((w) => weekRow(name, w, data.mock))
+    .filter(Boolean);
   const notes = rows.filter((r) => r.note);
   $('weeks').replaceChildren(
-    table(
-      ['Week', 'Hours', 'Role points', 'Share', 'Pool', 'My tips', 'Status', 'Transaction'],
-      rows.map((r) => r.cells),
-      [1, 2, 3, 4, 5],
-    ),
+    rows.length
+      ? table(
+          ['Week', 'Hours', 'Role points', 'Share', 'Pool', 'My tips', 'Status', 'Transaction'],
+          rows.map((r) => r.cells),
+          [1, 2, 3, 4, 5],
+        )
+      : el('p', { class: 'aside' }, 'No weeks on the rota for you yet.'),
     ...(notes.length
       ? [el('p', { class: 'build-note' }, ...notes.map((r) => 'Rota note, ' + r.note + '. '))]
       : []),
@@ -49,15 +61,25 @@ async function render() {
       ? el(
           'ul',
           { class: 'disputes' },
-          ...mine.map((d) =>
-            el(
-              'li',
-              {},
-              el('strong', {}, d.week + ': you said ' + d.claimedHours + ' hours'),
-              el('small', {}, d.reason),
-              el('small', { class: 'mono' }, d.id + ' · sent to your manager'),
-            ),
-          ),
+          ...mine
+            .slice()
+            .reverse()
+            .map((d) => {
+              const [label, progress] = DISPUTE_WORDS[d.status] ?? DISPUTE_WORDS.open;
+              return el(
+                'li',
+                {},
+                el(
+                  'div',
+                  { class: 'line' },
+                  el('strong', {}, d.week + ': you said ' + d.claimedHours + ' hours'),
+                  el('span', { class: 'status', 'data-progress': progress }, label),
+                ),
+                el('small', {}, 'Rota showed ' + d.recordedHours + '. ' + d.reason),
+                ...(d.resolution ? [el('small', {}, 'Manager: ' + d.resolution)] : []),
+                el('small', { class: 'mono' }, d.id),
+              );
+            }),
         )
       : el('p', { class: 'aside' }, 'No disputes. Ask about your pay to raise one.'),
   );
@@ -82,7 +104,14 @@ function ask() {
   }
   const widget = document.createElement('elevenlabs-convai');
   widget.setAttribute('agent-id', config.agentId);
-  widget.setAttribute('dynamic-variables', JSON.stringify({ staff_name: $('person').value }));
+  widget.setAttribute(
+    'dynamic-variables',
+    JSON.stringify({
+      staff_name: $('person').value,
+      latest_week: weeks[weeks.length - 1] ?? '',
+      previous_week: weeks[weeks.length - 2] ?? '',
+    }),
+  );
   box.replaceChildren(
     el(
       'p',
