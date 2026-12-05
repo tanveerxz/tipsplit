@@ -70,7 +70,13 @@ if (client && walletId) wallet = await getWallet(client, id(walletId)).catch(() 
 
 const backend: TipsBackend & { reset?: () => Promise<void> } = MOCK
   ? createMockBackend({ seed, dir, failName: process.env.TIPSPLIT_MOCK_FAIL })
-  : createLiveBackend({ seed, client, wallet, dir });
+  : createLiveBackend({
+      seed,
+      client,
+      wallet,
+      projectId: (process.env.SDP_PROJECT_ID ?? '').trim() || undefined,
+      dir,
+    });
 
 const kit = createHandler({
   ...(client ? { client } : {}),
