@@ -235,8 +235,10 @@ async function loadDisputes() {
 try {
   config = await setup('manager');
   $('week').replaceChildren(...config.weeks.map((w) => el('option', { value: w }, w)));
-  $('week').value = config.weeks[config.weeks.length - 1];
+  const linked = new URLSearchParams(location.search).get('week');
+  $('week').value = config.weeks.includes(linked) ? linked : config.weeks[config.weeks.length - 1];
   $('pick').addEventListener('submit', preview);
+  if (config.weeks.includes(linked)) preview();
   $('week').addEventListener('change', () => {
     $('preview').hidden = true;
     $('result').hidden = true;

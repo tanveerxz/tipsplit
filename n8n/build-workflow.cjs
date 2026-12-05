@@ -82,21 +82,12 @@ function preview(name, position) {
   });
 }
 
-// Shared comparison used by both Check match nodes.
-const checkCode = (
-  refuseIfPaid,
-) => `// Compare the sheet split (Compute split) with the server preview, payable recipients only.
-// If anything differs, stop: nothing is sent.
+// Compare the sheet split (Compute split) with the server preview, payable recipients only.
+const checkCode = `// Compare the sheet split with TipSplit's preview, payable recipients only.
+// If anything differs, stop. Nothing is ever sent from n8n: the manager approves in TipSplit.
 const sheet = $('Compute split').first().json;
 const preview = $input.first().json;
-${
-  refuseIfPaid
-    ? `if (preview.alreadyPaid) {
-  throw new Error('Week already paid (batch ' + preview.alreadyPaid.batchId + '). Nothing sent.');
-}
-`
-    : ''
-}const payable = (list) =>
+const payable = (list) =>
   (list || []).filter((r) => r.status === 'payable').map((r) => r.name + '=' + r.amount).sort();
 const a = payable(sheet.recipients);
 const b = payable(preview.recipients);
@@ -106,9 +97,9 @@ if (
   a.some((v, i) => v !== b[i]) ||
   sheet.payableTotal !== preview.payableTotal
 ) {
-  throw new Error('Sheet and server split differ. Nothing sent.');
+  throw new Error('Sheet and TipSplit split differ for ' + preview.week + '. Fix the sheet or the Rota and tips page, then run again.');
 }
-const header = preview.mock ? 'MOCK payout (no real transaction)\\n' : '';
+const managerUrl = String($('Week').first().json.managerUrl).replace(/\\/+$/, '') + '/?week=' + preview.week;
 return [{
   json: {
     week: preview.week,
@@ -116,9 +107,9 @@ return [{
     mock: preview.mock === true,
     payableTotal: preview.payableTotal,
     heldTotal: preview.heldTotal,
-    previewToken: preview.previewToken,
-    approvalText: header + sheet.summaryText + '\\n\\nApprove to send ' + preview.payableTotal +
-      ' test USDC on Solana devnet as one batch.',
+    managerUrl,
+    message: (preview.mock ? 'MOCK payouts. ' : '') + sheet.summaryText +
+      '\\n\\nReady to pay ' + preview.payableTotal + ' test USDC. Approve on the TipSplit Payouts page: ' + managerUrl,
   },
 }];`;
 
@@ -185,9 +176,7 @@ try {
 
 const rowsCode = `// Flatten the batch status into one row per person for the Payouts tab.
 const res = $input.first().json;
-const exec = $('Execute payout').first().json;
-const mock = res.mock === true || exec.mock === true;
-const alreadyPaid = res.alreadyPaid === true || exec.alreadyPaid === true;
+const mock = res.mock === true;
 const updatedAt = new Date().toISOString();
 const base = { week: res.week, reference: res.reference, batchId: res.batchId || '', updatedAt };
 const rows = [];
@@ -215,7 +204,7 @@ const lines = rows.map((r) =>
   r.name + ': ' + r.amount + ' USDC, ' + r.status + (r.explorer ? ', ' + r.explorer : ''),
 );
 const managerText = [
-  alreadyPaid ? 'Already paid. No second payment was made.' : 'TipSplit payout ' + res.status + '.',
+  'TipSplit payout ' + res.status + '.',
   (mock ? 'MOCK payout. ' : '') + 'Week ' + res.week + ', ' + res.reference + ', batch ' + res.batchId + '.',
   '',
   ...lines,
@@ -228,14 +217,13 @@ sticky(
   [-80, -420],
   900,
   300,
-  `## TipSplit weekly tip payout
+  `## TipSplit weekly tip sync
 1. Every Monday 09:00 (or by hand) it reads Staff, Rota and Tips from the Google Sheet.
 2. It works out each share: hours x role points / everyone's hours x points, times the pool.
-3. It sends the week's rota and tips to TipSplit (a paid week is locked and refused), then
-   checks the payout server gets exactly the same split. If not, nothing is sent.
-4. It asks the manager in Slack to Approve or Reject.
-5. On Approve it gets a fresh preview, checks again and sends one Solana devnet batch of test USDC.
-6. It writes the result to the Payouts tab and posts a summary.
+3. It sends the week's rota and tips to TipSplit. A paid week is locked and refused.
+4. It checks TipSplit gets exactly the same split. If not, the run stops.
+5. The manager approves and pays on the TipSplit Payouts page. n8n never sends money.
+6. Run again after paying: it writes each payment to the Payouts tab.
 Staff with a missing or wrong wallet are held, not paid.`,
   4,
 );
@@ -245,16 +233,13 @@ sticky(
   620,
   300,
   `## Set up after import
-- **Week node**: set baseUrl to the TipSplit tunnel URL, no trailing slash
-- **Header Auth credential** named TipSplit key: Name X-TipSplit-Key, Value your TIPSPLIT_TOOL_KEY. Select it on the five HTTP Request nodes
+- **Week node**: week to sync, baseUrl = the TipSplit tunnel URL, managerUrl = the Payouts page on the manager's laptop
+- **Header Auth credential**: Name X-TipSplit-Key, Value your TIPSPLIT_TOOL_KEY. Select it on the three HTTP Request nodes
+- **Google Sheets** credential on the four Sheets nodes
 
-Credentials are stripped from this file. Add them after import:
-- Google Sheets on the four Sheets nodes, and swap REPLACE_WITH_SHEET_ID for the sheet ID
-- Slack on every Slack node
+Slack is optional. The two Slack nodes are switched off. To use them, add a Slack credential and switch them on.
 
-Staff and wallets are edited only on the TipSplit Rota and tips page, never from n8n. Keep the Staff tab in step with it, or the split check stops the run.
-
-Never paste the key into a node. Keep it in the credential.`,
+Staff and wallets are edited only on the TipSplit Rota and tips page, never from n8n. Keep the Staff tab in step with it, or the split check stops the run.`,
   6,
 );
 
@@ -278,13 +263,19 @@ node(
       assignments: [
         { id: id(), name: 'week', value: '2026-W49', type: 'string' },
         { id: id(), name: 'baseUrl', value: 'https://REPLACE-TUNNEL-URL', type: 'string' },
+        {
+          id: id(),
+          name: 'managerUrl',
+          value: 'http://localhost:8787/template/tipsplit',
+          type: 'string',
+        },
       ],
     },
     options: {},
   },
   {
     notes:
-      "Fixed to 2026-W49 for the demo. For real use, set the value to this expression (last ISO week, London time):\n={{ $now.setZone('Europe/London').minus({ weeks: 1 }).toFormat(\"kkkk-'W'WW\") }}",
+      "Fixed week for the demo. For real use, set week to this expression (last ISO week, London time):\n={{ $now.setZone('Europe/London').minus({ weeks: 1 }).toFormat(\"kkkk-'W'WW\") }}",
     notesInFlow: true,
   },
 );
@@ -301,11 +292,9 @@ ifNode('Split OK?', [1320, Y], '={{ $json.error }}', {
   operation: 'empty',
   singleValue: true,
 });
-slack(
-  'Notify error',
-  [1540, Y + 220],
-  "={{ 'TipSplit could not work out the split for ' + $json.week + ': ' + $json.error + '. Nothing sent.' }}",
-);
+node('Split error', 'n8n-nodes-base.stopAndError', 1, [1540, Y + 220], {
+  errorMessage: "={{ 'Could not work out the split for ' + $json.week + ': ' + $json.error }}",
+});
 node(
   'Send week to TipSplit',
   'n8n-nodes-base.httpRequest',
@@ -322,15 +311,20 @@ node(
   {
     onError: 'continueErrorOutput',
     notes:
-      'Copies the rota and tip pool for this week from the sheet to TipSplit. A paid week is locked and refused, so a rerun can never change what was paid.',
+      'Copies the rota and tip pool for this week to TipSplit. A paid week is locked and refuses the update, so the run goes on to record its payments.',
     notesInFlow: true,
   },
 );
-slack(
-  'Week not updated',
+ifNode(
+  'Paid and locked?',
   [1760, Y + 220],
-  "={{ 'TipSplit did not accept ' + $('Week').first().json.week + ' from the sheet: ' + String($json.error?.message ?? $json.error ?? 'no answer') + '. Nothing sent.' }}",
+  "={{ String($json.error?.message ?? $json.error ?? '').includes('locked') }}",
+  { type: 'boolean', operation: 'true', singleValue: true },
 );
+node('Week refused', 'n8n-nodes-base.stopAndError', 1, [1980, Y + 380], {
+  errorMessage:
+    "={{ 'TipSplit refused ' + $('Week').first().json.week + ' from the sheet: ' + String($json.error?.message ?? $json.error ?? 'no answer') }}",
+});
 preview('Server preview', [1760, Y]);
 ifNode(
   'Already paid?',
@@ -338,79 +332,31 @@ ifNode(
   '={{ $json.alreadyPaid !== null && $json.alreadyPaid !== undefined }}',
   { type: 'boolean', operation: 'true', singleValue: true },
 );
-slack(
-  'Week already paid',
-  [2200, Y - 220],
-  "={{ 'Week ' + $json.week + ' already paid (batch ' + $json.alreadyPaid.batchId + '). Nothing sent.' }}",
-);
-node('Check match', 'n8n-nodes-base.code', 2, [2200, Y], {
+node('Check match', 'n8n-nodes-base.code', 2, [2200, Y + 60], {
   mode: 'runOnceForAllItems',
   language: 'javaScript',
-  jsCode: checkCode(false),
-});
-node('Ask manager', 'n8n-nodes-base.slack', 2.3, [2420, Y], {
-  operation: 'sendAndWait',
-  select: 'channel',
-  channelId: channel,
-  message: '={{ $json.approvalText }}',
-  approvalOptions: {
-    values: { approvalType: 'double', approveLabel: 'Approve', disapproveLabel: 'Reject' },
-  },
-  options: {},
-});
-ifNode('Approved?', [2640, Y], '={{ $json.data.approved }}', {
-  type: 'boolean',
-  operation: 'true',
-  singleValue: true,
-});
-slack(
-  'Rejected, nothing sent',
-  [2860, Y + 220],
-  "={{ 'Rejected, nothing sent for ' + $('Check match').first().json.reference + '.' }}",
-);
-preview('Server preview (fresh)', [2860, Y]);
-node('Check match again', 'n8n-nodes-base.code', 2, [3080, Y], {
-  mode: 'runOnceForAllItems',
-  language: 'javaScript',
-  jsCode: checkCode(true),
+  jsCode: checkCode,
 });
 node(
-  'Execute payout',
-  'n8n-nodes-base.httpRequest',
-  4.2,
-  [3300, Y],
+  'Approve in TipSplit',
+  'n8n-nodes-base.noOp',
+  1,
+  [2420, Y + 60],
+  {},
   {
-    method: 'POST',
-    url: BASE.replace(/ }}$/, " + '/api/tips/execute' }}"),
-    sendHeaders: true,
-    headerParameters: headers,
-    sendBody: true,
-    specifyBody: 'json',
-    jsonBody: '={{ JSON.stringify({ previewToken: $json.previewToken }) }}',
-    options: {},
-  },
-  {
-    retryOnFail: false,
-    onError: 'continueErrorOutput',
-    notes:
-      'Retry on fail is OFF on purpose. Never auto-resend when the outcome is unknown: a timeout may still have paid. On error it posts "Check before retrying" so a person checks the batch status first.',
+    notes: 'Done. Open managerUrl on the manager laptop, check the split and approve there.',
     notesInFlow: true,
   },
 );
-slack(
-  'Check before retrying',
-  [3520, Y + 220],
-  "={{ 'Payout call for ' + $('Check match again').first().json.reference + ' failed or timed out. The outcome is unknown. Check the batch status for week ' + $('Check match again').first().json.week + ' before retrying. Do not resend blind.' }}",
-);
-node('Wait 10s', 'n8n-nodes-base.wait', 1.1, [3520, Y], { amount: 10, unit: 'seconds' });
-node('Get batch status', 'n8n-nodes-base.httpRequest', 4.2, [3740, Y], {
+slack('Tell the manager (Slack, optional)', [2640, Y + 60], '={{ $json.message }}', {
+  disabled: true,
+});
+node('Get batch status', 'n8n-nodes-base.httpRequest', 4.2, [2200, Y - 160], {
   method: 'GET',
   url: BASE.replace(/ }}$/, " + '/api/tips/' + $('Week').first().json.week }}"),
-  sendHeaders: true,
-  headerParameters: headers,
   options: {},
 });
-node('Payout rows', 'n8n-nodes-base.code', 2, [3960, Y], {
+node('Payout rows', 'n8n-nodes-base.code', 2, [2420, Y - 160], {
   mode: 'runOnceForAllItems',
   language: 'javaScript',
   jsCode: rowsCode,
@@ -426,7 +372,7 @@ const cols = [
   'batchId',
   'updatedAt',
 ];
-node('Write Payouts', 'n8n-nodes-base.googleSheets', 4.5, [4180, Y], {
+node('Write Payouts', 'n8n-nodes-base.googleSheets', 4.5, [2640, Y - 160], {
   operation: 'appendOrUpdate',
   documentId: { __rl: true, value: 'REPLACE_WITH_SHEET_ID', mode: 'id' },
   sheetName: { __rl: true, value: 'Payouts', mode: 'name' },
@@ -446,26 +392,11 @@ node('Write Payouts', 'n8n-nodes-base.googleSheets', 4.5, [4180, Y], {
   },
   options: {},
 });
-slack('Payout summary', [4400, Y], "={{ $('Payout rows').first().json.managerText }}");
-
-sticky(
-  'Note: approval',
-  [2340, 520],
-  420,
-  200,
-  `### Manager approval
-Slack "Send message and wait for response" with Approve / Reject buttons.
-You can swap this for Gmail "Send message and wait for response" (approval) if the manager prefers email. Keep the Approved? check on $json.data.approved.`,
-  5,
-);
-sticky(
-  'Note: fresh preview',
-  [2820, 520],
-  460,
-  200,
-  `### Why preview again
-Preview tokens expire after 10 minutes and the manager may take longer. So after Approve we ask the server again, check the split still matches, then pay with the fresh token.`,
-  7,
+slack(
+  'Payout summary (Slack, optional)',
+  [2860, Y - 160],
+  "={{ $('Payout rows').first().json.managerText }}",
+  { disabled: true },
 );
 
 // ---- Connections ----
@@ -477,27 +408,22 @@ link('Read Rota', 'Read Tips');
 link('Read Tips', 'Compute split');
 link('Compute split', 'Split OK?');
 link('Split OK?', 'Send week to TipSplit', 0);
+link('Split OK?', 'Split error', 1);
 link('Send week to TipSplit', 'Server preview', 0);
-link('Send week to TipSplit', 'Week not updated', 1);
-link('Split OK?', 'Notify error', 1);
+link('Send week to TipSplit', 'Paid and locked?', 1);
+link('Paid and locked?', 'Server preview', 0);
+link('Paid and locked?', 'Week refused', 1);
 link('Server preview', 'Already paid?');
-link('Already paid?', 'Week already paid', 0);
+link('Already paid?', 'Get batch status', 0);
 link('Already paid?', 'Check match', 1);
-link('Check match', 'Ask manager');
-link('Ask manager', 'Approved?');
-link('Approved?', 'Server preview (fresh)', 0);
-link('Approved?', 'Rejected, nothing sent', 1);
-link('Server preview (fresh)', 'Check match again');
-link('Check match again', 'Execute payout');
-link('Execute payout', 'Wait 10s', 0);
-link('Execute payout', 'Check before retrying', 1);
-link('Wait 10s', 'Get batch status');
+link('Check match', 'Approve in TipSplit');
+link('Approve in TipSplit', 'Tell the manager (Slack, optional)');
 link('Get batch status', 'Payout rows');
 link('Payout rows', 'Write Payouts');
-link('Write Payouts', 'Payout summary');
+link('Write Payouts', 'Payout summary (Slack, optional)');
 
 const wf = {
-  name: 'TipSplit weekly tip payout',
+  name: 'TipSplit weekly tip sync',
   nodes,
   connections,
   active: false,
