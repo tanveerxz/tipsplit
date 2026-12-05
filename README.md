@@ -75,6 +75,63 @@ After using `npm run guide`, stop its server with `Ctrl+C` and run one command f
 | `examples/alfrd-kit/`  | The local web demo, with a policy file for your own rules. |
 | `templates/`           | Three track apps; copy an app and its shared sibling.      |
 
+## FAQ: starter prompts
+
+Paste any of these into your coding assistant from the repository root. Replace the bracketed parts. The guide at `/guide/build/` has more, each with a copy button.
+
+### What is in this kit, and what do I build?
+
+```text
+Read AGENTS.md and README.md, then look through src/payments/, src/solana/, templates/, tools/cli/ and integrations/pay-sh/.
+
+Explain in plain language what this kit gives me, what my team builds ourselves and how the pieces fit together. Finish with a short map: which folder to open first for payouts, for programmable payments and for agentic payments.
+
+Do not change anything yet.
+```
+
+### What can I build for my track?
+
+```text
+I am working on the [payouts / programmable payments / agentic payments] track at a five-and-a-half-hour hackathon.
+
+Read AGENTS.md and the matching starter in templates/. Suggest five product ideas my team could build in the time using what this kit already provides.
+
+For each idea give me: the customer, the payment problem, what the kit supplies, what my team adds and a demo we could show on devnet. Then recommend the one with the best chance of a working end-to-end demo.
+```
+
+### How does SDP fit into my product?
+
+```text
+My product idea: [for example: a creator royalty distributor]
+Read src/payments/client.ts, src/payments/wallets.ts and the module for my track in src/payments/.
+Explain how the Solana Developer Platform fits into my product: what SDP holds (wallets and recipients), what it executes (transfers, batches, invoices and recurring payments), what stays on my own server and what my product decides. Explain the difference between the custody ID and the provider wallet ID.
+Trace one payment from my screen to SDP and back, naming the file at each step and the status my screen should show at each step.
+```
+
+### How does pay.sh work?
+
+```text
+My product idea: [for example: a research agent that buys paid market data]
+Read integrations/pay-sh/agentic.ts, integrations/pay-sh/SKILL.md and templates/agentic/.
+Explain how pay.sh works in this kit: what happens from the agent request, to the 402 response with payment requirements, to the payment, to the delivered resource. Say who approves each charge and where, why the sandbox wallet is separate from SDP, what the kit launches and what my team builds.
+Finish with how my idea would use this flow and which spending policy it needs.
+```
+
+### Is my setup working?
+
+```text
+Run npm run setup -- check and explain the result in plain language.
+Tell me the next thing to fix, one step at a time, and how to fix it. Use only the command output; the .env file stays closed. Wait for me to confirm each step before moving to the next.
+```
+
+### I am stuck. What is blocking me?
+
+```text
+I am stuck here: [paste the error message or describe the step that fails]
+Read AGENTS.md and run npm run setup -- check. Explain in plain language what is blocking me, the most likely cause and the smallest next step.
+Consider the usual causes: a wallet with no devnet SOL or USDC, the provider wallet ID used in place of the custody ID, a server that needs a restart after a .env change, and a payment whose outcome is still unknown. Show me how to confirm the cause before changing anything.
+```
+
 ## Submission
 
 A working devnet demo, a public transaction signature, a repository with a README another person can follow, and a credible financial use case. A Loom or YouTube walkthrough, or a document explaining the product, also helps the judges. The judges score real-world importance, prototype quality, originality, technical and research depth, and commercial or deployment potential. See `/guide/quickstart/#submission` for what to show. The frontend templates are provided and are expected to be intuitive and relevant to the product you choose to build, so adapt them rather than submitting them unchanged. Running the starter earns no points on its own.
