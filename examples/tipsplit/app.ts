@@ -56,7 +56,7 @@ const STRICT_CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 // The staff page embeds the ElevenLabs voice widget, which loads its own script and audio.
 const STAFF_CSP =
-  "default-src 'self'; script-src 'self' https://unpkg.com https://elevenlabs.io; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.elevenlabs.io wss://*.elevenlabs.io https://elevenlabs.io https://*.livekit.cloud wss://*.livekit.cloud; img-src 'self' data: https:; media-src 'self' blob: data: https:; worker-src 'self' blob:; frame-src https://*.elevenlabs.io; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+  "default-src 'self'; script-src 'self' https://unpkg.com https://elevenlabs.io https://cdn.jsdelivr.net blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.elevenlabs.io wss://*.elevenlabs.io https://elevenlabs.io https://*.livekit.cloud wss://*.livekit.cloud https://cdn.jsdelivr.net blob: data:; img-src 'self' data: https:; media-src 'self' blob: data: https:; worker-src 'self' blob: data:; frame-src https://*.elevenlabs.io; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 function send(res: ServerResponse, status: number, type: string, bytes: Buffer, csp = STRICT_CSP) {
   res.writeHead(status, {
