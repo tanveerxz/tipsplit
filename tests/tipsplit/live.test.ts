@@ -35,7 +35,7 @@ test('one batch per week: the second execute returns alreadyPaid and sends nothi
   assert.equal(first.mock, false);
   assert.equal(first.reference, REF);
   assert.equal(first.recipients.length, 4);
-  assert.ok(first.recipients.some((r) => r.name === 'Priya Shah' && r.amount === '13.473053'));
+  assert.ok(first.recipients.some((r) => r.name === 'Priya Shah' && r.amount === '1.347305'));
   assert.equal(batches().length, 1);
   assert.equal(batches()[0]?.body.externalId, REF);
   assert.ok(batches()[0]?.key, 'idempotency key sent');

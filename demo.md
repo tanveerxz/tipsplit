@@ -21,15 +21,15 @@ Set up:
 
 Numbers you will see (from the split rule, checked against the code):
 
-|                             | 2026-W48       | 2026-W49       |
-| --------------------------- | -------------- | -------------- |
-| Tip pool (card tips export) | 84.00 USDC     | 90.00 USDC     |
-| Priya Shah hours (rota)     | 32             | 20             |
-| Priya Shah share            | 22.9%          | 15.0%          |
-| Priya Shah amount           | 19.255014 USDC | 13.473053 USDC |
-| Tom Byrne hours (rota)      | 30             | 36             |
+|                             | 2026-W48      | 2026-W49      |
+| --------------------------- | ------------- | ------------- |
+| Tip pool (card tips export) | 8.40 USDC     | 9.00 USDC     |
+| Priya Shah hours (rota)     | 32            | 20            |
+| Priya Shah share            | 22.9%         | 15.0%         |
+| Priya Shah amount           | 1.925501 USDC | 1.347305 USDC |
+| Tom Byrne hours (rota)      | 30            | 36            |
 
-Spoken amounts are rounded to two decimals, so the agent says "19 point 26" and "13 point 47".
+Spoken amounts are rounded to two decimals, so the agent says "1 point 93" and "1 point 35".
 
 ## Video script (2:00)
 
@@ -53,7 +53,7 @@ Spoken amounts are rounded to two decimals, so the agent says "19 point 26" and 
 
 - n8n canvas with the TipSplit workflow.
 - Nodes turning green one by one.
-- Slack message: week 2026-W49, pool 90 USDC, one line per person with hours and amount.
+- Slack message: week 2026-W49, pool 9 USDC, one line per person with hours and amount.
 
 **Clicks:**
 
@@ -118,7 +118,7 @@ Spoken amounts are rounded to two decimals, so the agent says "19 point 26" and 
 
 > **Priya:** Why did I get less this week?
 >
-> **Agent:** In week 49 you got 13 point 47 USDC, down from 19 point 26 in week 48. The rota sheet shows 20 hours for you in week 49, down from 32. The rota note says Tom Byrne covered your Friday and Saturday evening shifts. The card tips export shows the pool went up, from 84 to 90 USDC, so your share went from 22.9 to 15 percent. This payment is a mock, so there is no transaction.
+> **Agent:** In week 49 you got 1 point 35 USDC, down from 1 point 93 in week 48. The rota sheet shows 20 hours for you in week 49, down from 32. The rota note says Tom Byrne covered your Friday and Saturday evening shifts. The card tips export shows the pool went up, from 8.40 to 9 USDC, so your share went from 22.9 to 15 percent. This payment is a mock, so there is no transaction.
 >
 > **Priya:** I actually worked 24 hours.
 >

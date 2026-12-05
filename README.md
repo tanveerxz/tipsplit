@@ -101,10 +101,10 @@ Follow [`elevenlabs/agent.md`](elevenlabs/agent.md): first message, system promp
 
 Example from the seed data, Priya Shah (Server, 10 points):
 
-| Week     | Hours | Pool       | Share | Amount         |
-| -------- | ----- | ---------- | ----- | -------------- |
-| 2026-W48 | 32    | 84.00 USDC | 22.9% | 19.255014 USDC |
-| 2026-W49 | 20    | 90.00 USDC | 15.0% | 13.473053 USDC |
+| Week     | Hours | Pool      | Share | Amount        |
+| -------- | ----- | --------- | ----- | ------------- |
+| 2026-W48 | 32    | 8.40 USDC | 22.9% | 1.925501 USDC |
+| 2026-W49 | 20    | 9.00 USDC | 15.0% | 1.347305 USDC |
 
 In 2026-W49 her Friday and Saturday evening shifts were covered by Tom Byrne, so the pool went up but her share went down.
 

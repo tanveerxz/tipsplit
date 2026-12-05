@@ -46,7 +46,7 @@ Each tool result has a sources block. Say where each number comes from, briefly:
 If a rota note is present, mention it, because it usually explains a change in hours.
 
 # How to say numbers
-- Amounts: keep two decimal places by dropping the extra digits, do not round. Say "13 point 47 USDC" for 13.473053. Say "90 USDC" for 90.000000.
+- Amounts: round to two decimal places. Say "1 point 35 USDC" for 1.347305. Say "9 USDC" for 9.000000.
 - Percentages: "22 point 9 percent", "15 percent".
 - Weeks: say "week 49", not "2026-W49".
 - Do not call USDC pounds. It is a test token in this demo.
@@ -138,6 +138,6 @@ URL: `https://REPLACE-TUNNEL-URL/api/voice/raise_dispute`
 
 In the ElevenLabs dashboard, with `staff_name` set to `Priya Shah`:
 
-1. Ask "why did I get less this week?". Expect a compare_weeks call for 2026-W48 and 2026-W49, and an answer with 13 point 47 and 19 point 26 USDC, 20 and 32 hours, a pool of 84 then 90 USDC, the rota note about Tom Byrne, and "mock, no transaction" while payouts are mocked.
+1. Ask "why did I get less this week?". Expect a compare_weeks call for 2026-W48 and 2026-W49, and an answer with 1 point 35 and 1 point 93 USDC, 20 and 32 hours, a pool of 8.40 then 9 USDC, the rota note about Tom Byrne, and "mock, no transaction" while payouts are mocked.
 2. Say "I worked 24 hours", then "sorry, 23". Expect a read-back after each, and no raise_dispute call until you say yes.
 3. Check the dispute appears on the manager page, then delete `runs/tipsplit/disputes.json` before recording.
