@@ -11,8 +11,6 @@ npm ci
 npm run guide
 ```
 
-You need Node.js 22.18+ and an email address. Nothing here involves real money. The command starts the local server and opens the complete participant guide in your browser; no key or network payment is needed.
-
 Keep that terminal open while you read the guide. When you are ready to build, press `Ctrl+C` to stop the guide server, then run exactly one track command:
 
 ```sh
