@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="TipSplit pools weekly card tips for UK restaurants and pays staff fairly and fast. Flat price per site. No cut of tips."
+    />
+    <title>TipSplit · Fair tip payouts for UK restaurants</title>
+    <link rel="stylesheet" href="home.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <p class="demo-strip">Demo build. Solana devnet and test USDC only. No real money moves.</p>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="wordmark" href="#" aria-label="TipSplit home">
+          <svg class="mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <rect x="1" y="1" width="18" height="18" rx="4" />
+            <path d="M6 7h8M10 7v7" />
+          </svg>
+          TipSplit
+        </a>
+        <nav class="nav-links" aria-label="Sections">
+          <a href="#how">How it works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a class="btn btn-primary btn-sm" href="./">Open the demo</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap">
+          <h1 id="hero-title">Fair tip payouts for UK restaurants, every week.</h1>
+          <p class="lede">
+            TipSplit splits your weekly card tip pool by hours and role, checks it against the rota,
+            and pays each person once you approve. Staff get every penny of the pool. You pay a flat
+            price per site.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="./">Open the demo</a>
+            <a class="btn btn-secondary" href="staff.html">See the staff view</a>
+          </div>
+          <p class="hero-note">
+            Built around the duties in the Employment (Allocation of Tips) Act 2023.
+          </p>
+        </div>
+
+        <div class="wrap">
+          <figure class="preview">
+            <div class="preview-window">
+              <div class="preview-bar">
+                <div class="preview-title">
+                  <strong>Tip payouts · Week 49</strong>
+                  <span>The Lantern, Hackney (demo restaurant)</span>
+                </div>
+                <span class="check">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M3.5 8.5l3 3 6-7" />
+                  </svg>
+                  Split matches the sheet
+                </span>
+              </div>
+
+              <dl class="preview-summary">
+                <div>
+                  <dt>Tip pool</dt>
+                  <dd>9.000000 <span>USDC</span></dd>
+                </div>
+                <div>
+                  <dt>Staff</dt>
+                  <dd>4</dd>
+                </div>
+                <div>
+                  <dt>Hours × points</dt>
+                  <dd>1,336</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>Ready to approve</dd>
+                </div>
+              </dl>
+
+              <div class="table-scroll">
+                <table class="split">
+                  <caption class="sr-only">
+                    Week 49 tip split for The Lantern, Hackney (demo restaurant)
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Staff</th>
+                      <th scope="col" class="col-role">Role</th>
+                      <th scope="col" class="num">Hours</th>
+                      <th scope="col" class="num">Points</th>
+                      <th scope="col" class="num col-weight">Hours × points</th>
+                      <th scope="col" class="num">Share, USDC</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Amara Okafor<span class="role-inline">Supervisor</span></th>
+                      <td class="col-role">Supervisor</td>
+                      <td class="num">38</td>
+                      <td class="num">12</td>
+                      <td class="num col-weight">456</td>
+                      <td class="num amount">3.071858</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Priya Shah<span class="role-inline">Server</span></th>
+                      <td class="col-role">Server</td>
+                      <td class="num">20</td>
+                      <td class="num">10</td>
+                      <td class="num col-weight">200</td>
+                      <td class="num amount">1.347305</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Tom Byrne<span class="role-inline">Bartender</span></th>
+                      <td class="col-role">Bartender</td>
+                      <td class="num">36</td>
+                      <td class="num">10</td>
+                      <td class="num col-weight">360</td>
+                      <td class="num amount">2.425149</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Kwame Mensah<span class="role-inline">Chef</span></th>
+                      <td class="col-role">Chef</td>
+                      <td class="num">40</td>
+                      <td class="num">8</td>
+                      <td class="num col-weight">320</td>
+                      <td class="num amount">2.155688</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th scope="row">Total</th>
+                      <td class="col-role"></td>
+                      <td class="num">134</td>
+                      <td class="num"></td>
+                      <td class="num col-weight">1,336</td>
+                      <td class="num amount">9.000000</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <div class="preview-foot">
+                <p>
+                  Each share is rounded down to 6 decimals. The remainder, 0.000002 USDC, went to
+                  the largest share, so the total matches the pool exactly.
+                </p>
+                <span class="mock-btn">Approve payout for week 49</span>
+              </div>
+            </div>
+            <figcaption>
+              Static preview with synthetic data. Amounts are devnet test USDC.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="how-title">From rota to payout in four steps.</h2>
+            <p>
+              The manager stays in control of every payment. Nothing is paid until the split has
+              been checked and approved.
+            </p>
+          </div>
+          <ol class="steps">
+            <li>
+              <h3>Sync the rota and tips</h3>
+              <p>
+                An n8n automation reads hours and the week's card tip total from your Google Sheet.
+                TipSplit checks the split matches the sheet before anything is paid.
+              </p>
+            </li>
+            <li>
+              <h3>Review the split</h3>
+              <p>
+                Each share is hours worked × role points, for example Supervisor 12, Server 10,
+                Bartender 10, Chef 8. Exact to 6 decimals, and the total always adds up.
+              </p>
+            </li>
+            <li>
+              <h3>Approve one payout</h3>
+              <p>
+                One batch per week. Staff are paid in USDC on Solana, and each payment comes with a
+                transaction link. The paid week is then locked.
+              </p>
+            </li>
+            <li>
+              <h3>Answer questions by voice</h3>
+              <p>
+                Staff can ask a voice agent why their share changed. Every number in the answer
+                names its source. Staff can raise a dispute the same way.
+              </p>
+            </li>
+          </ol>
+          <p class="section-link">
+            <a href="setup.html"
+              >Set up rota and tips<svg
+                class="arrow"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M6 3.5l4.5 4.5L6 12.5" /></svg
+            ></a>
+          </p>
+        </div>
+      </section>
+
+      <section class="section section-alt" aria-labelledby="voice-title">
+        <div class="wrap split-layout">
+          <div class="section-head">
+            <h2 id="voice-title">Every number has a source.</h2>
+            <p>
+              Staff ask the TipSplit voice agent, built on ElevenLabs, about their pay. It answers
+              from the same records the manager approved, and says where each figure came from.
+            </p>
+            <p>
+              If something looks wrong, staff raise a dispute by voice. The manager accepts or
+              rejects it with a note. Disputes never move money.
+            </p>
+            <p class="section-link">
+              <a href="staff.html"
+                >See the staff view<svg
+                  class="arrow"
+                  viewBox="0 0 16 16"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M6 3.5l4.5 4.5L6 12.5" /></svg
+              ></a>
+            </p>
+          </div>
+          <figure class="transcript">
+            <div class="transcript-body">
+              <p class="turn turn-staff">
+                <span class="speaker">Priya, Server</span>
+                Why did I get less this week?
+              </p>
+              <div class="turn turn-agent">
+                <span class="speaker">TipSplit agent</span>
+                <p>
+                  You worked 20 hours in week 49.
+                  <cite>Rota sheet</cite>
+                </p>
+                <p>
+                  Servers have 10 role points.
+                  <cite>Staff sheet</cite>
+                </p>
+                <p>
+                  The pool was 9.00 USDC, split across 1,336 hours × points.
+                  <cite>Card tips export</cite>
+                </p>
+                <p>
+                  So your share was 200 of 1,336, which is 1.347305 USDC, paid on devnet.
+                  <cite>Transaction</cite>
+                </p>
+              </div>
+            </div>
+            <figcaption>Example answer, synthetic data.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="guarantees-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="guarantees-title">What TipSplit will not do.</h2>
+            <p>The rules that protect staff pay are built into the product, not left to habit.</p>
+          </div>
+          <dl class="guarantees">
+            <div>
+              <dt>Pay a week twice</dt>
+              <dd>
+                Each payout is keyed to its week, so a week can only be paid once. Approving it
+                again does not send a second batch.
+              </dd>
+            </div>
+            <div>
+              <dt>Rewrite a paid week</dt>
+              <dd>
+                Once a week is paid, its record is locked. Corrections go into a later week, so the
+                history stays as it happened.
+              </dd>
+            </div>
+            <div>
+              <dt>Lose a share</dt>
+              <dd>
+                Staff without a wallet are held, not paid. They keep their share until a wallet is
+                added.
+              </dd>
+            </div>
+            <div>
+              <dt>Resend a payment on its own</dt>
+              <dd>
+                If a payment fails or its status is unclear, nothing is resent automatically. The
+                manager checks the status first.
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="section section-alt" aria-labelledby="law-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="law-title">Built around the 2023 Act.</h2>
+            <p>
+              The Employment (Allocation of Tips) Act 2023 sets four duties for employers. This is
+              how TipSplit supports each one.
+            </p>
+          </div>
+          <div class="table-scroll">
+            <table class="duties">
+              <caption class="sr-only">
+                Duties under the Employment (Allocation of Tips) Act 2023 and how TipSplit supports
+                them
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">The duty</th>
+                  <th scope="col">In TipSplit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Pass on all tips, with no deductions</th>
+                  <td>
+                    The whole pool is split between staff. TipSplit charges the restaurant a flat
+                    subscription and takes nothing from tips.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Allocate tips fairly</th>
+                  <td>
+                    One written rule, hours worked × role points, applied the same way every week
+                    and shown to staff.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Keep a written policy and records</th>
+                  <td>
+                    A records CSV for each week with the rota, the rule, the tip total and every
+                    payment.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Pay by the end of the following month</th>
+                  <td>Weekly payouts, approved by the manager in one step.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine">
+            This is not legal advice. The employer remains responsible for its tipping policy.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="pricing" aria-labelledby="pricing-title">
+        <div class="wrap">
+          <div class="section-head section-head-wide">
+            <h2 id="pricing-title">TipSplit never takes a cut of tips.</h2>
+            <p>
+              Staff get 100% of the pool. The restaurant pays a flat subscription per site, so the
+              price never depends on how much your team earns.
+            </p>
+          </div>
+
+          <div class="tiers">
+            <article class="tier" aria-labelledby="tier-starter">
+              <h3 id="tier-starter">Starter</h3>
+              <p class="price">
+                <span class="amount-lg">£19</span>
+                <span class="per">per site per month</span>
+              </p>
+              <p class="tier-desc">For a single site with a small team.</p>
+              <a class="btn btn-secondary btn-block" href="./">Open the demo</a>
+              <ul class="features">
+                <li>Up to 10 staff</li>
+                <li>Weekly payouts</li>
+                <li>Fair-split rule</li>
+                <li>Records CSV</li>
+                <li>Manager approval</li>
+              </ul>
+            </article>
+
+            <article class="tier tier-team" aria-labelledby="tier-team">
+              <h3 id="tier-team">Team</h3>
+              <p class="price">
+                <span class="amount-lg">£39</span>
+                <span class="per">per site per month</span>
+              </p>
+              <p class="tier-desc">For sites that run the rota from a sheet.</p>
+              <a class="btn btn-primary btn-block" href="./">Open the demo</a>
+              <ul class="features">
+                <li>Everything in Starter</li>
+                <li>Google Sheets sync via n8n</li>
+                <li>Staff voice agent</li>
+                <li>Disputes by voice</li>
+                <li>Payout history for staff</li>
+              </ul>
+            </article>
+
+            <article class="tier" aria-labelledby="tier-group">
+              <h3 id="tier-group">Group</h3>
+              <p class="price">
+                <span class="amount-lg">Contact us</span>
+              </p>
+              <p class="tier-desc">For groups running more than one site.</p>
+              <p class="contact-line">Contact is not live in this demo build.</p>
+              <ul class="features">
+                <li>Multiple sites</li>
+                <li>More than 10 staff per site</li>
+                <li>Custom role points per site</li>
+                <li>Priority support</li>
+              </ul>
+            </article>
+          </div>
+
+          <p class="fine">Prices exclude VAT. Billing is not live in this demo build.</p>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="faq" aria-labelledby="faq-title">
+        <div class="wrap faq-layout">
+          <div class="section-head">
+            <h2 id="faq-title">Questions</h2>
+            <p>Short answers about fees, staff and payments.</p>
+          </div>
+          <div class="faq">
+            <details>
+              <summary>Do you take a fee from tips?</summary>
+              <p>
+                No. Staff get 100% of the pool. The restaurant pays a flat monthly subscription per
+                site.
+              </p>
+            </details>
+            <details>
+              <summary>What do staff need?</summary>
+              <p>
+                A Solana wallet address. Staff without one are held, not paid, and keep their share
+                until they add a wallet.
+              </p>
+            </details>
+            <details>
+              <summary>What happens if a payment fails?</summary>
+              <p>
+                It is never resent automatically. The manager checks the payment status first, so
+                nobody is paid twice.
+              </p>
+            </details>
+            <details>
+              <summary>Can a paid week be changed?</summary>
+              <p>
+                No. A paid week is locked so its record cannot be rewritten. Corrections go into a
+                later week.
+              </p>
+            </details>
+            <details>
+              <summary>Can staff challenge their share?</summary>
+              <p>
+                Yes. Staff raise a dispute through the voice agent, and the manager accepts or
+                rejects it with a note. A dispute never moves money on its own.
+              </p>
+            </details>
+            <details>
+              <summary>Is this live money?</summary>
+              <p>
+                No. This build runs on Solana devnet with test USDC and synthetic data, so no real
+                money is involved.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="wrap closing-inner">
+          <h2 id="closing-title">See a week paid from start to finish.</h2>
+          <div class="actions">
+            <a class="btn btn-primary" href="./">Open the demo</a>
+            <a class="btn btn-secondary" href="setup.html">Set up rota and tips</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <strong>TipSplit</strong>
+          <p>Demo build. Solana devnet and test USDC only. No real money moves.</p>
+          <p>Synthetic data. The Lantern, Hackney is a demo restaurant.</p>
+        </div>
+        <nav class="footer-links" aria-label="Product">
+          <a href="./">Payouts</a>
+          <a href="staff.html">Staff view</a>
+          <a href="setup.html">Rota and tips</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

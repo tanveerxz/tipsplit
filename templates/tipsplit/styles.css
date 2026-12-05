@@ -545,3 +545,8 @@ button:disabled {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.foot-link {
+  justify-self: start;
+  color: var(--muted);
+  font-weight: 500;
+}
