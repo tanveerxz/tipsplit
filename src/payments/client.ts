@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { id, record } from './values.ts';
 
-const ORIGIN = 'https://api-devnet.solana.com';
+const ORIGIN = 'https://sdp-api-devnet.solana.com';
 export type Fetch = typeof fetch;
 export class ApiError extends Error {
   readonly status: number | null;

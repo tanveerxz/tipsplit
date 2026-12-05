@@ -20,7 +20,7 @@ Never mix them. A sandbox payment is not an SDP payment, and the sandbox wallet 
 
 ## How to start a session
 
-1. Install `pay` 0.17.0. The launcher refuses any other version.
+1. Install `pay` 0.17.0.
 2. Run `npm run agentic` in an interactive terminal. It starts `pay --sandbox --x402 codex`.
 3. The launcher refuses to run if `CI`, `NO_DNA` or any `PAY_*` variable is set. Unset it and try again.
 4. Read each quoted charge in the `pay` session and approve or decline it yourself.
@@ -49,6 +49,6 @@ An agent that wants to show a public devnet transaction needs an SDP flow as wel
 
 ## What not to claim
 
-- The payment workflows have not been validated end to end against a live SDP project.
+- SDP transfers, payouts and standing orders were run live on devnet. No paid pay.sh sandbox call has been made, so do not call the agentic flow proven.
 - The sandbox session is separate from SDP and has no real value.
 - There is no exactly-once guarantee.

@@ -9,16 +9,21 @@ export function mount(root, { say, slip }) {
   const proposed = el(
     'form',
     { class: 'stack', novalidate: '' },
-    field('description', 'Proposed action', { value: 'Request a weather forecast' }),
-    field('amount', 'Proposed sandbox USDC charge', { value: '0.01', inputmode: 'decimal' }),
-    el('button', { class: 'primary', type: 'submit' }, 'Add proposed action'),
+    field('description', 'What should the agent buy?', {
+      placeholder: 'e.g. A stablecoin market report',
+    }),
+    field('amount', 'Proposed sandbox USDC charge', { placeholder: '0.00', inputmode: 'decimal' }),
+    el('button', { class: 'primary', type: 'submit' }, 'Add proposal'),
   );
   const recorded = el('div', { class: 'result', 'aria-live': 'polite' });
   const form = el(
     'form',
     { class: 'stack', novalidate: '' },
-    field('description', 'What did the agent buy?', { maxlength: '200' }),
-    field('amount', 'Sandbox USDC spent', { value: '0.01', inputmode: 'decimal' }),
+    field('description', 'What did the agent buy?', {
+      maxlength: '200',
+      placeholder: 'As shown in the pay session',
+    }),
+    field('amount', 'Sandbox USDC spent', { placeholder: '0.00', inputmode: 'decimal' }),
     field('signature', 'Signature (optional)'),
     el('button', { class: 'primary', type: 'submit' }, 'Review evidence'),
   );
@@ -148,7 +153,7 @@ export function mount(root, { say, slip }) {
       el(
         'div',
         {},
-        el('h2', {}, 'Terminal session'),
+        el('h2', {}, 'Payment session'),
         el('p', {}, 'Actual x402 approvals happen in the official pay.sh CLI, not in this page.'),
       ),
       el(
@@ -164,7 +169,7 @@ export function mount(root, { say, slip }) {
       el(
         'section',
         { class: 'feed-panel' },
-        el('h2', {}, 'Action review feed'),
+        el('h2', {}, 'Purchase proposals'),
         el(
           'p',
           { class: 'aside' },

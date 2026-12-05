@@ -4,5 +4,5 @@ package-lock.json
 runs
 
 
-examples/stablecoin-ops-desk/public/code-view.js
-examples/stablecoin-ops-desk/public/code/excerpts.json
+examples/alfrd-kit/public/code-view.js
+examples/alfrd-kit/public/code/excerpts.json

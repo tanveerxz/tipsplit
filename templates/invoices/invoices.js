@@ -1,13 +1,13 @@
 import { copyButton, el, money, statusBadge } from '../shared/kit.js';
 import { explorerReferences, workflow } from '../shared/workflow.js';
 
-export function mount(root, { say, slip, live, ready }) {
+export function mount(root, { say, slip, ready }) {
   const field = (name, label, props = {}) =>
     el('label', {}, label, el('input', { name, autocomplete: 'off', ...props }));
   const invoice = el(
     'form',
     { class: 'card stack', novalidate: '' },
-    el('h2', {}, 'Prepare invoice'),
+    el('h2', {}, 'New invoice'),
     field('reference', 'Reference', { value: 'inv-001' }),
     field('amount', 'Amount (test USDC)', { value: '0.75', inputmode: 'decimal' }),
     field('minutes', 'Expires in minutes', { value: '60', inputmode: 'numeric' }),
@@ -16,14 +16,12 @@ export function mount(root, { say, slip, live, ready }) {
   const schedule = el(
     'form',
     { class: 'card stack', novalidate: '' },
-    el('h2', {}, 'Create recurring schedule'),
+    el('h2', {}, 'New standing order'),
     field('reference', 'Reference', { value: 'sub-001' }),
-    field('destination', 'Recipient address', {
-      value: live ? '' : '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
-    }),
+    field('destination', 'Recipient address', { placeholder: 'Solana wallet address' }),
     field('amount', 'Amount (test USDC)', { value: '0.10', inputmode: 'decimal' }),
     field('periodHours', 'Period in hours', { value: '24', inputmode: 'numeric' }),
-    el('button', { type: 'submit', class: 'primary' }, 'Review schedule'),
+    el('button', { type: 'submit', class: 'primary' }, 'Review standing order'),
   );
   const payer = el(
     'section',
@@ -34,8 +32,8 @@ export function mount(root, { say, slip, live, ready }) {
   const timeline = el(
     'section',
     { class: 'timeline-panel', 'aria-live': 'polite' },
-    el('h2', {}, 'Schedule timeline'),
-    el('p', {}, 'No schedule created.'),
+    el('h2', {}, 'Standing order timeline'),
+    el('p', {}, 'No standing order yet.'),
   );
   const invoiceRef = el('input', { autocomplete: 'off' });
   const scheduleRef = el('input', { autocomplete: 'off' });
@@ -91,7 +89,7 @@ export function mount(root, { say, slip, live, ready }) {
     }
     scheduleRef.value = view.reference;
     timeline.replaceChildren(
-      el('h2', {}, 'Schedule ' + view.reference),
+      el('h2', {}, 'Standing order ' + view.reference),
       el('p', { class: 'mono' }, 'Provider ID: ' + (view.providerId || 'Not assigned')),
       el(
         'p',
@@ -163,7 +161,6 @@ export function mount(root, { say, slip, live, ready }) {
   const flow = workflow({
     slip,
     say,
-    live,
     scope: 'invoices',
     render,
     onLock: (locked) => {

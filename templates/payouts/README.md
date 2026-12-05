@@ -10,9 +10,7 @@ From the repository root, run:
 npm run payouts
 ```
 
-The command opens http://localhost:8787/template/payouts/. Demo API responses come from memory; no key or external API call is needed. Reloading clears demo records. Use the unconfigured kit for a strictly offline demonstration.
-
-After configuring SDP devnet, run `npm run setup -- check` and restart the web server. Add `?live` to the URL to use the real kit routes with test USDC.
+The command opens http://localhost:8787/template/payouts/. It is live: it sends from your SDP sandbox wallet with test USDC. Follow the SDP setup page first (`npm run guide`, then `/sdp/`) to create the wallet and fund it with test USDC from faucet.circle.com and a little SOL from faucet.solana.com, then run `npm run setup -- check` until the last line starts with `Next: Ready`.
 
 ## Copy into your project
 
@@ -24,7 +22,7 @@ your-project/
   shared/
 ```
 
-Copy the entire `shared/` folder, including the generated client, demo server, approval workflow and CSS. Do not edit `shared/kit.js` by hand. Serve the two folders over same-origin HTTP; ES modules are not intended to run by opening a file directly.
+Copy the entire `shared/` folder, including the generated client, approval workflow and CSS. Do not edit `shared/kit.js` by hand. Serve the two folders over same-origin HTTP; ES modules are not intended to run by opening a file directly.
 
 ## Kit calls
 
@@ -41,6 +39,6 @@ The browser uses `../shared/kit.js`, a verbatim copy of the example client. Cred
 
 Adapt the track HTML, CSS and `payouts.js`; put business policy, payment validation, signing and idempotency on your server using the existing kit.
 
-Try a recipient named `fail-ben` in demo mode. Never rerun a batch whose outcome is uncertain.
+Never rerun a batch whose outcome is uncertain.
 
 Provider status is distinct from on-chain success and payment attribution.

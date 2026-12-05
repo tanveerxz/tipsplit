@@ -8,26 +8,46 @@
       content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
-    <title>Invoice studio</title>
+    <title>Inkwell · Invoices and standing orders</title>
     <link rel="stylesheet" href="../shared/base.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header>
-      <strong>Invoice studio</strong>
-      <span id="mode" class="badge"></span>
+      <div class="brand">
+        <strong>Inkwell</strong>
+        <small>Invoices and standing orders</small>
+      </div>
+      <div class="header-end">
+        <nav class="guide-links" aria-label="Guide">
+          <a href="/guide/">← Guide</a>
+          <a href="/sdp/">SDP setup</a>
+        </nav>
+        <span id="mode" class="badge"></span>
+      </div>
     </header>
     <main>
-      <div class="intro">
-        <h1>Programmable payments</h1>
-        <p class="lede">Prepare a payer invoice or manage a recurring schedule.</p>
+      <div class="hero">
+        <p class="eyebrow">Invoices and standing orders</p>
+        <h1>Get paid by link. Pay on a schedule.</h1>
+        <p class="lede">
+          Send a private payment link for a job, or set up a standing order that pays a supplier or
+          teammate automatically. You approve each one before it moves.
+        </p>
+        <ul class="facts">
+          <li>Private payer links</li>
+          <li>Invoices that expire</li>
+          <li>Cancel any standing order</li>
+        </ul>
       </div>
       <section id="readiness" class="readiness" aria-live="polite" hidden></section>
       <div id="notice" class="notice" role="status" hidden></div>
       <div id="slip" class="slip" aria-live="polite" hidden></div>
       <section id="track"></section>
     </main>
-    <footer>Devnet test USDC only. No signing authority in the browser.</footer>
+    <footer>
+      Inkwell is a starter product. Devnet test USDC only; signing stays on the server.
+    </footer>
     <script type="module" src="app.js"></script>
   </body>
 </html>

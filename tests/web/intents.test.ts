@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createIntentStore } from '../../examples/stablecoin-ops-desk/intents.ts';
+import { createIntentStore } from '../../examples/alfrd-kit/intents.ts';
 import { a } from '../helpers/fixtures.ts';
 
 test('the intent store round-trips and refuses unsafe or damaged entries', async () => {

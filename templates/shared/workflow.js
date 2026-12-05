@@ -34,7 +34,7 @@ function established(view, original, direct) {
   return false;
 }
 
-export function workflow({ slip, say, live, scope, render, onLock = () => {} }) {
+export function workflow({ slip, say, scope, render, onLock = () => {} }) {
   const storageKey = 'alfrd:pending:' + scope;
   const recovery = el('section', { class: 'recovery', hidden: '' });
   let pending = null;
@@ -43,7 +43,6 @@ export function workflow({ slip, say, live, scope, render, onLock = () => {} }) 
   let storageFailed = false;
 
   function load() {
-    if (!live) return;
     try {
       const record = JSON.parse(localStorage.getItem(storageKey) || 'null');
       if (record !== null && !validRecovery(record)) throw new Error('Invalid recovery record');
@@ -55,16 +54,12 @@ export function workflow({ slip, say, live, scope, render, onLock = () => {} }) 
   }
 
   function persist(record) {
-    if (live) {
-      try {
-        if (record) localStorage.setItem(storageKey, JSON.stringify(record));
-        else localStorage.removeItem(storageKey);
-      } catch {
-        storageFailed = true;
-        throw new Error(
-          'Cannot safely save recovery state. Stop and check the original operation.',
-        );
-      }
+    try {
+      if (record) localStorage.setItem(storageKey, JSON.stringify(record));
+      else localStorage.removeItem(storageKey);
+    } catch {
+      storageFailed = true;
+      throw new Error('Cannot safely save recovery state. Stop and check the original operation.');
     }
     pending = record;
   }

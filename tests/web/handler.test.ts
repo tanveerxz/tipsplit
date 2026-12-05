@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { ApiError, operationKey } from '../../src/payments/client.ts';
 import { USDC_MINT } from '../../src/payments/values.ts';
-import { hashInput } from '../../examples/stablecoin-ops-desk/intents.ts';
+import { hashInput } from '../../examples/alfrd-kit/intents.ts';
 import { a, b, owner, SECRET, sig } from '../helpers/fixtures.ts';
 import { startApp } from '../helpers/server.ts';
 

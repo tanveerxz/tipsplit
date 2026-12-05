@@ -46,7 +46,7 @@ test('operation keys survive process restart and separate actions', () => {
 });
 test('client uses fixed devnet origin and stable idempotency header', async () => {
   const c = createClient('secret-test', async (url, init) => {
-    assert.equal(url, 'https://api-devnet.solana.com/v1/payments/transfers/execute');
+    assert.equal(url, 'https://sdp-api-devnet.solana.com/v1/payments/transfers/execute');
     assert.equal(new Headers(init?.headers).get('Idempotency-Key'), 'key1');
     assert.equal(init?.redirect, 'error');
     return response({ transfer: 'test' });

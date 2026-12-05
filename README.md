@@ -24,10 +24,15 @@ npm run agents
 Use the full `npm run ...` command shown above. Each command opens that track's starter. The guide takes you through this path first:
 
 1. **Landing page:** choose a problem and see exactly what the kit provides versus what your team builds.
-2. **`/sdp/` and `/guide/quickstart/`:** set up devnet, then preview, send and verify one test-USDC payment.
+2. **`/sdp/`:** set up devnet, create a wallet, fund it with test USDC and a little SOL, and use it in your example.
+   Agentic teams use **`/pay-sh/`** instead; it covers the separate pay.sh sandbox.
 3. **`/guide/build/`:** choose a starter, study the matching complete example and find the safe extension points for your own product and financial rules.
-4. **Standalone starters:** [`/template/payouts/`](http://localhost:8787/template/payouts/), [`/template/invoices/`](http://localhost:8787/template/invoices/) and [`/template/agentic/`](http://localhost:8787/template/agentic/). Each runs in demo mode without a key. Add `?live` after setup. Copy the selected app **and the sibling `templates/shared/` folder** together; see [the template guide](templates/README.md).
-5. **`/guide/evidence/`:** shape the demo around the judging criteria and state clearly what your evidence does and does not prove.
+4. **Standalone starters:** [`/template/payouts/`](http://localhost:8787/template/payouts/), [`/template/invoices/`](http://localhost:8787/template/invoices/) and [`/template/agentic/`](http://localhost:8787/template/agentic/). Each runs live, so finish setup first. Copy the selected app **and the sibling `templates/shared/` folder** together; see [the template guide](templates/README.md).
+5. **`/guide/quickstart/`:** QuickStart: compare the three tracks, then preview, send and verify one test-USDC payment.
+
+Before you build, copy `.env.example` to `.env` and fill in the three settings it explains: your SDP API key, a project name and your wallet's custody ID. The `/sdp/` page walks through each one. Agentic teams do not need them.
+
+Your wallet needs test USDC from [faucet.circle.com](https://faucet.circle.com) and a little devnet SOL from [faucet.solana.com](https://faucet.solana.com). Standing orders fail without the SOL.
 
 Check it worked:
 
@@ -56,32 +61,22 @@ Paste the returned signature into `npm run inspect -- SIGNATURE`, or open its ex
 | Programmable payments | `npm run payments` | Invoices and recurring payments                     |
 | Agentic payments      | `npm run agents`   | An agent buys inside a sandbox with pay.sh and x402 |
 
-After using `npm run guide`, stop its server with `Ctrl+C` and run one command from the table. Each command starts the same local server and opens that track's small starter in offline demo mode. Payouts and invoices use your SDP wallet only after setup and adding `?live`. The agent starter is for rehearsal and evidence; actual sandbox purchases still use `npm run agentic` in an interactive terminal. Every operational command is in the reference at the bottom of this page.
+After using `npm run guide`, stop its server with `Ctrl+C` and run one command from the table. Each command starts the same local server and opens that track's small starter. Payouts and invoices send from your SDP wallet, so finish the SDP setup first. The agent starter reviews proposed purchases and records evidence; actual sandbox purchases still use `npm run agentic` in an interactive terminal. Every operational command is in the reference at the bottom of this page.
 
 ## Where things are
 
-| Path                            | What it is                                                 |
-| ------------------------------- | ---------------------------------------------------------- |
-| `src/payments/`                 | The SDP calls. Import these into your own server.          |
-| `src/solana/`                   | Read-only transaction inspection.                          |
-| `tools/cli/`                    | The command-line scripts.                                  |
-| `integrations/pay-sh/`          | The pay.sh launcher. Agents read `SKILL.md` there.         |
-| `examples/stablecoin-ops-desk/` | The local web demo, with a policy file for your own rules. |
-| `templates/`                    | Three track apps; copy an app and its shared sibling.      |
-
-## Ground rules
-
-- Devnet test USDC only. Ten recipients and 100 USDC per operation at most.
-- The API key stays on the server. Never put it in the browser, a prompt or Git.
-- Commands only send with `--execute`. Preview first.
-- Repeat an operation with the same reference. Never pick a new one while the outcome is unknown.
-- Transfer states are `processing`, `confirmed`, `finalized` or `failed`. Treat only `finalized` as irreversible, and do not confuse finality with payment attribution.
+| Path                   | What it is                                                 |
+| ---------------------- | ---------------------------------------------------------- |
+| `src/payments/`        | The SDP calls. Import these into your own server.          |
+| `src/solana/`          | Read-only transaction inspection.                          |
+| `tools/cli/`           | The command-line scripts.                                  |
+| `integrations/pay-sh/` | The pay.sh launcher. Agents read `SKILL.md` there.         |
+| `examples/alfrd-kit/`  | The local web demo, with a policy file for your own rules. |
+| `templates/`           | Three track apps; copy an app and its shared sibling.      |
 
 ## Submission
 
-A working devnet demo, a public transaction signature, a repository with a README another person can follow, and a credible financial use case. Cap and Tino score real-world importance, prototype quality, originality, technical and research depth, and commercial or deployment potential. See `/guide/evidence/` for what to show. Running the starter earns no points on its own.
-
-**Validation status:** the tests run offline against synthetic fixtures. The payment workflows have not been validated end to end against a live SDP project, and no paid pay.sh sandbox call has been made. Check every live result yourself.
+A working devnet demo, a public transaction signature, a repository with a README another person can follow, and a credible financial use case. The judges score real-world importance, prototype quality, originality, technical and research depth, and commercial or deployment potential. See `/guide/quickstart/#submission` for what to show. The frontend templates are provided and are expected to be intuitive and relevant to the product you choose to build, so adapt them rather than submitting them unchanged. Running the starter earns no points on its own.
 
 Building with an AI assistant? Give it [AGENTS.md](AGENTS.md).
 
@@ -95,7 +90,7 @@ Operational commands preview first and only change state or move test USDC with 
 ### Setup
 
 - `npm run setup -- check` lists your wallets and balances and says what to do next.
-- `npm run setup -- wallet PROVIDER REFERENCE` creates another wallet. It needs the Wallets **Manage** permission, and you must then add the new wallet to your key under **Access**.
+- `npm run setup -- wallet PROVIDER REFERENCE` creates a wallet, such as `privy`. Use it for your first wallet or for another. It needs the Wallets **Manage** permission, and you must then add the new wallet to your key under **Access**.
 - `npm run setup -- recipient REFERENCE ADDRESS` registers a beneficiary.
 
 ### First payment and inspection
@@ -105,9 +100,10 @@ npm run quickstart -- demo-001 ADDRESS 0.10
 npm run quickstart -- demo-001 ADDRESS 0.10 --execute
 npm run inspect -- SIGNATURE
 npm run inspect -- SIGNATURE ADDRESS 0.10
+npm run inspect -- SIGNATURE ADDRESS 0.10 REFERENCE
 ```
 
-The second `inspect` also checks the recipient's credit. A missing finalised RPC result is not evidence that a payment failed.
+With an address and amount, `inspect` also checks the recipient's net credit and that an SPL Token transfer of exactly that amount went into one of their token accounts. The optional reference must appear in the transaction. The output has `matchesExpected` and a `rejections` list; each entry has a code (`wrong_recipient`, `wrong_mint`, `wrong_amount`, `wrong_reference`, `not_token_transfer` or `tx_failed`) and a reason. A match is chain evidence only, not proof of who paid. A missing finalised RPC result is not evidence that a payment failed.
 
 ### Payouts
 
@@ -129,7 +125,7 @@ The payer needs their own devnet wallet with test USDC. Record invoice IDs in yo
 
 ### Subscriptions
 
-These are outgoing schedules from a managed wallet, not charges against external wallets. Copy `tools/cli/subscription.example.json` to `subscription.local.json` and fill in a registered recipient.
+These are outgoing schedules from a managed wallet, not charges against external wallets. The wallet needs a little devnet SOL as well as USDC, or activation fails. Copy `tools/cli/subscription.example.json` to `subscription.local.json` and fill in a registered recipient.
 
 ```sh
 npm run subscription -- create subscription.local.json --execute

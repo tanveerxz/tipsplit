@@ -1,19 +1,13 @@
 import { el, money, statusBadge } from '../shared/kit.js';
 import { decimalAmount, decimalUnits, explorerReferences, workflow } from '../shared/workflow.js';
 
-const DEMO_DESTINATIONS = [
-  '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
-  '9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin',
-  '4Nd1mBQtrMJVYVfKGEzzwr3sCNrXkWgGBxELDCbZNGWR',
-];
-
-export function mount(root, { say, slip, live, ready, wallet }) {
+export function mount(root, { say, slip, ready, wallet }) {
   const result = el('section', { class: 'result', hidden: '' });
   const reference = el('input', { value: 'run-001', autocomplete: 'off' });
   const rows = el('tbody');
   const count = el('output', { 'aria-live': 'polite' }, '0 / 10');
   const total = el('output', { class: 'total', 'aria-live': 'polite' }, '0.00 USDC');
-  const add = el('button', { type: 'button' }, 'Add recipient');
+  const add = el('button', { type: 'button' }, 'Add contractor');
   const review = el('button', { type: 'submit', class: 'primary' }, 'Review payout');
   const trackRef = el('input', { autocomplete: 'off' });
   let rowCounter = 0;
@@ -21,7 +15,7 @@ export function mount(root, { say, slip, live, ready, wallet }) {
   const form = el(
     'form',
     { class: 'ledger', novalidate: '' },
-    el('div', { class: 'ledger-head' }, el('h2', {}, 'Recipients'), add),
+    el('div', { class: 'ledger-head' }, el('h2', {}, 'Contractors'), add),
     el('label', { class: 'run-reference' }, 'Run reference', reference),
     el(
       'div',
@@ -35,18 +29,13 @@ export function mount(root, { say, slip, live, ready, wallet }) {
           el(
             'tr',
             {},
-            ...['Recipient reference', 'Solana address', 'Amount (USDC)', ''].map((v) =>
+            ...['Contractor', 'Solana address', 'Amount (USDC)', ''].map((v) =>
               el('th', { scope: 'col' }, v),
             ),
           ),
         ),
         rows,
       ),
-    ),
-    el(
-      'p',
-      { class: 'aside' },
-      'In demo mode, name one recipient fail-ben to exercise partial failure.',
     ),
     el('div', { class: 'actions' }, review),
   );
@@ -80,8 +69,8 @@ export function mount(root, { say, slip, live, ready, wallet }) {
     const tr = el(
       'tr',
       {},
-      el('td', {}, input('Recipient reference', ['ana', 'ben', 'cy'][n - 1] || 'recipient-' + n)),
-      el('td', {}, input('Recipient address', live ? '' : DEMO_DESTINATIONS[n - 1] || '')),
+      el('td', {}, input('Recipient reference', 'recipient-' + n, { placeholder: 'Name or ID' })),
+      el('td', {}, input('Recipient address', '', { placeholder: 'Solana wallet address' })),
       el('td', {}, input('Amount', '0.10', { inputmode: 'decimal' })),
       el(
         'td',
@@ -155,7 +144,6 @@ export function mount(root, { say, slip, live, ready, wallet }) {
   const flow = workflow({
     slip,
     say,
-    live,
     scope: 'payouts',
     render,
     onLock: (locked) => {
@@ -208,7 +196,7 @@ export function mount(root, { say, slip, live, ready, wallet }) {
         el(
           'section',
           { class: 'summary' },
-          el('h2', {}, 'Batch total'),
+          el('p', { class: 'eyebrow' }, 'Batch total'),
           total,
           el('p', {}, 'Recipients ', count),
           el('p', { class: 'aside' }, 'Source wallet'),

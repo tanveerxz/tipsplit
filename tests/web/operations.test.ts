@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { ApiError } from '../../src/payments/client.ts';
 import { fake } from '../helpers/fake-sdp.ts';
 import { a, LINK, owner, payoutRows as rows, wallet } from '../helpers/fixtures.ts';
-import { createIntentStore } from '../../examples/stablecoin-ops-desk/intents.ts';
-import { createOperations, OperationError } from '../../examples/stablecoin-ops-desk/operations.ts';
+import { createIntentStore } from '../../examples/alfrd-kit/intents.ts';
+import { createOperations, OperationError } from '../../examples/alfrd-kit/operations.ts';
 
 async function setup(projectId: string | undefined = 'proj_1') {
   const dir = await mkdtemp(join(tmpdir(), 'alfrd-ops-'));

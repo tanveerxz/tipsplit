@@ -2,9 +2,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer, request, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createEvidenceStore } from '../../examples/stablecoin-ops-desk/evidence.ts';
-import { createHandler, type WebDeps } from '../../examples/stablecoin-ops-desk/handler.ts';
-import { createIntentStore } from '../../examples/stablecoin-ops-desk/intents.ts';
+import { createEvidenceStore } from '../../examples/alfrd-kit/evidence.ts';
+import { createHandler, type WebDeps } from '../../examples/alfrd-kit/handler.ts';
+import { createIntentStore } from '../../examples/alfrd-kit/intents.ts';
 import { fake } from './fake-sdp.ts';
 import { wallet } from './fixtures.ts';
 
@@ -32,7 +32,7 @@ export async function startApp(
     setup: { hasApiKey: true, hasProjectId: true, walletId: 'cwlt_1' },
     intents,
     evidence: createEvidenceStore(dir),
-    publicDir: new URL('../../examples/stablecoin-ops-desk/public/', import.meta.url),
+    publicDir: new URL('../../examples/alfrd-kit/public/', import.meta.url),
     newToken: () => `token-${++tokens}`,
     fetcher: async () => new Response(JSON.stringify({ id: 1, result: null })),
     ...(overrides as Partial<WebDeps>),

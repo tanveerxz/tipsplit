@@ -124,60 +124,90 @@ export function wireCopyButtons() {
   }
 }
 
-const CHECK_LABEL = {
-  ok: 'Done',
-  fail: 'Fix',
-  unverified: 'Confirmed on first use',
-  skipped: 'Waiting',
+// Setup as three plain steps. The server reports finer checks; this groups them.
+const STEPS = [
+  { title: 'Add your API key', ids: ['api_key', 'credentials'] },
+  { title: 'Choose your wallet', ids: ['wallet_selected', 'wallet_visible', 'wallet_executes'] },
+  { title: 'Add test USDC', ids: ['funds'] },
+];
+const HELP = {
+  api_key:
+    'Create an API key in the SDP dashboard and add it to .env. The setup guide shows where.',
+  credentials:
+    'SDP did not accept the key. Check that you pasted all of it and that it came from a Sandbox project.',
+  wallet_selected:
+    "Add your wallet's custody ID to .env. Wallets this key can see are listed below.",
+  wallet_visible:
+    'The wallet in .env is not one this key can see. Use the custody ID that starts with cwlt_, not the provider ID.',
+  wallet_executes: 'SDP says this wallet cannot send. Create a new wallet from the setup guide.',
+  funds:
+    'The wallet holds 0 test USDC. Request some from faucet.circle.com, choosing USDC on Solana Devnet.',
 };
-const CHECK_TONE = { ok: 'done', fail: 'failed', unverified: 'unknown', skipped: 'pending' };
+const STEP_WORDS = {
+  done: ['Done', 'done'],
+  now: ['Do this now', 'failed'],
+  next: ['Next', 'pending'],
+};
+function stepState(checks, ids) {
+  const mine = checks.filter((c) => ids.includes(c.id));
+  if (mine.some((c) => c.status === 'fail')) return 'now';
+  if (mine.length && mine.every((c) => c.status === 'ok')) return 'done';
+  return 'next';
+}
 function renderReadiness(panel, readiness) {
   panel.hidden = readiness.state === 'ready';
   if (readiness.state === 'ready') return;
   panel.replaceChildren(
-    el('h3', {}, readiness.summary),
+    el('h3', {}, 'Finish setup to send test payments'),
+    el('p', { class: 'aside' }, readiness.summary),
     el(
-      'p',
-      { class: 'aside' },
-      readiness.restartRequired
-        ? 'Edit .env, then stop and restart the npm run command you used.'
-        : 'No restart is needed. Reload this page once it is fixed.',
-    ),
-    el(
-      'ul',
+      'ol',
       { class: 'checklist' },
-      ...readiness.checks.map((check) =>
-        el(
+      ...STEPS.map((step, index) => {
+        const state = stepState(readiness.checks, step.ids);
+        const failing = readiness.checks.find(
+          (c) => step.ids.includes(c.id) && c.status === 'fail',
+        );
+        const [word, tone] = STEP_WORDS[state];
+        return el(
           'li',
-          { 'data-status': check.status },
-          el('strong', {}, check.label),
-          el(
-            'span',
-            { class: 'status', 'data-progress': CHECK_TONE[check.status] },
-            CHECK_LABEL[check.status],
-          ),
-          el('small', {}, check.detail),
-        ),
-      ),
+          { 'data-status': state },
+          el('strong', {}, index + 1 + '. ' + step.title),
+          el('span', { class: 'status', 'data-progress': tone }, word),
+          ...(failing
+            ? [
+                el(
+                  'small',
+                  {},
+                  HELP[failing.id] ?? failing.detail,
+                  ' ',
+                  el('code', {}, failing.label),
+                ),
+              ]
+            : []),
+        );
+      }),
     ),
   );
   if (readiness.visibleWallets.length)
     panel.append(
-      el('p', {}, 'Wallets this key can see (use the custodyId):'),
+      el('p', {}, 'Wallets this key can see (use the custody ID):'),
       el(
         'ul',
         { class: 'mono' },
-        ...readiness.visibleWallets.map((w) => el('li', {}, `${w.custodyId} ${w.address}`)),
+        ...readiness.visibleWallets.map((w) => el('li', {}, w.custodyId + ' ' + w.address)),
       ),
     );
-  if (readiness.commands.length) {
-    const text = readiness.commands.join('\n');
-    panel.append(
-      el('pre', {}, el('code', {}, text)),
-      copyButton(() => text, 'Copy commands'),
-    );
-  }
-  panel.append(' ', el('a', { href: '/sdp/' }, 'Open the SDP setup guide'));
+  panel.append(
+    el(
+      'p',
+      { class: 'aside' },
+      readiness.restartRequired
+        ? 'After editing .env, stop this server with Ctrl+C and run the same npm run command again.'
+        : 'Reload this page once it is fixed.',
+    ),
+    el('a', { href: '/sdp/' }, 'Open the SDP setup guide'),
+  );
 }
 
 // Fetches readiness, shows the checklist when something is missing and disables every

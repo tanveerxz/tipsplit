@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ApiError, type Client } from '../../src/payments/client.ts';
 import { USDC_MINT } from '../../src/payments/values.ts';
-import { checkReadiness, type Setup } from '../../examples/stablecoin-ops-desk/readiness.ts';
+import { checkReadiness, type Setup } from '../../examples/alfrd-kit/readiness.ts';
 
 const owner = 'So11111111111111111111111111111111111111112';
 const SECRET = 'sf_super-secret-key';

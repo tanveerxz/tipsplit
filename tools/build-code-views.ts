@@ -16,14 +16,14 @@ export const VIEWS: Record<string, Tab[]> = {
   home: [
     {
       label: 'Preview',
-      file: 'examples/stablecoin-ops-desk/operations.ts',
+      file: 'examples/alfrd-kit/operations.ts',
       start: "^    if \\(kind === 'transfer'\\)",
       explanation: 'Validate the terms and bind one short-lived approval to the exact payment.',
       highlight: ['review', 'approve\\('],
     },
     {
       label: 'Execute',
-      file: 'examples/stablecoin-ops-desk/operations.ts',
+      file: 'examples/alfrd-kit/operations.ts',
       start: "^    if \\(approved.kind === 'transfer'\\)",
       explanation: 'Save the intent first, then send once with the stable operation reference.',
       highlight: ['begin\\(', 'review', 'sendPayment'],
@@ -54,19 +54,19 @@ export const VIEWS: Record<string, Tab[]> = {
   approval: [
     {
       label: 'Preview',
-      file: 'examples/stablecoin-ops-desk/operations.ts',
+      file: 'examples/alfrd-kit/operations.ts',
       start: "^    if \\(kind === 'transfer'\\)",
       highlight: ['review', 'approve\\('],
     },
     {
       label: 'Execute',
-      file: 'examples/stablecoin-ops-desk/operations.ts',
+      file: 'examples/alfrd-kit/operations.ts',
       start: "^    if \\(approved.kind === 'transfer'\\)",
       highlight: ['begin\\(', 'review', 'sendPayment'],
     },
     {
       label: 'Policy',
-      file: 'examples/stablecoin-ops-desk/policy.ts',
+      file: 'examples/alfrd-kit/policy.ts',
       start: '^export function review',
       highlight: ['notes.push'],
     },
@@ -74,7 +74,7 @@ export const VIEWS: Record<string, Tab[]> = {
   readiness: [
     {
       label: 'Readiness',
-      file: 'examples/stablecoin-ops-desk/readiness.ts',
+      file: 'examples/alfrd-kit/readiness.ts',
       start: '^export async function checkReadiness',
       highlight: ['listWallets', 'balance\\('],
     },
@@ -82,7 +82,7 @@ export const VIEWS: Record<string, Tab[]> = {
   payouts: [
     {
       label: 'Run a payout',
-      file: 'examples/stablecoin-ops-desk/operations.ts',
+      file: 'examples/alfrd-kit/operations.ts',
       start: "^    if \\(approved.kind === 'payout'\\)",
       highlight: ['registerRecipient', 'preparePayout', 'executePayout'],
     },
@@ -108,7 +108,7 @@ export const VIEWS: Record<string, Tab[]> = {
     },
     {
       label: 'Keep the link private',
-      file: 'examples/stablecoin-ops-desk/operations.ts',
+      file: 'examples/alfrd-kit/operations.ts',
       start: "^    if \\(approved.kind === 'invoice'\\)",
       highlight: ['paymentUrl'],
     },
@@ -144,14 +144,14 @@ export const VIEWS: Record<string, Tab[]> = {
   intent: [
     {
       label: 'Save first',
-      file: 'examples/stablecoin-ops-desk/operations.ts',
+      file: 'examples/alfrd-kit/operations.ts',
       start: '^  async function begin',
       explanation: 'Create or resume the durable intent before making any external payment call.',
       highlight: ['intents.create', 'existing\\('],
     },
     {
       label: 'Canonical terms',
-      file: 'examples/stablecoin-ops-desk/intents.ts',
+      file: 'examples/alfrd-kit/intents.ts',
       start: '^export function canonical',
       explanation:
         'Canonical terms make changed retries detectable without claiming exactly-once delivery.',
@@ -186,7 +186,7 @@ export const VIEWS: Record<string, Tab[]> = {
   evidence: [
     {
       label: 'Sanitised export',
-      file: 'examples/stablecoin-ops-desk/evidence.ts',
+      file: 'examples/alfrd-kit/evidence.ts',
       start: '^export function buildEvidence',
       explanation:
         'The export contains useful operation evidence but no credentials or private payer links.',
@@ -239,12 +239,9 @@ export async function buildExcerpts(root = new URL('../', import.meta.url)) {
   return `${JSON.stringify(out, null, 2)}\n`;
 }
 
-const OUTPUT = new URL(
-  '../examples/stablecoin-ops-desk/public/code/excerpts.json',
-  import.meta.url,
-);
+const OUTPUT = new URL('../examples/alfrd-kit/public/code/excerpts.json', import.meta.url);
 // The copyable template cannot import from the example, so its helper file is a verbatim copy.
-export const KIT_SOURCE = new URL('../examples/stablecoin-ops-desk/public/lib.js', import.meta.url);
+export const KIT_SOURCE = new URL('../examples/alfrd-kit/public/lib.js', import.meta.url);
 export const KIT_COPY = new URL('../templates/shared/kit.js', import.meta.url);
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

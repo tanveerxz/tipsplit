@@ -34,7 +34,6 @@ const WALLET_PROVIDERS = [
   'turnkey',
   'dfns',
   'ibm_haven',
-  'anchorage',
   'utila',
 ];
 export function walletProvider(name: string): string {

@@ -93,13 +93,13 @@ test('every page and script a browser loads is served', async () => {
       '/',
       '/guide/',
       '/sdp/',
+      '/pay-sh/',
+      '/guide/build/',
       '/guide/quickstart/',
-      '/guide/evidence/',
-      '/guide/solana-basics/',
       '/examples/approval-workspace/',
-      '/examples/payouts/',
-      '/examples/programmable-payments/',
-      '/examples/agentic-payments/',
+      '/template/payouts/',
+      '/template/invoices/',
+      '/template/agentic/',
     ]) {
       const html = await app.call('GET', page);
       assert.equal(html.status, 200, page);

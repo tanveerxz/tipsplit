@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 // @ts-expect-error The template is plain browser JavaScript.
 import { decimalAmount, decimalUnits } from '../../templates/shared/workflow.js';
 // @ts-expect-error The template is plain browser JavaScript.
-import { createDemoServer } from '../../templates/shared/demo-server.js';
+import { createDemoServer } from '../helpers/demo-server.js';
 import { a, payoutRows as rows } from '../helpers/fixtures.ts';
 import { startApp } from '../helpers/server.ts';
 
@@ -50,10 +50,7 @@ async function withRealApi<T>(
 test('the template helper file is a verbatim copy of the example helpers', () => {
   assert.equal(
     readFileSync(new URL('shared/kit.js', dir), 'utf8'),
-    readFileSync(
-      new URL('../../examples/stablecoin-ops-desk/public/lib.js', import.meta.url),
-      'utf8',
-    ),
+    readFileSync(new URL('../../examples/alfrd-kit/public/lib.js', import.meta.url), 'utf8'),
     'run "npm run build:web"',
   );
 });
@@ -271,12 +268,7 @@ test('the demo server answers with the same shapes as the real routes', async ()
 
 const tracks = ['payouts', 'invoices', 'agentic'];
 const trackFiles = tracks.flatMap((track) => [track + '/app.js', track + '/' + track + '.js']);
-const sharedFiles = [
-  'shared/kit.js',
-  'shared/demo-server.js',
-  'shared/workflow.js',
-  'shared/base.css',
-];
+const sharedFiles = ['shared/kit.js', 'shared/workflow.js', 'shared/base.css'];
 const htmlFiles = tracks.map((track) => track + '/index.html');
 
 test('every route the template calls exists on the real server', async () => {
