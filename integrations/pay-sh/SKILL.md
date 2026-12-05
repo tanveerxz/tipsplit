@@ -28,7 +28,7 @@ Never mix them. A sandbox payment is not an SDP payment, and the sandbox wallet 
 
 ## What the seller records
 
-The seller writes a receipt to `runs/seller-receipts.json` when a request reaches the paid route. The gateway answers unpaid requests with HTTP 402 and forwards only after it verifies payment, so a receipt means the seller saw a forwarded request. It is **unverified**: it is not checked on-chain, and anything on this machine can call the local seller directly and forge one.
+The seller writes a receipt to `runs/seller-receipts.json` when a request reaches the paid route. The gateway answers unpaid requests with HTTP 402 and forwards only after it verifies payment, so a receipt means the seller saw a forwarded request. It is **unverified**: it is not checked on-chain. Each run puts a random secret in the upstream path, so a request that skips the gateway is refused and not recorded. Someone who can read this run's temporary spec file could still forge one.
 
 ## Rules for the agent
 

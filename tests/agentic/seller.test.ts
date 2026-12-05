@@ -134,6 +134,15 @@ function dependencies(overrides: Partial<SellerDependencies> = {}) {
   const events: string[] = [];
   const deps: SellerDependencies = {
     readVersion: () => TESTED_PAY_VERSION,
+    writeSpec: async () => {
+      events.push('spec written');
+      return {
+        path: 'spec.yml',
+        remove: async () => {
+          events.push('spec removed');
+        },
+      };
+    },
     startUpstream: async () => {
       events.push('upstream up');
       const server = createServer();
@@ -166,14 +175,20 @@ test('the seller checks the pay version before starting anything', async () => {
 test('the seller runs the gateway and always stops the upstream', async () => {
   const ok = dependencies();
   await runSeller({ cwd: '.', env: {} }, createReceiptStore('unused'), ok.deps);
-  assert.deepEqual(ok.events, ['upstream up', 'gateway', 'upstream down']);
+  assert.deepEqual(ok.events, [
+    'spec written',
+    'upstream up',
+    'gateway',
+    'upstream down',
+    'spec removed',
+  ]);
 
   const failed = dependencies({ runGateway: async () => 3 });
   await assert.rejects(
     runSeller({ cwd: '.', env: {} }, createReceiptStore('unused'), failed.deps),
     /exited with code 3/,
   );
-  assert.deepEqual(failed.events, ['upstream up', 'upstream down']);
+  assert.deepEqual(failed.events, ['spec written', 'upstream up', 'upstream down', 'spec removed']);
 });
 
 test('a port clash gets a plain message and other errors pass through', () => {
@@ -181,4 +196,26 @@ test('a port clash gets a plain message and other errors pass through', () => {
   assert.match(describeListenError(clash).message, /Port 4020 is already in use/);
   const other = Object.assign(new Error('boom'), { code: 'EACCES' });
   assert.equal(describeListenError(other), other);
+});
+
+test('with a secret prefix, requests that skip it are refused and not recorded', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'alfrd-seller-'));
+  const store = createReceiptStore(dir);
+  const handler = createUpstream({ store, secret: 'abc123' });
+  const server: Server = createServer((req, res) => void handler(req, res));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const { port } = server.address() as AddressInfo;
+  const get = async (path: string) => (await fetch(`http://127.0.0.1:${port}${path}`)).status;
+  try {
+    assert.equal(await get(PRODUCT_PATH), 404);
+    assert.equal(await get(`/abc123x${PRODUCT_PATH}`), 404);
+    assert.deepEqual(await store.list(), []);
+    assert.equal(await get(`/abc123${PRODUCT_PATH}`), 200);
+    assert.equal((await store.list()).length, 1);
+    assert.equal(await get('/abc123/v1/health'), 200);
+  } finally {
+    server.close();
+    await rm(dir, { recursive: true, force: true });
+  }
 });

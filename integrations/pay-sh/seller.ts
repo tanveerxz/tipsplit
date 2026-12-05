@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,13 +92,20 @@ function send(res: ServerResponse, status: number, body: unknown): void {
 
 // The gateway answers unpaid requests with HTTP 402 and forwards only after payment is verified,
 // so a request that reaches the product route is the seller's record of one paid purchase.
+// A random prefix, known only to the gateway spec written for this run, means a request that
+// skips the gateway is not recorded. It stops casual forgery, not a user who can read the spec.
 export function createUpstream(deps: {
   store: ReceiptStore;
   now?: () => number;
+  secret?: string;
 }): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   const now = deps.now ?? Date.now;
+  const prefix = deps.secret ? `/${deps.secret}` : '';
   return async (req, res) => {
-    const path = new URL(req.url ?? '/', 'http://upstream').pathname;
+    const full = new URL(req.url ?? '/', 'http://upstream').pathname;
+    if (prefix && full !== prefix && !full.startsWith(`${prefix}/`))
+      return send(res, 404, { error: 'Not found' });
+    const path = full.slice(prefix.length) || '/';
     if (req.method === 'GET' && path === '/v1/health') return send(res, 200, { status: 'ok' });
     if (req.method === 'GET' && path === PRODUCT_PATH) {
       const observedAt = new Date(now()).toISOString();
@@ -125,11 +133,11 @@ export function createUpstream(deps: {
   };
 }
 
-export function createSellerCommand(env: NodeJS.ProcessEnv): AgenticCommand {
+export function createSellerCommand(env: NodeJS.ProcessEnv, spec: string = SPEC): AgenticCommand {
   refuseOverrides(env);
   return {
     file: 'pay',
-    args: ['--sandbox', 'server', 'start', SPEC, '--bind', GATEWAY_ADDRESS],
+    args: ['--sandbox', 'server', 'start', spec, '--bind', GATEWAY_ADDRESS],
     env: { ...env },
   };
 }
@@ -142,6 +150,7 @@ export interface SellerRuntime {
 export interface SellerDependencies {
   readVersion(command: AgenticCommand, cwd: string): string;
   startUpstream(handler: ReturnType<typeof createUpstream>): Promise<Server>;
+  writeSpec(secret: string): Promise<{ path: string; remove(): Promise<void> }>;
   runGateway(command: AgenticCommand, cwd: string): Promise<number>;
   write(message: string): void;
 }
@@ -181,9 +190,20 @@ function runPay(command: AgenticCommand, cwd: string): Promise<number> {
   });
 }
 
+export async function writePrivateSpec(secret: string) {
+  const dir = await mkdtemp(join(tmpdir(), 'alfrd-seller-'));
+  const path = join(dir, 'paywall.yml');
+  const base = await readFile(SPEC, 'utf8');
+  const url = `http://${UPSTREAM_HOST}:${UPSTREAM_PORT}`;
+  if (!base.includes(url)) throw new Error('paywall.yml does not point at the local upstream');
+  await writeFile(path, base.replace(url, `${url}/${secret}`), { mode: 0o600 });
+  return { path, remove: () => rm(dir, { recursive: true, force: true }) };
+}
+
 const DEFAULTS: SellerDependencies = {
   readVersion: installedVersion,
   startUpstream: listen,
+  writeSpec: writePrivateSpec,
   runGateway: runPay,
   write: console.log,
 };
@@ -193,24 +213,33 @@ export async function runSeller(
   store: ReceiptStore,
   dependencies: SellerDependencies = DEFAULTS,
 ): Promise<void> {
-  const command = createSellerCommand(runtime.env);
-  const version = dependencies.readVersion(command, runtime.cwd);
+  const probe = createSellerCommand(runtime.env);
+  const version = dependencies.readVersion(probe, runtime.cwd);
   if (version !== TESTED_PAY_VERSION)
     throw new Error(`Expected pay ${TESTED_PAY_VERSION}, found ${version}.`);
 
-  const upstream = await dependencies.startUpstream(createUpstream({ store }));
-  dependencies.write(
-    `Sample seller: GET http://${GATEWAY_ADDRESS}${PRODUCT_PATH} costs $${PRODUCT_PRICE_USD}.`,
-  );
-  dependencies.write(
-    'The pay.sh gateway can take about 30 seconds to start. Wait for it before buying.',
-  );
-  dependencies.write('Paid requests are recorded in runs/seller-receipts.json. Stop with Ctrl+C.');
+  const secret = randomBytes(16).toString('hex');
+  const spec = await dependencies.writeSpec(secret);
+  let upstream: Server | undefined;
   try {
-    const code = await dependencies.runGateway(command, runtime.cwd);
+    upstream = await dependencies.startUpstream(createUpstream({ store, secret }));
+    dependencies.write(
+      `Sample seller: GET http://${GATEWAY_ADDRESS}${PRODUCT_PATH} costs $${PRODUCT_PRICE_USD}.`,
+    );
+    dependencies.write(
+      'The pay.sh gateway can take about 30 seconds to start. Wait for it before buying.',
+    );
+    dependencies.write(
+      'Paid requests are recorded in runs/seller-receipts.json. Stop with Ctrl+C.',
+    );
+    const code = await dependencies.runGateway(
+      createSellerCommand(runtime.env, spec.path),
+      runtime.cwd,
+    );
     if (code !== 0) throw new Error(`pay exited with code ${code}`);
   } finally {
-    upstream.close();
+    upstream?.close();
+    await spec.remove();
   }
 }
 
