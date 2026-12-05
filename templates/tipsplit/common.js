@@ -40,6 +40,12 @@ export async function setup(active) {
 
 export const usdc = (amount) => money(amount) + ' USDC';
 
+// Decimal USDC string to 6-decimal base units, for comparisons. Never floats.
+export function units(amount) {
+  const [whole = '0', fraction = ''] = String(amount).trim().split('.');
+  return BigInt(whole || '0') * 1_000_000n + BigInt((fraction + '000000').slice(0, 6));
+}
+
 const SPLIT_WORDS = {
   payable: ['Will be paid', 'pending'],
   held: ['Held', 'failed'],

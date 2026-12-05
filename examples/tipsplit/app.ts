@@ -39,6 +39,8 @@ const PAGE_FILES = new Set([
   'index.html',
   'staff.html',
   'setup.html',
+  'home.html',
+  'home.css',
   'manager.js',
   'staff.js',
   'setup.js',

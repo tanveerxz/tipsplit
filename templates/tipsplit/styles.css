@@ -231,10 +231,12 @@ button:active:not(:disabled) {
 .stack-main,
 .stack-side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   min-width: 0;
 }
 .panel {
+  min-width: 0;
   padding: 1.1rem 1.25rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -411,6 +413,105 @@ td.num {
   margin-bottom: 0.5rem;
 }
 
+/* Forms: rota and staff editors, dispute notes */
+.fields {
+  display: grid;
+  grid-template-columns: 10rem 12rem minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+.fields label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.fields input {
+  width: 100%;
+}
+input:disabled,
+input:read-only {
+  background: var(--paper);
+  color: var(--muted);
+}
+input::placeholder {
+  color: var(--faint);
+}
+.cell-input {
+  width: 100%;
+  min-width: 6rem;
+  min-height: 2rem;
+  font-size: 0.86rem;
+}
+td .cell-input.short {
+  width: 7rem;
+}
+td .cell-input.num {
+  width: 6rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+td .cell-input.wallet {
+  min-width: 20rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+td:has(> .cell-input) {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+.actions .aside {
+  margin-right: auto;
+  align-self: center;
+  font-size: 0.82rem;
+}
+button.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.link:hover:not(:disabled) {
+  background: none;
+  color: var(--muted);
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.row-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.row-actions button {
+  min-height: 2rem;
+  flex: 1;
+}
+.disputes .cell-input {
+  margin-top: 0.4rem;
+}
+.disputes .line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.notice a {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+.head a {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
 @media (max-width: 64rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
@@ -430,7 +531,8 @@ td.num {
     border-bottom: 1px solid var(--line);
   }
   .org {
-    margin: 0 1rem 0 0.5rem;
+    flex-basis: 100%;
+    margin: 0 0.5rem 0.5rem;
   }
   .sidebar-foot {
     flex-basis: 100%;
@@ -438,5 +540,8 @@ td.num {
   }
   .page {
     padding: 0 1rem 2rem;
+  }
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

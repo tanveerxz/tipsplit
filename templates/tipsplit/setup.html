@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>TipSplit · Rota and tips</title>
+    <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <nav class="sidebar" aria-label="TipSplit">
+        <div class="org">
+          <strong>TipSplit</strong>
+          <span id="site">Tip pool</span>
+        </div>
+        <a href="./" data-nav="manager">Payouts</a>
+        <a href="setup.html" data-nav="setup">Rota and tips</a>
+        <a href="staff.html" data-nav="staff">Staff view</a>
+        <div class="sidebar-foot">
+          <span id="mode" class="mode"></span>
+          <span>Synthetic data. Devnet test USDC only.</span>
+        </div>
+      </nav>
+      <main class="page">
+        <div class="pagebar">
+          <h1>Rota and tips</h1>
+          <div class="toolbar">
+            <label class="inline"
+              >Week
+              <select id="week"></select
+            ></label>
+          </div>
+        </div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <form id="week-form" class="panel" novalidate>
+          <div class="head">
+            <h2 id="week-title">Week</h2>
+            <span id="week-state" class="aside"></span>
+          </div>
+          <div class="fields">
+            <label
+              >Week ID
+              <input id="week-id" name="week" placeholder="2026-W50" autocomplete="off" required
+            /></label>
+            <label
+              >Tip pool (test USDC)
+              <input id="week-total" name="total" inputmode="decimal" placeholder="7.50" required
+            /></label>
+            <label class="wide"
+              >Source <input id="week-source" name="source" placeholder="Card terminal tips export"
+            /></label>
+          </div>
+          <div id="rota"></div>
+          <div class="actions">
+            <span id="week-hint" class="aside"></span>
+            <button type="submit" id="save-week" class="primary">Save week</button>
+          </div>
+        </form>
+        <form id="staff-form" class="panel" novalidate>
+          <div class="head">
+            <h2>Staff and role points</h2>
+            <span class="aside">Up to 10 people. One wallet each.</span>
+          </div>
+          <div id="staff"></div>
+          <div class="actions">
+            <button type="button" id="add-staff">Add staff member</button>
+            <button type="submit" class="primary">Save staff</button>
+          </div>
+          <p class="muted">
+            Changes apply to unpaid weeks. A paid week keeps the staff list it was paid with. Staff
+            without a wallet are held, not paid.
+          </p>
+        </form>
+      </main>
+    </div>
+    <script type="module" src="setup.js"></script>
+  </body>
+</html>

@@ -42,8 +42,19 @@
             <section id="preview" class="panel" hidden></section>
             <section id="result" class="panel" hidden></section>
             <p class="empty" id="empty">Pick a week and preview the split.</p>
+            <section class="panel">
+              <div class="head">
+                <h2>Weeks</h2>
+                <a href="/api/tipsplit/records.csv" download>Download all records (CSV)</a>
+              </div>
+              <div id="weeks"><p class="muted">Loading</p></div>
+            </section>
           </div>
           <div class="stack-side">
+            <section class="panel">
+              <h2>Payout wallet</h2>
+              <div id="wallet"><p class="muted">Loading</p></div>
+            </section>
             <section class="panel">
               <h2>Allocation rule</h2>
               <p>Share = hours x role points, divided by the team total, times the pool.</p>
