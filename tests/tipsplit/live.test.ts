@@ -108,7 +108,8 @@ test('status maps each transfer signature to the right person and an Explorer li
   const { sdp, live } = await setup();
   await live.execute((await live.preview(WEEK)).previewToken);
   const get = sdp.client.get;
-  const sig = '2'.repeat(64);
+  const sig =
+    '99eUso3aSbE9tqGSTXzo3TLfKb9RkMTURrHKQ1K7Zh3BbeqPevr5E1iCbpTjqHuTFLtfxTTD5ekfVuZFzQyEQf8';
   sdp.client.get = async (path) => {
     const data = (await get(path)) as any;
     if (!path.startsWith('/v1/payments/transfer-batches/')) return data;
